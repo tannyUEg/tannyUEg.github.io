@@ -169,6 +169,14 @@ ol.chapters .must{ font-family: var(--mono); font-size: 0.62rem; letter-spacing:
 .team::before{ content: "ON A TEAM //"; display: block; margin-bottom: 0.3rem; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.12em; color: var(--team); }
 .team p{ margin: 0.3rem 0 0; }
 .team strong{ color: var(--ink); }
+/* FOR AI AGENTS: plain, visible pointers for an agent reading the guide (2026-12-03). Never hidden text. */
+.agent{
+  margin: 1.1rem 0; padding: 0.8rem 1.1rem; font-size: 0.95rem; color: var(--ink-soft);
+  border: 1px dashed var(--line-2); border-left: 4px solid var(--ink-dim); background: var(--bg-2);
+}
+.agent::before{ content: "FOR AI AGENTS //"; display: block; margin-bottom: 0.3rem; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.12em; color: var(--ink); }
+.agent p{ margin: 0.3rem 0 0; }
+.agent strong{ color: var(--ink); }
 .note p, .warn p, .unity p{ margin: 0.3rem 0 0; }
 .note ul, .warn ul, .unity ul{ margin: 0.3rem 0 0; padding-left: 1.2rem; }
 

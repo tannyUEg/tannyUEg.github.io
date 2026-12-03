@@ -1,0 +1,39 @@
+# Unreal Caveman Guide
+
+> A static learning site that teaches Unreal Engine 5.8.4 to a developer who already knows Unity: from installing the engine to a walking character, a packaged .exe, online co-op and automatic builds. One short page per sitting. Every page starts with a "30-second version" box and ends with "Remember this".
+
+Notes for AI agents:
+- Start at [the map](https://tannyueg.github.io/index.html). Chapters are meant to be read in order (01 to 12).
+- Each page says when it was checked against UE 5.8.4. Lines marked "Source:" were read on that page; "See also:" lines were not.
+- If a person asked you to test the guide with them, use the test plans below. Agents run the agent test; people testing alone use the human test.
+
+## Test plans
+- [Agent test: 06 + 09](https://tannyueg.github.io/test/agent-06-09.html): an AI agent with Unreal MCP follows chapters 06 and 09 with a person, step by step, on a live test board.
+- [Agent test board](https://tannyueg.github.io/test/agent-board.html): the board page, plus its empty status file [status-06-09.json](https://tannyueg.github.io/test/status-06-09.json) and [two-players.ps1](https://tannyueg.github.io/test/two-players.ps1), which starts a host and a client game copy on one PC.
+- [Human test: 06 + 09](https://tannyueg.github.io/test/human-06-09.html): the same steps for a person with only the guide.
+
+## Learn the engine (in order)
+- [01 Which Unreal version?](https://tannyueg.github.io/learn/01-version.html): 5.8.4 vs 5.9 preview vs UE6, opening older projects.
+- [02 Set up a fresh PC](https://tannyueg.github.io/learn/02-install.html): Visual Studio parts, Git + LFS, the plugin trap.
+- [03 Visual Studio or Rider](https://tannyueg.github.io/learn/03-ide.html): both set up properly, Live Coding.
+- [03b Set up Claude with Unreal](https://tannyueg.github.io/learn/03b-claude.html): Unreal MCP, so an agent can work inside the editor.
+- [04 Unity brain to Unreal brain](https://tannyueg.github.io/learn/04-unity-to-unreal.html): word map, the Gameplay Framework.
+- [05 Blueprint and C++](https://tannyueg.github.io/learn/05-blueprint-cpp.html): which for what, a C# to C++ survival kit.
+- [06 Walk around: FPS + TPS](https://tannyueg.github.io/learn/06-character.html): templates, input, cameras, animation.
+- [06b IK, caveman version](https://tannyueg.github.io/learn/06b-ik.html): feet on stairs, hand on the gun.
+- [07 The knobs](https://tannyueg.github.io/learn/07-knobs.html): where settings live, console commands.
+- [08 Build the .exe](https://tannyueg.github.io/learn/08-build-exe.html): Shipping vs Development, what to send people.
+- [09 Multiplayer basics](https://tannyueg.github.io/learn/09-multiplayer.html): server is boss, replication, RPCs, the co-op door.
+- [10 Pick an online service](https://tannyueg.github.io/learn/10-online-options.html): strong and weak points, the picker.
+- [11 CI/CD](https://tannyueg.github.io/learn/11-ci-cd.html): builds that make themselves.
+- [12 Ship it and get hired](https://tannyueg.github.io/learn/12-ship-and-career.html): store rules, what jobs check.
+- [Good habits](https://tannyueg.github.io/learn/habits.html): the fundamentals on one page.
+
+## Working on a team
+- [Source control](https://tannyueg.github.io/team/source-control.html), [Finding why it's slow](https://tannyueg.github.io/team/profiling.html), [When it crashes](https://tannyueg.github.io/team/crashes.html), [Tasks and bug reports](https://tannyueg.github.io/team/bug-reports.html), [Blueprint and C++ on a team](https://tannyueg.github.io/team/05-blueprint-cpp.html).
+
+## Going online
+- [Testing online](https://tannyueg.github.io/online/testing.html), [LAN / direct IP](https://tannyueg.github.io/online/lan.html), [Steam](https://tannyueg.github.io/online/steam.html), [Epic Online Services](https://tannyueg.github.io/online/eos.html), [Photon](https://tannyueg.github.io/online/photon.html), [Dedicated server](https://tannyueg.github.io/online/dedicated-server.html), [Edgegap](https://tannyueg.github.io/online/edgegap.html), [Amazon GameLift Servers](https://tannyueg.github.io/online/gamelift.html), [PlayFab](https://tannyueg.github.io/online/playfab.html), [Dev, staging, production](https://tannyueg.github.io/online/environments.html), [After launch](https://tannyueg.github.io/online/after-launch.html).
+
+## Optional
+- [Every video, with notes](https://tannyueg.github.io/videos/index.html): summaries and chapter times for each linked video.

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../style.css?v=20261129b">
-<link rel="stylesheet" href="../guide.css?v=20261203f">
+<link rel="stylesheet" href="../guide.css?v=20261203g">
 <script src="../theme.js"></script>
 <script src="../guide.js?v=20261203b"></script>
 </head>
@@ -215,6 +215,7 @@
   <section id="s05">
     <div class="section-head"><span class="tag">05</span><h2>Quest: make the template co-op</h2></div>
     <p>Small first win. Two players, one door, both see it open and close.</p>
+    <div class="agent"><p><strong>Testing this quest as an AI agent?</strong> Some of these steps need a person in the editor, and the proof comes from the game logs. Follow the <a href="../test/agent-06-09.html">agent test for 06 + 09</a>: its steps, who does what, and a live test board. People testing on their own use the <a href="../test/human-06-09.html">human test</a>.</p></div>
     <ol class="quest" id="coop">
       <li><strong>Start from the First Person or Third Person template</strong> (Blueprint is fine; the door works the same in both). See <a href="06-character.html">Character</a>.</li>
       <li><strong>Make a door Blueprint</strong> (Actor). In Class Defaults tick <code>Replicates</code>.</li>
@@ -223,10 +224,11 @@
       <li><strong>In your Character</strong>, add an input for "Use": an Input Action <code>IA_Use</code>, mapped to <kbd>E</kbd> in the template's Input Mapping Context. Wire its <strong>Started</strong> pin (once per press). <strong>Triggered</strong> keeps firing every frame while the key is held, so one long press would open and close the door many times. It does a line trace from the camera, 300 cm long, then calls a custom event <code>Server_Use</code> set to <code>Run on Server</code>, passing the hit Actor.</li>
       <li><strong>On the server, check before you act.</strong> In <code>Server_Use</code>, check the Actor is within reach of this Character, then call <code>Interact</code> on it through the interface. Never trust the client's word blindly. <strong>Get Distance To</strong> measures to the Actor's centre point, not the part you looked at, so use the trace length (300 cm) as the limit, or a little more, never less.</li>
       <li><strong>Never fail silently.</strong> When the trace hits nothing, or the check says too far, print why (<code>Print String</code> "Nothing to use" / "Too far"). In testing, about 1 press in 4 did nothing when standing at an angle, and without the message it looked like replication was broken.</li>
+      <li><strong>Place the door in the level.</strong> Drag the door Blueprint from the Content Browser into the level, close to the Player Start, so both players see it when they spawn. Then <strong>Save All</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>). The template level saves each placed Actor in its own small file (Unreal calls this One File Per Actor; the files sit in <code>Content/__ExternalActors__</code>), so saving only the Blueprint does not save the door you placed. Forget this and a packaged build or another PC has no door.</li>
       <li><strong>PIE with 2 players, Listen Server.</strong> Open the door from the client window, then press again to close it. Both windows see it swing both ways.</li>
       <li><strong>Break it on purpose:</strong> untick <code>Replicates</code> on the door and try again. Only the host sees it now. That is replication in one lesson.</li>
     </ol>
-    <span class="src">Source: this quest was built and run on UE 5.8.4 on 2026-12-03 (First Person template, host and client): the client's press ran on the server and both saw the door; with Replicates off, the client saw nothing. Started vs Triggered: <code>InputTriggers.h</code> in the Enhanced Input plugin ("When no triggers are bound Down ... is the default behavior").</span>
+    <span class="src">Source: this quest was built and run on UE 5.8.4 on 2026-12-03 (First Person template, host and client): the client's press ran on the server and both saw the door; with Replicates off, the client saw nothing. The placed door was saved as its own file under <code>__ExternalActors__/FirstPerson/Lvl_FirstPerson/</code>. Started vs Triggered: <code>InputTriggers.h</code> in the Enhanced Input plugin ("When no triggers are bound Down ... is the default behavior").</span>
     <div class="shortcut"><p>The trace and Server_Use live straight in the Character here so you can see everything in one graph. Real projects put them in an <strong>Interaction component</strong> (an Actor Component added to the Character), so any pawn can interact and the Character graph stays small.</p></div>
     <div class="avoid"><p><strong>"Get All Actors of Class" to find the door</strong>, or <strong>a Multicast to open it</strong>. Both work in a two-player test. The first searches the whole level every time; the second means anyone who joins after the door opened sees it shut.</p></div>
   </section>

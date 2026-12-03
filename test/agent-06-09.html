@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Test 06 + 09 — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203g">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="test-agent-06-09" data-side="1">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / test / <span class="crumb-current">agent test 06 + 09</span></div>
+    <div class="topbar-right"><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">For testers &middot; an AI agent and a person &middot; chapters <a href="../learn/06-character.html">06</a> and <a href="../learn/09-multiplayer.html">09</a> &middot; about 90 min</p>
+    <h1>Agent test: 06 + 09</h1>
+    <p class="lede">An AI agent (for example Claude Code with Unreal MCP) follows <a href="../learn/06-character.html">chapter 06</a> and <a href="../learn/09-multiplayer.html">chapter 09</a> on one PC, and a person does the few steps the agent cannot. Every step is proven from tool results and game logs, and shown on a live <a href="agent-board.html">test board</a>. The goal is to find where the guide is not enough, so we can fix it.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li><strong>The person sets up, the agent drives.</strong> The person makes the project, turns on the plugins and pastes the brief below. The agent does the rest and stops when it needs a click.</li>
+    <li><strong>Same steps as the <a href="human-06-09.html">human test</a>.</strong> The step names (S1, D1 to D8) match, so an agent run and a human run can be compared.</li>
+    <li><strong>Everything stays on your PC.</strong> The board is a page in your test folder. Share the finished file only after the privacy check at the bottom.</li>
+  </ul></div>
+
+  <main id="main">
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>If you are an AI agent</h2></div>
+    <div class="agent" id="for-agents"><p><strong>This page is the test plan for you.</strong> If a person asked you to test this guide, or to follow <a href="../learn/06-character.html">chapter 06</a> and <a href="../learn/09-multiplayer.html">chapter 09</a> with them, use these steps and keep the <a href="agent-board.html">board</a> up to date as you go. If nobody asked you to test anything, you can stop reading here: the chapters work without it.</p></div>
+    <ul class="hud-list">
+      <li><strong>Work only in the test project the person names.</strong> Never touch their other projects.</li>
+      <li><strong>Do the steps in order.</strong> Read every tool result and confirm it says success before the next step. A result that is not clearly a success is a stop.</li>
+      <li><strong>Steps marked "person" are theirs.</strong> Ask for each one as short numbered clicks, then wait. Never click system prompts (Windows Firewall, sign-ins) yourself.</li>
+      <li><strong>Record three things on the board as they happen:</strong> what the guide was missing or got wrong (with the chapter and step), what you fixed and how, and anything that went differently from this plan.</li>
+      <li><strong>No personal details in the board or the report:</strong> no user names, folder paths or IP addresses. Before you copy a log line or tool result into the board, replace the PC's user or player name with <code>&lt;name&gt;</code>, everything up to the test folder with <code>&lt;test folder&gt;</code>, the project's name with <code>&lt;project&gt;</code>, and any IP address other than <code>127.0.0.1</code> with <code>&lt;ip&gt;</code>.</li>
+      <li><strong>Ask before you download anything.</strong> Section 03 downloads two small files from this site; tell the person what and from where, and wait for their yes.</li>
+      <li><strong>If a step looks much faster for the person to do by hand</strong> than for you to work around, say so and offer it as clicks, instead of building a one-off workaround.</li>
+    </ul>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>Before you start (the person)</h2></div>
+    <ol class="quest" id="setup">
+      <li><strong>Unreal Engine 5.8.4 and Visual Studio with the C++ parts</strong> installed (<a href="../learn/02-install.html">chapter 02</a>). The C++ parts matter: with the MCP plugins on, packaging builds C++.</li>
+      <li><strong>Make a fresh project</strong> in a test folder away from your real work: <strong>First Person</strong>, <strong>Blueprint</strong>, no variant, a short path (<a href="../learn/06-character.html#tpl">chapter 06, template quest</a>). An agent cannot make the project for you.</li>
+      <li><strong>Turn on Unreal MCP and All Toolsets</strong> and start the server, as in <a href="../learn/03b-claude.html#mcp">chapter 03b, "connect Claude Code"</a>. Only in this test project.</li>
+      <li><strong>Open your agent in the project folder</strong> (the folder with the <code>.uproject</code>) and paste the brief below.</li>
+    </ol>
+    <p>The brief for the agent (copy all of it):</p>
+<pre><code>You are testing the Unreal Caveman Guide with me.
+Read the test plan first: https://tannyueg.github.io/test/agent-06-09.html
+Then read chapters 06 and 09 that it links to.
+
+The test project is the one open in Unreal right now. Work only in it.
+1. Set up the test board as the plan's section 03 says, show me its address,
+   and fill in status.json with the plan before you start. Wait for my go.
+2. Do the steps in the plan's order. Check every tool result before moving on.
+3. When a step is mine, stop and give me short numbered clicks. Then wait.
+4. Update the board after every step: status, evidence, and anything missing,
+   fixed, or different from the plan.
+5. Never write my user name, folder paths or IP addresses into the board.
+6. At the end, write the report the plan asks for.</code></pre>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>The test board</h2></div>
+    <p>The board is one page that reads one file, <code>status.json</code>, every 3 seconds. The agent edits the file; the person watches the page. It has the same parts as the board used for the first agent run: the test in short, how a pass is proven, requirements, where the person is needed, steps, changes from the plan, missing and fixed, and a log.</p>
+    <ol class="quest" id="board">
+      <li><strong>Make a <code>TestBoard</code> folder next to the project folder</strong>, inside the test folder, not inside the project. Example: the project is <code>&lt;test folder&gt;\MyTest\MyTest.uproject</code>, so the board goes in <code>&lt;test folder&gt;\TestBoard\</code>.</li>
+      <li><strong>After the person says yes, download the three files into it</strong> (every download needs their yes), giving the template its new name, <code>status.json</code>. In PowerShell, from inside <code>TestBoard</code>:
+<pre><code>Invoke-WebRequest https://tannyueg.github.io/test/agent-board.html -OutFile agent-board.html
+Invoke-WebRequest https://tannyueg.github.io/test/status-06-09.json -OutFile status.json
+Invoke-WebRequest https://tannyueg.github.io/test/two-players.ps1 -OutFile two-players.ps1</code></pre>
+        The board is <a href="agent-board.html">agent-board.html</a>, the empty template is <a href="status-06-09.json">status-06-09.json</a>, and <a href="two-players.ps1">two-players.ps1</a> starts and closes the two game copies (step A1 shows all of it).</li>
+      <li><strong>Serve the folder on this PC only, in the background</strong> (it has to keep running for the whole test). First check Python: <code>python --version</code> must finish with exit code 0 and print <code>Python 3</code>. On many PCs <code>python</code> is only a Microsoft Store shortcut that prints a "not found" message (exit code 9009); then use Unreal's own Python instead, <code>&lt;engine folder&gt;\Engine\Binaries\ThirdParty\Python3\Win64\python.exe</code>, in place of <code>python</code> below. The server:
+<pre><code>python -m http.server 5800 --bind 127.0.0.1 --directory "&lt;test folder&gt;\TestBoard"</code></pre>
+        One way to start it in the background from PowerShell, writing its process number to <code>pids.txt</code> so you can stop it at the end (a new PowerShell window will not remember <code>$board</code>):
+<pre><code>$board = Start-Process python -ArgumentList '-m http.server 5800 --bind 127.0.0.1 --directory "&lt;test folder&gt;\TestBoard"' -WindowStyle Hidden -PassThru
+Add-Content "&lt;test folder&gt;\TestBoard\pids.txt" "board $($board.Id)"</code></pre>
+        Then give the person <code>http://127.0.0.1:5800/agent-board.html</code>. If port 5800 is taken, use another number in both places. A double-clicked board cannot read <code>status.json</code>, so it has to be served.</li>
+      <li><strong>Fill in <code>status.json</code> with the plan, then wait for the go.</strong> Mark each requirement you checked (<code>ready</code>, or <code>needed</code> if the person must do something first), set the first entry in <code>human</code> ("Before start") to <code>you</code>, set <code>state</code> to <code>waiting</code>, and write a short <code>stateNote</code> such as "Plan ready, waiting for your go".</li>
+      <li><strong>During the run, update the file after every step.</strong> Set the step's <code>status</code> to <code>running</code> before you start it, then to the result, with the proof in <code>evidence</code> (the log line or tool result, masked). Add a <code>log</code> line for each event, a <code>findings</code> entry for anything the guide missed or got wrong, and a <code>deviations</code> entry for anything that went differently from this plan. Set <code>updated</code> to the current time each write.</li>
+      <li><strong>Write the whole file every time, safely:</strong> keep the template's shape (same keys), keep it valid JSON, write it to <code>status.tmp</code> and then rename that to <code>status.json</code>, so the board never reads a half-written file.</li>
+      <li><strong>Afterwards</strong>, anyone can open the finished <code>status.json</code> in the <a href="agent-board.html">board on this site</a> (the "Open a status.json" button). It is read in the browser and never uploaded.</li>
+    </ol>
+    <div class="table-wrap"><table class="hud">
+      <thead><tr><th>Field</th><th>Values the board knows</th></tr></thead>
+      <tbody>
+        <tr><td><code>state</code> (the whole test)</td><td><code>waiting</code>, <code>running</code>, <code>paused</code>, <code>done</code>, <code>failed</code></td></tr>
+        <tr><td><code>steps[].status</code></td><td><code>pending</code> (not started), <code>running</code> (you are on it), <code>human</code> (you asked the person and are waiting for them), <code>pass</code>, <code>fail</code>, <code>skipped</code></td></tr>
+        <tr><td><code>requirements[].status</code></td><td><code>pending</code> (not checked yet), <code>ready</code> (checked and fine), <code>needed</code> (the person must do something first), <code>unknown</code> (cannot be checked ahead, like the Firewall), <code>fail</code></td></tr>
+        <tr><td><code>human[].status</code></td><td><code>pending</code> (later), <code>you</code> (the person's turn now), <code>done</code>, <code>skipped</code></td></tr>
+        <tr><td><code>findings[]</code></td><td><code>kind</code> (for example "guide gap", "tool gap"), <code>text</code>, <code>status</code> (<code>open</code>, <code>fixed</code>, <code>noted</code>), <code>fix</code></td></tr>
+        <tr><td><code>deviations[]</code></td><td><code>step</code>, <code>planned</code>, <code>actual</code>, <code>why</code></td></tr>
+        <tr><td><code>log[]</code></td><td><code>t</code> (the time, for example <code>14:05</code>) and <code>msg</code></td></tr>
+        <tr><td><code>updated</code></td><td>the PC's current local date and time with its offset, for example <code>2026-12-03T14:05:00+07:00</code></td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><p><strong>Text in the file:</strong> <code>`backticks`</code> show as code and <code>**two stars**</code> show as bold. Nothing else is read as formatting, so the file cannot change the page.</p></div>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>The steps</h2></div>
+    <p>Each step says who does it, what to do, and what proves it worked. Step names match the <a href="human-06-09.html">human test</a>; A-steps are extra steps only an agent run needs. The human test's P1 and P3 use Play In Editor with 2 players, which an agent cannot set up, so A1 replaces them.</p>
+    <ol class="tboard">
+      <li class="tstep" data-id="S1">
+        <h3><span class="tn">S1</span>Make a new project <span class="tn">person</span></h3>
+        <p>The person does this in <a href="#s02">Before you start</a>. The agent checks the project folder and the level <code>/Game/FirstPerson/Lvl_FirstPerson</code>.</p>
+        <p class="tpass"><strong>Proof:</strong> the <code>.uproject</code> exists and its <code>EngineAssociation</code> is <code>5.8</code> (the file stores only the major and minor version, so it cannot show the <code>.4</code>); the editor is open on that level.</p>
+      </li>
+      <li class="tstep" data-id="A0">
+        <h3><span class="tn">A0</span>Connect to the editor <span class="tn">person + agent</span></h3>
+        <p>The agent lists the toolsets (<code>list_toolsets</code>, then <code>describe_toolset</code> on the ones it needs) and loads the project's own skills (<code>AgentSkillToolset</code>). If the agent cannot add an MCP server to its own settings, it can talk to <code>http://127.0.0.1:8000/mcp</code> directly with JSON-RPC over HTTP POST: send <code>initialize</code>, keep the <code>Mcp-Session-Id</code> header from the answer and send it with every later call, send <code>notifications/initialized</code>, then use <code>tools/list</code> and <code>tools/call</code>. Tool search is on, so <code>tools/list</code> shows three tools: <code>list_toolsets</code>, <code>describe_toolset</code> and <code>call_tool</code>, and every other tool is reached through <code>call_tool</code>.</p>
+        <p class="tpass"><strong>Proof:</strong> <code>list_toolsets</code> returns many toolsets (about 50 in the first run), including <code>BlueprintTools</code>. If it returns almost nothing, All Toolsets is off: that is a person step.</p>
+        <p class="thelp"><a href="../learn/03b-claude.html#mcp">Help: chapter 03b, "connect Claude Code"</a></p>
+      </li>
+      <li class="tstep" data-id="S2">
+        <h3><span class="tn">S2</span>The template character <span class="tn">agent</span></h3>
+        <p>Read the template character, <code>BP_FirstPersonCharacter</code> (in <code>/Game/FirstPerson/Blueprints</code>): its two meshes and that its movement replicates. As <a href="../learn/06-character.html#s03">chapter 06</a> says, both meshes are the full body: the first-person one is seen only by its owner, with the head hidden, and the other one is seen by everyone else.</p>
+        <p class="tpass"><strong>Proof:</strong> the property values read back from the character match <a href="../learn/06-character.html#s03">chapter 06's two-mesh setup</a>: both meshes use <code>SKM_Manny_Simple</code>; <code>FirstPersonMesh</code> has Only Owner See on; <code>CharacterMesh0</code> (the body everyone else sees) has Owner No See on; the character has Replicates and Replicate Movement on.</p>
+      </li>
+      <li class="tstep" data-id="A1">
+        <h3><span class="tn">A1</span>Two players join from the command line <span class="tn">agent</span></h3>
+        <p><strong>Save first, before every game start (A1, D7 and D8):</strong> every changed asset must be on disk, because the game copies load from disk. Use a save tool if <code>describe_toolset</code> lists one and it reports success; otherwise ask the person to press Save All (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>). The editor can stay open.</p>
+        <p><strong>Start the two game copies with <code>two-players.ps1</code></strong>, downloaded into <code>TestBoard</code> in <a href="#board">section 03</a>. Load it fresh in the same call every time, because an agent's shell may not keep functions from one call to the next:</p>
+<pre><code>powershell -NoProfile -ExecutionPolicy Bypass -Command &quot;. '&lt;test folder&gt;\TestBoard\two-players.ps1'; Start-TwoPlayers -Project '&lt;project folder&gt;\&lt;project&gt;.uproject' -LogDir '&lt;test folder&gt;\TestBoard\logs' -PidFile '&lt;test folder&gt;\TestBoard\pids.txt' -Keep&quot;</code></pre>
+        <p><code>-ExecutionPolicy Bypass</code> here applies to that one PowerShell process only. Never change the PC's execution policy. If PowerShell still refuses the script, an organization policy may block it: tell the person. What the script does, in order:</p>
+        <ul class="hud-list">
+          <li><strong>Finds the engine</strong> from the Epic Games Launcher's install list, then its default folder (<code>C:\Program Files\Epic Games\UE_5.8</code>). If neither has it, it stops and says so: ask the person where the engine is and add <code>-Engine '&lt;engine folder&gt;'</code>.</li>
+          <li><strong>Closes game copies an earlier run left open</strong>, and gives each run new log names, so lines from an old run never count.</li>
+          <li><strong>Starts the host and waits until it is listening</strong>, then starts the client and checks both logs every 2 seconds, up to 2 minutes for each wait.</li>
+          <li><strong>Writes both process numbers to <code>pids.txt</code></strong> and only ever closes processes started with <code>-game</code>, never the editor.</li>
+          <li><strong>Prints PASS or FAIL with the reason</strong>, and the two log paths. With <code>-Keep</code> both copies stay open after a PASS; after a FAIL it always closes them.</li>
+        </ul>
+        <p>If it says the host was not listening, Windows may be showing a Firewall prompt: tell the person, they answer it, then run it once more. Tested on 2026-12-03 with a fresh First Person project in UE 5.8.4, with the editor closed: PASS in about 50 seconds, and keep, close and fail all behaved as described. The whole script, so the person can read what it runs:</p>
+<pre><code># Two game copies on one PC: a host and a client that joins it. Windows PowerShell 5.1 or later.
+# Load it fresh in every call (an agent's shell may not keep functions between calls), for example:
+#   powershell -NoProfile -ExecutionPolicy Bypass -Command ". '&lt;test folder&gt;\TestBoard\two-players.ps1'; Start-TwoPlayers -Project '&lt;project folder&gt;\&lt;project&gt;.uproject' -LogDir '&lt;test folder&gt;\TestBoard\logs' -PidFile '&lt;test folder&gt;\TestBoard\pids.txt' -Keep"
+# -ExecutionPolicy Bypass applies to that one PowerShell process only; never change the machine's policy.
+# It closes only game copies it started itself (their command line has -game), never the editor.
+
+function Stop-GameCopies {
+  param([Parameter(Mandatory)][string]$PidFile)
+  if (-not (Test-Path $PidFile)) { return }
+  foreach ($line in Get-Content $PidFile) {
+    if ($line -notmatch '^game-\w+ (\d+)$') { continue }
+    $id = [int]$Matches[1]
+    $p = Get-CimInstance Win32_Process -Filter "ProcessId=$id" -ErrorAction SilentlyContinue
+    if ($p -and $p.CommandLine -match ' -game\b') {
+      Stop-Process -Id $id -Force -ErrorAction SilentlyContinue
+      for ($i = 0; $i -lt 30 -and (Get-Process -Id $id -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Milliseconds 500 }
+      Write-Host "Closed $line"
+    }
+  }
+  $rest = @(Get-Content $PidFile | Where-Object { $_ -notmatch '^game-' })
+  Set-Content -Path $PidFile -Value $rest
+}
+
+function Start-TwoPlayers {
+  param(
+    [Parameter(Mandatory)][string]$Project,   # full path to the .uproject
+    [Parameter(Mandatory)][string]$LogDir,    # folder for the logs; each run gets new file names
+    [string]$PidFile = (Join-Path $LogDir 'pids.txt'),
+    [string]$Engine = '',                     # engine folder, only if the search below fails
+    [string]$Map = '/Game/FirstPerson/Lvl_FirstPerson',
+    [int]$TimeoutSec = 120,                   # per wait: host listening, then client joined
+    [switch]$Keep                             # leave both copies open after a PASS
+  )
+  # 1. Find the engine: the Launcher's install list, then its default folder.
+  if (-not $Engine) {
+    $assoc = (Get-Content -Raw $Project | ConvertFrom-Json).EngineAssociation
+    $dat = 'C:\ProgramData\Epic\UnrealEngineLauncher\LauncherInstalled.dat'
+    if (Test-Path $dat) {
+      $hit = (Get-Content -Raw $dat | ConvertFrom-Json).InstallationList |
+        Where-Object { $_.AppName -eq "UE_$assoc" } | Select-Object -First 1
+      if ($hit) { $Engine = $hit.InstallLocation }
+    }
+    if (-not $Engine) { $Engine = "C:\Program Files\Epic Games\UE_$assoc" }
+  }
+  $exe = Join-Path $Engine 'Engine\Binaries\Win64\UnrealEditor.exe'
+  if (-not (Test-Path $exe)) { throw "UnrealEditor.exe not found under '$Engine'. Ask the person where the engine is installed, then add -Engine '&lt;engine folder&gt;'." }
+
+  # 2. Close copies left from an earlier run, and use new log names so old lines can't count.
+  Stop-GameCopies -PidFile $PidFile
+  New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
+  $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+  $hostLog = Join-Path $LogDir "host-$stamp.log"
+  $clientLog = Join-Path $LogDir "client-$stamp.log"
+  $readLog = {
+    param($path)
+    if (-not (Test-Path $path)) { return '' }
+    try {
+      $fs = [IO.File]::Open($path, 'Open', 'Read', 'ReadWrite')
+      $sr = New-Object IO.StreamReader($fs); $text = $sr.ReadToEnd(); $sr.Close(); return $text
+    } catch { return '' }
+  }
+
+  $result = 'FAIL'; $why = ''; $proof = ''; $hp = $null; $cp = $null
+  try {
+    # 3. Host first; wait until it is listening.
+    $hp = Start-Process $exe -PassThru -ArgumentList "`"$Project`" ${Map}?listen -game -windowed -ResX=800 -ResY=450 -WinX=0 -WinY=40 -ABSLOG=`"$hostLog`""
+    Add-Content -Path $PidFile -Value "game-host $($hp.Id)"
+    $deadline = (Get-Date).AddSeconds($TimeoutSec)
+    while ((&amp; $readLog $hostLog) -notmatch 'IpNetDriver listening on port') {
+      if ($hp.HasExited) { throw 'The host copy closed before it was listening.' }
+      if ((Get-Date) -gt $deadline) { throw "The host was not listening after $TimeoutSec s. Look for a Windows Firewall prompt: the person answers it." }
+      Start-Sleep -Seconds 2
+    }
+    # 4. Then the client; wait for both proof lines.
+    $cp = Start-Process $exe -PassThru -ArgumentList "`"$Project`" 127.0.0.1 -game -windowed -ResX=800 -ResY=450 -WinX=820 -WinY=40 -ABSLOG=`"$clientLog`""
+    Add-Content -Path $PidFile -Value "game-client $($cp.Id)"
+    $deadline = (Get-Date).AddSeconds($TimeoutSec)
+    while ($true) {
+      $joined = [regex]::Match((&amp; $readLog $hostLog), 'Join succeeded: [^\r\n]+')
+      $welcomed = (&amp; $readLog $clientLog) -match 'Welcomed by server'
+      if ($joined.Success -and $welcomed) {
+        $result = 'PASS'; $proof = 'host: Join succeeded: &lt;name&gt; | client: Welcomed by server'; break
+      }
+      if ($hp.HasExited -or $cp.HasExited) { throw 'A game copy closed before both proof lines appeared.' }
+      if ((Get-Date) -gt $deadline) { throw "No join after $TimeoutSec s (host line found: $($joined.Success), client line found: $welcomed)." }
+      Start-Sleep -Seconds 2
+    }
+  } catch {
+    $why = $_.Exception.Message
+  } finally {
+    if ($result -ne 'PASS' -or -not $Keep) { Stop-GameCopies -PidFile $PidFile }
+  }
+  Write-Host "$result $proof $why"
+  [pscustomobject]@{ Result = $result; Proof = $proof; Why = $why; HostLog = $hostLog; ClientLog = $clientLog; Kept = ($result -eq 'PASS' -and $Keep) }
+}</code></pre>
+        <p class="tpass"><strong>Proof:</strong> it prints <code>PASS</code>: the host log has <code>Join succeeded: &lt;name&gt;</code> and the client log has <code>Welcomed by server</code>. The game copies load the editor's plugins too, so their logs show Python errors from the MCP toolsets: those are harmless when they mention Python or a toolset and both proof lines still appear. Leave both copies open for P2.</p>
+        <p class="thelp"><a href="../learn/09-multiplayer.html#pie">Help: chapter 09, "Test with one PC"</a> &middot; <a href="../online/testing.html">the testing page</a></p>
+      </li>
+      <li class="tstep" data-id="P2">
+        <h3><span class="tn">P2</span>Look at the other player <span class="tn">person</span></h3>
+        <p>In one game window, the person turns until they see the other player, and says what they see.</p>
+        <p class="tpass"><strong>Proof:</strong> a full body, head included. Looking down at yourself shows no head: that is the two meshes working.</p>
+        <p><strong>Then the agent closes both copies:</strong></p>
+<pre><code>powershell -NoProfile -ExecutionPolicy Bypass -Command &quot;. '&lt;test folder&gt;\TestBoard\two-players.ps1'; Stop-GameCopies -PidFile '&lt;test folder&gt;\TestBoard\pids.txt'&quot;</code></pre>
+      </li>
+      <li class="tstep" data-id="D1">
+        <h3><span class="tn">D1</span>A door that replicates (quest step 2) <span class="tn">agent</span></h3>
+        <p>Create the door Blueprint (Actor), for example <code>BP_Door</code>, with a visible mesh (the engine's 100 cm cube scaled 0.2 &times; 1 &times; 2, which makes about 20 &times; 100 &times; 200 cm, is fine) and set <code>Replicates</code> on its defaults.</p>
+        <p class="tpass"><strong>Proof:</strong> <code>Replicates</code> reads back true; the Blueprint compiles.</p>
+        <p class="thelp"><a href="../learn/09-multiplayer.html#coop">Help: the co-op door quest</a></p>
+      </li>
+      <li class="tstep" data-id="D2">
+        <h3><span class="tn">D2</span>IsOpen with RepNotify (quest step 3) <span class="tn">agent</span></h3>
+        <p>Add <code>IsOpen</code> (boolean) with replication <code>RepNotify</code>; in <code>OnRep_IsOpen</code> rotate the door mesh 90 degrees around the vertical axis when <code>IsOpen</code> is true, and back to 0 when false. For the test, also print <code>DOOR_ONREP</code> and the value there (Print String also writes to the log).</p>
+        <p class="tpass"><strong>Proof:</strong> <code>OnRep_IsOpen</code> exists and the door compiles.</p>
+      </li>
+      <li class="tstep" data-id="D3">
+        <h3><span class="tn">D3</span>The interface and the toggle (quest step 4) <span class="tn">person + agent</span></h3>
+        <p><strong>Person:</strong> make <code>BPI_Interactable</code> with <code>Interact</code>, and add it to the door. <strong>Agent:</strong> in the door's <code>Interact</code> event, set <code>IsOpen = NOT IsOpen</code>.</p>
+        <p class="tpass"><strong>Proof:</strong> the door lists <code>Interact</code> under its interface events and compiles.</p>
+        <p class="thelp"><a href="../learn/05-blueprint-cpp.html#interfaces">Help: chapter 05, "Interfaces"</a></p>
+      </li>
+      <li class="tstep" data-id="D4">
+        <h3><span class="tn">D4</span>The Use key and the server event (quest step 5) <span class="tn">person + agent</span></h3>
+        <p><strong>Agent:</strong> in <code>BP_FirstPersonCharacter</code>: a new Input Action <code>IA_Use</code>, mapped to <kbd>E</kbd> in the template's <code>IMC_Default</code> (in <code>/Game/Input</code>), wired from <strong>Started</strong>; if the graph language has no node for an Enhanced Input event, place it with <code>create_node</code> and wire it with <code>connect_pins</code>; a 300 cm line trace from the camera; a custom event <code>Server_Use</code> with the hit Actor as input. For the test, print <code>SERVER_USE</code>, the Character's name and <code>IsLocallyControlled</code> inside it, so the log shows which window pressed. <strong>Person:</strong> set <code>Server_Use</code> to <strong>Run on Server</strong>.</p>
+        <p class="tpass"><strong>Proof:</strong> the Character compiles, and <code>Server_Use</code> shows Run on Server.</p>
+        <p class="thelp"><a href="../learn/06-character.html#enhanced-input">Help: chapter 06, "Enhanced Input"</a> &middot; <a href="../learn/09-multiplayer.html#ownership">chapter 09, "Ownership"</a></p>
+      </li>
+      <li class="tstep" data-id="D5">
+        <h3><span class="tn">D5</span>Check on the server, then use it (quest steps 6 and 7) <span class="tn">agent</span></h3>
+        <p>In <code>Server_Use</code>: check the hit Actor is within reach with <strong>Get Distance To</strong>. It measures to the Actor's centre, not the spot you looked at, so the limit is the trace length (300 cm) or a little more, never less (350 cm, for example), as <a href="../learn/09-multiplayer.html#coop">chapter 09</a> says. Then call <code>Interact</code> through the interface. Print "Nothing to use" or "Too far" when it fails.</p>
+        <p class="tpass"><strong>Proof:</strong> the Character compiles with no errors.</p>
+        <p class="thelp"><a href="../learn/09-multiplayer.html#server-checks">Help: chapter 09, "Server checks"</a></p>
+      </li>
+      <li class="tstep" data-id="D6">
+        <h3><span class="tn">D6</span>Place the door (quest step 8) <span class="tn">person + agent</span></h3>
+        <p><strong>Agent:</strong> place the door near the Player Start, standing on the floor. Read its position back and check its bottom is at the floor's height: a "snap to ground" can leave it floating. <strong>Person:</strong> press <strong>Save All</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>).</p>
+        <p class="tpass"><strong>Proof:</strong> a new file for the door under <code>Content/__ExternalActors__/</code> (the level saves one file per placed Actor).</p>
+      </li>
+      <li class="tstep" data-id="D7">
+        <h3><span class="tn">D7</span>Open it from the client (quest step 9) <span class="tn">person + agent</span></h3>
+        <p><strong>Agent:</strong> save (the rule in A1), then run <code>Start-TwoPlayers</code> again with <code>-Keep</code>, exactly as in A1. It closes any copies still open and uses new log names. Why the command line and not the editor's Play button as <a href="../learn/09-multiplayer.html#pie">chapter 09</a> does: MCP can start Play In Editor but cannot set the number of players (see <a href="#s05">section 05</a>), so two game copies stand in for that chapter's two-player test. <strong>Person:</strong> click the <strong>client</strong> window, walk to the door, look at it from close and press <kbd>E</kbd>, then press again.</p>
+        <p class="tpass"><strong>Proof:</strong> <code>DOOR_ONREP true</code> then <code>false</code> in <strong>both</strong> logs; in the host log the presses come from the client's Character, with <code>IsLocallyControlled</code> false. No <code>SERVER_USE</code> line in the client log.</p>
+      </li>
+      <li class="tstep" data-id="D8">
+        <h3><span class="tn">D8</span>Break it on purpose (quest step 10) <span class="tn">person + agent</span></h3>
+        <p><strong>Agent:</strong> set the door's <code>Replicates</code> to false, save (the rule in A1), and run <code>Start-TwoPlayers</code> with <code>-Keep</code> again (it closes the D7 copies first). <strong>Person:</strong> press <kbd>E</kbd> at the door in the client window, looking at it from close.</p>
+        <p class="tpass"><strong>Proof, both halves:</strong> the host log shows the press arrived (a <code>SERVER_USE</code> line from the client's Character, <code>IsLocallyControlled</code> false) and <code>DOOR_ONREP</code> on the host, while the client log has no <code>DOOR_ONREP</code>. Without the <code>SERVER_USE</code> line, an empty client log could just mean the press missed: ask the person to try again. Then close the copies (<code>Stop-GameCopies</code>, as after P2), turn <code>Replicates</code> back on and save, so the project ends working.</p>
+      </li>
+      <li class="tstep" data-id="R1">
+        <h3><span class="tn">R1</span>Report <span class="tn">agent</span></h3>
+        <p>Close any game copies still open (<code>Stop-GameCopies</code>, as after P2). Set the board's <code>state</code> to <code>done</code> (or <code>failed</code>) and put the one-line verdict in <code>stateNote</code>. Write the report as <code>report.md</code> next to <code>status.json</code>: the verdict, a table of each step and its result, every finding with the chapter and step it belongs to, and the guide fixes you would propose. Mask it like the board. Then stop the board's server (its process number is the <code>board</code> line in <code>pids.txt</code>: <code>Stop-Process -Id &lt;number&gt;</code>) and tell the person where both files are.</p>
+        <p class="tpass"><strong>Proof:</strong> every step has a status, every finding names a chapter and step, and <code>report.md</code> exists.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section id="s05">
+    <div class="section-head"><span class="tag">05</span><h2>What the agent can't do (Unreal MCP in 5.8.4)</h2></div>
+    <p>Found in the first agent run. These are why some steps are marked for the person.</p>
+    <ul class="hud-list">
+      <li><strong>Make or add a Blueprint Interface:</strong> no tool for either. The person does it (D3).</li>
+      <li><strong>Set Run on Server on a custom event:</strong> no tool. The person does it (D4).</li>
+      <li><strong>Save a newly placed Actor:</strong> its file only exists after the editor's Save All. The person presses it (D6).</li>
+      <li><strong>An Enhanced Input event node is missing from the graph language:</strong> place it with <code>create_node</code> and wire it with <code>connect_pins</code> instead.</li>
+      <li><strong>Name the pins you connect.</strong> A value passed by position can land on the wrong pin; read the compiled graph back.</li>
+      <li><strong>Play In Editor through MCP</strong> starts one session with no player count, and its result can report errors that are not real. The command line (A1) is the reliable way to get two players.</li>
+    </ul>
+  </section>
+
+  <section id="s06">
+    <div class="section-head"><span class="tag">06</span><h2>Before you share the results</h2></div>
+    <ul class="hud-list">
+      <li><strong>Mask the player name.</strong> <code>Join succeeded: &lt;name&gt;</code> contains the PC's user name.</li>
+      <li><strong>Remove folder paths and IP addresses</strong> from the board and the report. Keep raw logs on your PC.</li>
+      <li><strong>Send the finished <code>status.json</code></strong> (and the report) to whoever asked for the test. They can open it in the <a href="agent-board.html">board on this site</a>.</li>
+    </ul>
+  </section>
+
+  </main>
+
+  <div class="remember"><ol>
+    <li>The person sets up and clicks; the agent builds, starts the game copies and reads the logs.</li>
+    <li>A pass is a log line or a tool result, never "it looked fine".</li>
+    <li>Every finding names a chapter and a step, so it can go back into the guide.</li>
+  </ol></div>
+
+  <footer><span>Unreal caveman guide &middot; agent test board &middot; made 2026-12-03</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>

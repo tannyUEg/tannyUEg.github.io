@@ -1,0 +1,61 @@
+{
+  "title": "Agent test board: chapters 06 + 09",
+  "question": "Can an AI agent, with a person beside it, follow the guide's **chapter 06** (a character from a template) and **chapter 09** (make it co-op with a replicated door) on one PC?",
+  "updated": "",
+  "state": "waiting",
+  "stateNote": "Empty template. The agent copies this file next to the board as `status.json` and fills it in as the test runs.",
+  "gist": [
+    "**What:** a fresh First Person Blueprint project, made co-op by following chapter 06 and chapter 09 as written.",
+    "**Who does it:** the agent, through Unreal MCP (editor tools) and the command line. The person only at the steps marked for them.",
+    "**Two players on one PC:** one game copy hosts, one joins `127.0.0.1`, both started from the command line with their own log file.",
+    "**The co-op proof:** chapter 09's door. The client opens it, and both copies must see it open.",
+    "**Break it on purpose:** untick Replicates, and the client must stop seeing the door move."
+  ],
+  "passSignals": [
+    "Host log: `Join succeeded: <name>` (engine source, `World.cpp`).",
+    "Client log: `Welcomed by server` (engine source, `PendingNetGame.cpp`).",
+    "Door used from the client: `DOOR_ONREP true` printed in **both** logs (a test-only Print String in the door's RepNotify).",
+    "Break-it run: no `DOOR_ONREP` line in the client log.",
+    "Every MCP tool result read and confirmed as success before the next step."
+  ],
+  "requirements": [
+    {"item": "Unreal Engine 5.8.4", "status": "pending", "detail": "Installed (chapters 01 and 02)."},
+    {"item": "Visual Studio with the C++ parts", "status": "pending", "detail": "Needed once the MCP plugins are on: packaging then builds C++ (chapter 02)."},
+    {"item": "A fresh First Person project", "status": "pending", "detail": "Blueprint, no variant, a short path, in a test folder away from real projects. The person makes it."},
+    {"item": "Unreal MCP + All Toolsets on, server started", "status": "pending", "detail": "Chapter 03b, the connect quest. Server at `127.0.0.1:8000/mcp`."},
+    {"item": "The agent can reach the MCP server", "status": "pending", "detail": "As an MCP server in the agent's config, or straight over HTTP (JSON-RPC: `initialize`, keep the `Mcp-Session-Id` header for every later call, send `notifications/initialized`, then `tools/list` and `tools/call`)."},
+    {"item": "Firewall", "status": "unknown", "detail": "Windows may ask when the host copy starts listening. The person answers it; the agent never clicks it."}
+  ],
+  "human": [
+    {"when": "Before start", "what": "Read the plan on this board and say go.", "status": "pending"},
+    {"when": "S1", "what": "Create the project in the Project Browser: First Person, Blueprint, no variant.", "status": "pending"},
+    {"when": "A0", "what": "Turn on Unreal MCP and All Toolsets (Edit > Plugins), restart, start the server.", "status": "pending"},
+    {"when": "A1 (maybe)", "what": "Answer the Windows Firewall prompt when the host copy starts.", "status": "pending"},
+    {"when": "P2", "what": "In one game window, look at the other player and say what you see.", "status": "pending"},
+    {"when": "D3", "what": "Make the Blueprint Interface `BPI_Interactable` with `Interact`, and add it to the door (Class Settings > Interfaces > Add).", "status": "pending"},
+    {"when": "D4", "what": "Select the custom event `Server_Use` and set Replicates to **Run on Server**.", "status": "pending"},
+    {"when": "D6", "what": "Press **Save All** (Ctrl+Shift+S) after the agent places the door.", "status": "pending"},
+    {"when": "D7", "what": "Click the **client** window, walk to the door, look at it from close and press E. Then press E again.", "status": "pending"},
+    {"when": "D8", "what": "Break-it run: press E at the door in the client window.", "status": "pending"},
+    {"when": "End", "what": "Read the report.", "status": "pending"}
+  ],
+  "steps": [
+    {"id": "S1", "title": "Make a new project", "who": "person", "status": "pending", "detail": "First Person, Blueprint, no variant (chapter 06, template quest).", "evidence": ""},
+    {"id": "A0", "title": "Connect to the editor", "who": "person + agent", "status": "pending", "detail": "Plugins on (person). The agent lists the toolsets and loads the project's own skills.", "evidence": ""},
+    {"id": "S2", "title": "The character from chapter 06", "who": "agent", "status": "pending", "detail": "The template character has the two meshes chapter 06 describes, and its movement replicates.", "evidence": ""},
+    {"id": "A1", "title": "Two players join from the command line", "who": "agent", "status": "pending", "detail": "Save, then `Start-TwoPlayers -Keep` from `two-players.ps1`, loaded fresh in the same call (A1): host with `?listen -game`, client joins `127.0.0.1 -game`, each with a new `-ABSLOG=` file. Copies stay open for P2.", "evidence": ""},
+    {"id": "P2", "title": "Look at the other player", "who": "person", "status": "pending", "detail": "A full body, head included. Then the agent closes both copies (`Stop-GameCopies`).", "evidence": ""},
+    {"id": "D1", "title": "A door that replicates (quest step 2)", "who": "agent", "status": "pending", "detail": "", "evidence": ""},
+    {"id": "D2", "title": "IsOpen with RepNotify (quest step 3)", "who": "agent", "status": "pending", "detail": "", "evidence": ""},
+    {"id": "D3", "title": "The interface and the toggle (quest step 4)", "who": "person + agent", "status": "pending", "detail": "", "evidence": ""},
+    {"id": "D4", "title": "The Use key and the server event (quest step 5)", "who": "person + agent", "status": "pending", "detail": "", "evidence": ""},
+    {"id": "D5", "title": "Check on the server, then use it (quest steps 6 and 7)", "who": "agent", "status": "pending", "detail": "", "evidence": ""},
+    {"id": "D6", "title": "Place the door (quest step 8)", "who": "person + agent", "status": "pending", "detail": "", "evidence": ""},
+    {"id": "D7", "title": "Open it from the client (quest step 9)", "who": "person + agent", "status": "pending", "detail": "", "evidence": ""},
+    {"id": "D8", "title": "Break it on purpose (quest step 10)", "who": "person + agent", "status": "pending", "detail": "", "evidence": ""},
+    {"id": "R1", "title": "Report", "who": "agent", "status": "pending", "detail": "Verdict, every finding with the chapter and step it belongs to, and the fixes to propose.", "evidence": ""}
+  ],
+  "deviations": [],
+  "findings": [],
+  "log": []
+}
