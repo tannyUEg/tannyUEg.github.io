@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>12 Ship It and Get Hired — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="12-ship-and-career">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / learn / <span class="crumb-current">12 ship it and get hired</span></div>
+    <div class="topbar-right"><span class="page-prog"></span><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Learn &middot; 12 of 12 &middot; read now, reread at each project</p>
+    <h1>Ship it and get hired</h1>
+    <p class="lede">Everything on this site, turned into four projects you can show, sell, or both. Plus the store rules you need before pressing Release.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li><strong>Finished small beats unfinished big.</strong> A packaged, playable, polished small game is worth more than any half-built epic.</li>
+    <li>Climb the ladder: <strong>solo slice, co-op game, store release, dedicated-server game.</strong> Each one proves new skills.</li>
+    <li>Stores: <strong>Steam</strong> ($100 per game, 30% cut), <strong>Epic Games Store</strong> ($100 recoupable fee, keep 100% of the first $1M per product per year, then 88/12), <strong><a href="https://itch.io/" target="_blank" rel="noopener">itch.io</a></strong> (free, you choose its cut, default 10%).</li>
+  </ul></div>
+
+  <div class="team"><p><strong>Studios judge you on how you handle bugs as much as on the game.</strong> A board, a report template and a build number on everything are on the <a href="../team/bug-reports.html">tasks and bug reports page</a> (15 min).</p></div>
+
+  <main id="main">
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>The project ladder</h2></div>
+    <ol class="quest" id="ladder">
+      <li><strong>Rung 1: solo vertical slice (<a href="01-version.html">pages 01</a> to 08).</strong> One level, FPS or TPS, polished movement, one enemy or puzzle, menus, packaged Shipping build on <a href="https://itch.io/" target="_blank" rel="noopener">itch.io</a>. Proves: you can finish and ship.</li>
+      <li><strong>Rung 2: 2 to 4 player co-op (<a href="09-multiplayer.html">pages 09</a>, 10, LAN, Steam 480, EOS).</strong> Replicated interactions, host and join menu, works on two real PCs over the internet. Proves: networking, the skill most job posts ask about.</li>
+      <li><strong>Rung 3: a real store release (Steam or Epic page, environments, after launch, <a href="11-ci-cd.html">page 11</a>).</strong> Own App ID, store page live 2 weeks, CI builds, crash reports, a patch after launch. Proves: you can run a product, not just a project.</li>
+      <li><strong>Rung 4: dedicated-server game (dedicated server page + one host).</strong> Source-built engine, Linux server on Edgegap, GameLift or PlayFab, server-checked gameplay. Proves: the senior-level online skills.</li>
+    </ol>
+    <div class="good"><p><strong>Each rung ends with something people can play</strong>, a 60-second video, and a short write-up of one hard problem you solved and how. That write-up is what interviewers read.</p></div>
+    <div class="avoid"><p><strong>Starting with your dream MMO.</strong> Doable in theory. In practice it is the most common way solo developers never finish anything. Ship rung 1 first.</p></div>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>What Unreal jobs check</h2></div>
+    <p>General guidance from how Unreal roles are typically described; read real job posts for the studio you want.</p>
+    <div class="table-wrap"><table class="hud">
+      <thead><tr><th>Skill</th><th>Where you learned it</th><th>How to prove it</th></tr></thead>
+      <tbody>
+        <tr><td>C++ with Unreal's reflection and garbage collection</td><td><a href="05-blueprint-cpp.html">Page 05</a></td><td>A C++ base class + Blueprint child system on GitHub</td></tr>
+        <tr><td>Blueprint that stays clean</td><td><a href="04-unity-to-unreal.html">Pages 04</a>, 05</td><td>Interfaces, components, Data Assets in your project</td></tr>
+        <tr><td>Replication and server authority</td><td><a href="09-multiplayer.html">Page 09</a></td><td>Rung 2, with a write-up of a bug you fixed</td></tr>
+        <tr><td>Profiling</td><td><a href="07-knobs.html">Page 07</a>, <a href="../team/profiling.html">profiling page</a></td><td>A before/after frame-time screenshot from Unreal Insights</td></tr>
+        <tr><td>Source control (Git, and Perforce for studios)</td><td><a href="02-install.html">Page 02</a></td><td>Clean history; mention Perforce if you have used it</td></tr>
+        <tr><td>Building and shipping</td><td><a href="08-build-exe.html">Pages 08</a>, 11, environments</td><td>A store page and a CI pipeline</td></tr>
+        <tr><td>Gameplay Ability System (for action games)</td><td><a href="07-knobs.html">Page 07</a> mention</td><td>One ability with cooldown and replication</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>Store checklists</h2></div>
+    <h3>Steam</h3>
+    <ul class="hud-list">
+      <li>Steamworks account, $100 fee per game, tax/bank/identity checks (details on the <a href="../online/steam.html">Steam page</a>).</li>
+      <li>Store page reviewed, live as Coming Soon for at least 2 weeks. Build reviewed. Then Release.</li>
+      <li>Valve takes 30% (lower tiers above $10M in sales).</li>
+    </ul>
+    <h3>Epic Games Store</h3>
+    <ul class="hud-list">
+      <li>Publish through the Epic Developer Portal. $100 submission fee per game, recoupable.</li>
+      <li>Developers keep 100% of the first $1M net revenue per product per year, then 88/12.</li>
+      <li>EOS is the natural fit for online features there (and it works on Steam too).</li>
+    </ul>
+    <h3>itch.io</h3>
+    <ul class="hud-list">
+      <li>Free to upload. You set <a href="https://itch.io/" target="_blank" rel="noopener">itch.io</a>'s share (default 10%).</li>
+      <li>Great for rung 1, jams and demos; upload with <code>butler</code> from CI.</li>
+    </ul>
+    <div class="note"><strong>Unreal's own fee:</strong> games pay Epic a 5% royalty only on lifetime gross revenue above $1M per product. Revenue from sales on the Epic Games Store is royalty-free. Check the licence page for the current terms.</div>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>Check yourself</h2></div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check</p>
+      <p class="q">Your first public project. Best choice?</p>
+      <div class="opts"><button type="button">An open-world survival MMO</button><button type="button" data-ok>One polished level, packaged and playable, on itch.io</button><button type="button">A tech demo that only runs in the editor</button></div>
+      <p class="why" hidden>Shipped and playable proves the most. Everything else builds on that.</p>
+    </div>
+  </section>
+
+  <section id="s05">
+    <div class="section-head"><span class="tag">05</span><h2>Official sources</h2></div>
+    <ul class="links">
+      <li><a href="https://partner.steamgames.com/steamdirect" target="_blank" rel="noopener">Steam Direct</a> &middot; <a href="https://www.pcgamer.com/valves-new-revenue-sharing-favours-big-budget-games-and-indie-devs-arent-happy/" target="_blank" rel="noopener">Steam revenue tiers (coverage)</a><span class="src">valve / pc gamer</span></li>
+      <li><a href="https://store.epicgames.com/distribution" target="_blank" rel="noopener">Epic Games Store distribution</a> &middot; <a href="https://store.epicgames.com/distribution/revenue-programs/revenue-share" target="_blank" rel="noopener">revenue share</a> &middot; <a href="https://store.epicgames.com/news/epic-games-store-updates-revenue-share-keep-100-of-the-first-1m-per-product-per-year" target="_blank" rel="noopener">first $1M announcement</a><span class="src">epic</span></li>
+      <li><a href="https://itch.io/docs/creators/faq" target="_blank" rel="noopener">itch.io creator FAQ</a> &middot; <a href="https://itch.io/updates/introducing-open-revenue-sharing" target="_blank" rel="noopener">open revenue sharing</a><span class="src">itch.io</span></li>
+      <li><a href="https://www.unrealengine.com/license" target="_blank" rel="noopener">Unreal Engine licence and royalties</a><span class="src">epic</span></li>
+    </ul>
+  </section>
+
+  <div class="remember"><ol>
+    <li>Ship small and finished. Then climb one rung.</li>
+    <li>Every rung: playable build, 60-second video, one written-up hard problem.</li>
+    <li>Know the store rules before the release date, not on it.</li>
+  </ol></div>
+
+  <nav class="pager" aria-label="Previous and next page">
+    <a class="prev" href="11-ci-cd.html"><span>&larr; previous</span>11 CI/CD</a>
+    <a class="next" href="habits.html"><span>next &rarr;</span>Good habits</a>
+  </nav>
+  </main>
+  <footer><span>Unreal caveman guide &middot; UE 5.8.4 &middot; checked 2026-11-28</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>

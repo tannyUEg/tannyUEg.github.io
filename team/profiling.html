@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finding why it's slow — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="team-profiling" data-side="1">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / team / <span class="crumb-current">profiling</span></div>
+    <div class="topbar-right"><span class="page-prog"></span><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Topic page &middot; used by pages <a href="../learn/07-knobs.html">07</a>, <a href="../learn/08-build-exe.html">08</a> and <a href="../learn/09-multiplayer.html">09</a> &middot; about 20 min</p>
+    <h1>Finding why it's slow</h1>
+    <p class="lede"><a href="../learn/07-knobs.html">Page 07</a> gave you the console commands. This page is the method: how much time one picture may take, how to see where the time goes, and why the editor cannot be trusted to tell you. It works the same alone, on a team, and when the project is yours to set up.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li><strong>Think in milliseconds, not fps.</strong> 60 fps means each frame gets 16.6 ms. Over budget is a stutter you can see.</li>
+    <li><strong><code>stat unit</code> tells you which side is slow; Unreal Insights tells you which code.</strong> Always in that order.</li>
+    <li><strong>Measure in a packaged build, never only in the editor.</strong> The editor does extra work that your players will not have.</li>
+  </ul></div>
+
+  <main id="main">
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>How much time you have</h2></div>
+
+    <div class="topic" id="frame-budget">
+      <p class="grade">TOPIC</p>
+      <h3>The frame budget</h3>
+      <p class="rule">Pick how many milliseconds one frame may take, then judge every number against it.</p>
+      <div class="qpanel" id="frame-budget-what" data-tab="What?">
+        <p>A <strong>frame</strong> is one finished picture on screen. A <strong>millisecond</strong> (ms) is one thousandth of a second. The <strong>frame budget</strong> is the most time you allow yourself to make one frame. You get it by dividing 1000 ms by the frames per second (fps) you want.</p>
+        <div class="table-wrap"><table class="hud">
+          <thead><tr><th>Target</th><th>Budget per frame</th></tr></thead>
+          <tbody>
+            <tr><td>30 fps</td><td>1000 / 30 = 33.3 ms</td></tr>
+            <tr><td>60 fps</td><td>1000 / 60 = 16.6 ms</td></tr>
+            <tr><td>120 fps</td><td>1000 / 120 = 8.3 ms</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="qpanel" id="frame-budget-why" data-tab="Why?">
+        <p>Fps hides how big a problem is. Going from 60 to 50 fps costs 3.3 ms per frame. Going from 30 to 20 fps costs 16.7 ms. Same "10 fps", five times the damage. Milliseconds add up and fps does not, so you can ask "this effect costs 2 ms: can we afford it?".</p>
+        <p>One slow frame in a row of fast ones shows as a stutter even if the average fps looks fine.</p>
+        <div class="warn"><strong>Trap: green does not mean 60 fps.</strong> The numbers in <code>stat unit</code> turn green below a limit, orange above it and red above 50 ms. In the 5.8.4 engine that green limit is 33.9 ms, which is 30 fps, not 60. A green number can still be a missed 60 fps target.</div>
+        <span class="src">Source: <code>EnginePerformanceTargets.cpp</code> and <code>UEngine::GetFrameTimeDisplayColor</code> in the UE 5.8.4 install (<code>t.TargetFrameTimeThreshold</code> default 33.9, <code>t.UnacceptableFrameTimeThreshold</code> default 50). The division is plain arithmetic.</span>
+      </div>
+      <div class="qpanel" id="frame-budget-how" data-tab="How?">
+        <ol>
+          <li><strong>Pick the target</strong> from the table above. 60 fps on a mid-range PC is a common choice for a first project (<a href="../learn/07-knobs.html#s03">page 07</a> says the same).</li>
+          <li><strong>Make the colours honest.</strong> In the console (the ` key), type the budget in ms. For 60 fps:
+<pre><code>t.TargetFrameTimeThreshold 16.7</code></pre>
+            Now <code>stat unit</code> numbers go orange as soon as they pass the 60 fps budget.</li>
+          <li><strong>Write the budget down</strong> where everyone sees it (see the "starting" tab).</li>
+        </ol>
+        <span class="src">Source: the console variable <code>t.TargetFrameTimeThreshold</code> and its help text ("values below this will be drawn in green") in <code>EnginePerformanceTargets.cpp</code>, UE 5.8.4 install. The setting lasts for the session; I did not check where to save it permanently.</span>
+      </div>
+      <div class="qpanel" id="frame-budget-who" data-tab="Alone / joining / starting">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Choose 30 or 60 fps now and say it out loud. Without a number, "it feels slow" never ends.</td></tr>
+          <tr><th>JOINING</th><td>Ask two things: what is the target, and on which PC is it measured. "60 fps on my machine" and "60 fps on the weakest PC we support" are very different promises.</td></tr>
+          <tr><th>STARTING</th><td>
+            <p>Add a line to <code>STANDARDS.md</code> (the team-rules file from <a href="../learn/01-version.html#upgrade-who">page 01</a>):</p>
+<pre><code>## Performance
+- Target: 60 fps = 16.6 ms per frame.
+- Measured on: [the weakest PC we support, write its CPU, GPU, RAM].
+- Measured in: a packaged Test build, same map, same spot.
+- Over budget? It does not merge until fixed or the budget is changed here.</code></pre>
+          </td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>Which side is slow, then which code</h2></div>
+
+    <div class="topic" id="stat-unit">
+      <p class="grade">TOPIC</p>
+      <h3>stat unit: which part is slow</h3>
+      <p class="rule">Type <code>stat unit</code> in the console and find the biggest time.</p>
+      <div class="qpanel" id="stat-unit-what" data-tab="What?">
+        <p>A <strong>stat command</strong> is a console command that draws numbers on the screen. <code>stat fps</code> shows the frames-per-second counter. <code>stat unit</code> shows how long each part of one frame takes, in ms:</p>
+        <ul class="hud-list">
+          <li><strong>Frame:</strong> the total time to make one frame.</li>
+          <li><strong>Game:</strong> the game thread. A <strong>thread</strong> is one worker lane inside the CPU (the main chip). The game thread runs your gameplay: Blueprints, C++, movement, AI.</li>
+          <li><strong>Draw:</strong> the render thread, the CPU lane that prepares the picture for the graphics card.</li>
+          <li><strong>RHIT:</strong> the RHI thread. RHI (Render Hardware Interface) is the layer that talks to the graphics card. This row only shows when the engine runs it in its own thread.</li>
+          <li><strong>GPU Time:</strong> how long the graphics card (GPU) takes to render the scene.</li>
+        </ul>
+        <span class="src">Source: Epic, <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/stat-commands-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Stat Commands</a> ("Frame time is the total amount of time spent generating one frame", "GPU time measures how long the video card takes to render the scene") &middot; row names read in <code>UnrealClient.cpp</code> (UE 5.8.4 install)</span>
+      </div>
+      <div class="qpanel" id="stat-unit-why" data-tab="Why?">
+        <p>The Game, Draw and GPU lanes mostly run side by side, so the slowest one usually sets the frame time. Speeding up a lane that is not the slowest changes nothing. That is why you look before you fix: you would otherwise spend a week optimising code that was never the problem.</p>
+        <p>Epic's reading rule: Game and Draw are synced before a frame ends, so Frame is often close to one of them. If Frame is close to Game, the game thread is the bottleneck. If it is close to Draw, the render thread likely is.</p>
+        <span class="src">Source: Epic, <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/stat-commands-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Stat Commands</a> (the page calls <code>stat unit</code> "a great stat command to start with"; "bottlenecked by the game thread")</span>
+      </div>
+      <div class="qpanel" id="stat-unit-how" data-tab="How?">
+        <ol>
+          <li>Run the game (a <a href="#packaged-builds">packaged build</a> for real numbers). Press ` to open the console.</li>
+          <li>Type <code>stat fps</code>, then <code>stat unit</code>. Stand still and look at a typical view, then at the worst view in the level.</li>
+          <li>Find the biggest of Game, Draw and GPU Time. That is the lane to fix first:
+            <div class="table-wrap"><table class="hud">
+              <thead><tr><th>Biggest is...</th><th>Next step</th></tr></thead>
+              <tbody>
+                <tr><td>Game</td><td>Gameplay code is the cost. Record a trace with Unreal Insights (next card) and look at what runs each frame.</td></tr>
+                <tr><td>Draw</td><td>The CPU is busy preparing the picture. Record a trace and look at the render thread.</td></tr>
+                <tr><td>GPU Time</td><td>The graphics card is the limit. <a href="../learn/07-knobs.html#s06">Page 07's quick check</a> shows how to confirm it with a lower resolution.</td></tr>
+              </tbody>
+            </table></div>
+          </li>
+          <li>Type <code>stat unitgraph</code> to see the same numbers as a live graph (it "displays a frame time stats graphed over time"). Spikes show up as peaks. Type the command again to turn it off.</li>
+        </ol>
+        <span class="src">Source: command list and descriptions in <code>UnrealEngine.cpp</code> (UE 5.8.4 install): STAT_Unit "Display frame times for Game Thread, Render Thread and GPU", STAT_FPS "Display average FPS", STAT_UnitGraph &middot; <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/build-configurations-reference-for-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Build Configurations</a> (Shipping "strips out console commands, stats, and profiling tools", so none of this works in a Shipping build)</span>
+      </div>
+      <div class="qpanel" id="stat-unit-who" data-tab="Alone / joining / starting">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Read <code>stat unit</code> every time you add something heavy (many enemies, a big effect). Write the Frame number before and after.</td></tr>
+          <tr><th>JOINING</th><td>If your change could cost time, put the before and after numbers in your pull request (<a href="source-control.html#review">review card</a>). Same map, same spot, same build type.</td></tr>
+          <tr><th>STARTING</th><td>
+            <p>Make a measuring routine and write it in <code>STANDARDS.md</code>: one fixed map and one fixed camera spot, read Frame, Game, Draw and GPU Time once a week, and add one line per reading to a <code>PERF.md</code> log. Always include the <a href="../learn/08-build-exe.html#build-numbers-who">build number</a>:</p>
+<pre><code>| Build  | Map       | Frame | Game | Draw | GPU  |
+| 0.3.12 | TestArena | 14.8  | 6.1  | 4.0  | 11.2 |</code></pre>
+          </td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <div class="topic" id="insights">
+      <p class="grade">TOPIC</p>
+      <h3>Unreal Insights: record a trace</h3>
+      <p class="rule">Record the whole run to a file, then open it and see which code ate the time.</p>
+      <div class="qpanel" id="insights-what" data-tab="What?">
+        <p>A <strong>profiler</strong> is a tool that records where the time goes. Epic's is <strong>Unreal Insights</strong>. It ships with the engine: the program is <code>Engine\Binaries\Win64\UnrealInsights.exe</code> (it is in the 5.8.4 install). The recording is called a <strong>trace</strong> and is saved as a <code>.utrace</code> file. A <strong>channel</strong> is one kind of data in a trace (CPU timings, GPU timings, frame markers...).</p>
+        <span class="src">Source: Epic, <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-insights-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Unreal Insights</a> (prebuilt in <code>Engine\Binaries\[Platform]\UnrealInsights[.exe]</code>; trace sessions are stored in <code>.utrace</code> files)</span>
+      </div>
+      <div class="qpanel" id="insights-why" data-tab="Why?">
+        <p><code>stat unit</code> says "the game thread is slow". It cannot say which function. Insights records every frame, so you can find the one spike, click it, and see what ran. It also keeps the evidence: save a capture before and after a fix and you can prove the fix worked (a strong line for your <a href="../learn/12-ship-and-career.html">portfolio</a>).</p>
+      </div>
+      <div class="qpanel" id="insights-how" data-tab="How?">
+        <p>Three ways to start recording. All need a build that has tracing compiled in: the editor, Development and Test builds do; <strong>Shipping builds do not</strong> (in the engine source, tracing is on only when the build is not Shipping).</p>
+        <ol>
+          <li><strong>From the command line</strong>, when you start a packaged Development or Test build:
+<pre><code>MyGame.exe -trace=default -tracefile</code></pre>
+            <code>default</code> is a ready-made set of channels: cpu, gpu, frame, log, bookmark, screenshot, region. <code>-tracefile</code> says "write to a file".</li>
+          <li><strong>From the console while playing</strong> (the ` key): type <code>Trace.File</code> to start, and <code>Trace.Stop</code> to stop. <code>Trace.Start</code> still exists, but the engine itself calls it deprecated: it logs "being deprecated in favor of 'Trace.File'".</li>
+          <li><strong>In the editor</strong>, use the Trace / Insights widget at the bottom of the editor window. Its start button's tooltip reads "Start tracing", and the destination is chosen from its menu.</li>
+        </ol>
+        <p><strong>Where the file goes:</strong> a name without a full path is saved in your project's <code>Saved/Profiling</code> folder. With none given, the name is the date and time plus <code>.utrace</code>. To name it yourself: <code>-tracefile=MyGame-0.3.147.utrace</code>.</p>
+        <p><strong>Open it:</strong> run <code>UnrealInsights.exe</code>, then double-click the trace in its list, or drag the <code>.utrace</code> file onto its window.</p>
+        <span class="src">Source: <code>TraceAuxiliary.cpp</code> (the <code>-trace=</code>, <code>-tracefile</code> and <code>-tracefile=</code> options, the "Default" channel list, <code>Trace.File</code>, <code>Trace.Stop</code>, the deprecation warning, the file-name and Saved/Profiling rule), <code>Trace/Config.h</code> (<code>UE_TRACE_ENABLED</code> off for Shipping) and <code>SToggleTraceButton.cpp</code> in the UE 5.8.4 install &middot; <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-insights-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Unreal Insights</a> ("Trace/Insights Status Bar Widget", "Double-click any trace session")</span>
+      </div>
+      <div class="qpanel" id="insights-who" data-tab="Alone / joining / starting">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Record one trace of the worst moment in your game, fix the biggest cost, record again. Keep both files: that pair is your proof.</td></tr>
+          <tr><th>JOINING</th><td>When you report "this is slow", attach a trace or at least the <code>stat unit</code> numbers, with the build number. Ask the team which channels they use before inventing your own.</td></tr>
+          <tr><th>STARTING</th><td>
+            <p>Make the capture a written step of the test pass: same map, same route, 60 seconds, and a file name with the build number so captures can be compared later.</p>
+<pre><code>MyGame.exe -trace=default -tracefile=MyGame-0.3.147.utrace</code></pre>
+            <p>Put that line in <code>STANDARDS.md</code> and keep the <code>.utrace</code> files next to the build they came from.</p>
+          </td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>Measure in the right place</h2></div>
+
+    <div class="topic" id="packaged-builds">
+      <p class="grade">TOPIC</p>
+      <h3>Test in a packaged build</h3>
+      <p class="rule">Trust numbers from a packaged build, not from the editor.</p>
+      <div class="qpanel" id="packaged-builds-what" data-tab="What?">
+        <p>A <strong>packaged build</strong> is your game as a folder with an <code>.exe</code> that runs without Unreal installed (<a href="../learn/08-build-exe.html">page 08</a>). A <strong>build configuration</strong> is the flavour you package it in: Development, Test or Shipping (the ones you need here).</p>
+      </div>
+      <div class="qpanel" id="packaged-builds-why" data-tab="Why?">
+        <p>In the editor, the game runs inside a big program that is also drawing menus and windows, and it does extra work for you as a developer. Your players never have that. Intel's profiling guide says editor profiling is only for eyeballing the project and recommends a packaged build instead. Numbers from the editor can differ from what your players see, so you may chase problems that do not exist, or miss ones that do.</p>
+        <p>The configuration matters too. Epic: Shipping "strips out console commands, stats, and profiling tools", so you cannot measure inside it. Test has "some console commands, stats, and profiling tools enabled". Intel adds that Development builds can run noticeably slower than Shipping or Test, and recommends Test for performance work.</p>
+        <span class="src">Source: Epic, <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/build-configurations-reference-for-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Build Configurations Reference</a> &middot; Intel, <a href="https://www.intel.com/content/www/us/en/developer/articles/technical/unreal-engine-optimization-profiling-fundamentals.html" target="_blank" rel="noopener">Unreal Engine Optimization Guide: Profiling Fundamentals</a> ("only recommend using it to eyeball what is going on", "preferably Test Configuration")</span>
+      </div>
+      <div class="qpanel" id="packaged-builds-how" data-tab="How?">
+        <div class="table-wrap"><table class="hud">
+          <thead><tr><th>Configuration</th><th><code>stat unit</code> and Insights</th><th>Use it to</th></tr></thead>
+          <tbody>
+            <tr><td>Development</td><td>Available (the console is kept)</td><td>Find the problem. Slightly slower than what players get.</td></tr>
+            <tr><td>Test</td><td>Some stats and profiling tools kept</td><td>Confirm the final numbers. Closest to Shipping.</td></tr>
+            <tr><td>Shipping</td><td>Stripped out; no tracing</td><td>What players get. Not for measuring.</td></tr>
+          </tbody>
+        </table></div>
+        <ol>
+          <li><strong>Package</strong> as on <a href="../learn/08-build-exe.html#s02">page 08</a>, choosing the configuration as in the <a href="../learn/08-build-exe.html#build-numbers-how">build numbers card</a>: Development to hunt, Test to confirm.</li>
+          <li><strong>Run it on your slowest target PC</strong>, not your fast one.</li>
+          <li><strong>Read <code>stat unit</code> or record a trace</strong> (the two cards above), in the same map and spot every time.</li>
+        </ol>
+        <p>Page 07 already says "measure in a packaged Development build". That is right for finding problems. Use Test when you want the number you will quote.</p>
+      </div>
+      <div class="qpanel" id="packaged-builds-who" data-tab="Alone / joining / starting">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Borrow a weaker PC or laptop from a friend for one measurement. Your own fast PC hides problems.</td></tr>
+          <tr><th>JOINING</th><td>Ask which PC the team calls the reference and which configuration the budget is measured in. Do not quote editor numbers in a bug or a pull request.</td></tr>
+          <tr><th>STARTING</th><td>Pick one reference PC (the weakest you promise to support), write its specs in <code>STANDARDS.md</code>, and decide that the budget is always measured in a packaged Test build. Name who makes that build: the <a href="../learn/08-build-exe.html#build-numbers-who">build machine</a>, so the number is comparable week to week.</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>Starting the project yourself: day one</h2></div>
+    <p>If the project is yours, the rules are yours to set. Each line opens the card's "starting" tab.</p>
+    <ul class="hud-list">
+      <li><a href="#frame-budget-who">Write the frame budget</a> and the reference PC into <code>STANDARDS.md</code>.</li>
+      <li><a href="#packaged-builds-who">Decide where it is measured</a>: a packaged Test build on the reference PC.</li>
+      <li><a href="#stat-unit-who">Start the weekly reading</a> and the <code>PERF.md</code> log, with a build number on every row.</li>
+      <li><a href="#insights-who">Write the trace command</a> into the test pass.</li>
+    </ul>
+  </section>
+
+  <section id="s05">
+    <div class="section-head"><span class="tag">05</span><h2>Check yourself</h2></div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check 1 of 2</p>
+      <p class="q">Your target is 60 fps. What is the budget for one frame?</p>
+      <div class="opts"><button type="button">60 ms</button><button type="button" data-ok>16.6 ms</button><button type="button">33.3 ms</button></div>
+      <p class="why" hidden>1000 ms divided by 60 frames is 16.6 ms. 33.3 ms is the budget for 30 fps.</p>
+    </div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check 2 of 2</p>
+      <p class="q">Your game feels slow in the editor. What do you do first?</p>
+      <div class="opts"><button type="button">Optimise the code that looks heaviest</button><button type="button" data-ok>Package a Development build and read <code>stat unit</code> on it</button><button type="button">Package a Shipping build and read <code>stat unit</code></button></div>
+      <p class="why" hidden>The editor adds its own cost, so measure a packaged build. Shipping strips the stat commands, so it cannot show you anything. And never optimise before you know which lane is the slowest.</p>
+    </div>
+  </section>
+
+  <section id="s06">
+    <div class="section-head"><span class="tag">06</span><h2>Finish line</h2></div>
+    <ol class="quest" id="finish">
+      <li><strong>Package a Development build</strong> (<a href="../learn/08-build-exe.html#s02">page 08</a>), run it, press ` and type <code>stat unit</code>. Stand in the busiest part of your level and write down Frame, Game, Draw and GPU Time. Tick when you know which of the three is biggest.</li>
+    </ol>
+  </section>
+
+  <div class="career"><p>"Set a 16.6 ms frame budget, measured weekly in a packaged build, and cut a level from 24 ms to 14 ms with Unreal Insights" is a CV line most juniors cannot write. Keep the before and after traces: they are the proof (<a href="../learn/12-ship-and-career.html">page 12</a>).</p></div>
+
+  <div class="remember"><ol>
+    <li>Think in milliseconds: 60 fps is 16.6 ms, 30 fps is 33.3 ms.</li>
+    <li><code>stat unit</code> first (which lane), Unreal Insights second (which code).</li>
+    <li>Measure in a packaged Development or Test build on the slowest PC; Shipping cannot be measured.</li>
+  </ol></div>
+
+  <nav class="pager" aria-label="Previous and next page">
+    <a class="prev" href="../learn/07-knobs.html"><span>&larr; back to</span>07 The knobs</a>
+    <a class="next" href="../learn/08-build-exe.html"><span>next &rarr;</span>08 Build the .exe</a>
+  </nav>
+  </main>
+  <footer><span>Unreal caveman guide &middot; UE 5.8.4 &middot; checked 2026-12-01</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>

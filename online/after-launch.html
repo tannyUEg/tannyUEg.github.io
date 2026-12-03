@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>After Launch: Real Problems — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="online-after-launch">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / online / <span class="crumb-current">after launch</span></div>
+    <div class="topbar-right"><span class="page-prog"></span><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Online &middot; read before you ship &middot; about 25 min</p>
+    <h1>After launch: real problems</h1>
+    <p class="lede">The game is on the store. Players arrive. Things break in ways the editor never showed. Here is what goes wrong, how to fix it, and whether the fix lives in Unreal, at your provider, or needs something extra.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li>Most launch problems are <strong>planned for before launch</strong>: error screens, version checks, budgets, crash reports, a rollback build.</li>
+    <li><strong>Listen servers scale for free</strong> (players bring the servers). <strong>Dedicated servers scale with settings at the provider</strong> (auto-scaling, standby).</li>
+    <li>Some things Unreal does not give you: <strong>host migration</strong>, <strong>account systems</strong>, <strong>crash collection at scale</strong>. Plan who provides them.</li>
+  </ul></div>
+
+  <div class="team"><p><strong>Three launch problems have a full how-to page:</strong> <a href="../team/crashes.html">crashes</a> (symbols and crash reports), <a href="../team/bug-reports.html">bug reports</a> (what players should send you) and <a href="../team/profiling.html">profiling</a> (why it is slow on their PC).</p></div>
+
+  <main id="main">
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>The problem list</h2></div>
+    <p>Where the fix lives: <strong>UE</strong> = inside your Unreal project, <strong>Provider</strong> = Steam / EOS / host settings, <strong>Extra</strong> = another service or your own tooling.</p>
+    <div class="table-wrap"><table class="hud">
+      <thead><tr><th>Problem</th><th>What players see</th><th>Fix</th><th>Lives in</th></tr></thead>
+      <tbody>
+        <tr><td>More players than servers</td><td>"No servers available", long queues</td><td>Auto-scaling fleets (GameLift), standby + Dynamic Standby (PlayFab), on-demand deployments (Edgegap). Show a queue screen, not a hang.</td><td>Provider + UE (UI)</td></tr>
+        <tr><td>Provider outage</td><td>Cannot log in or find games</td><td>Watch the provider's status page; show a clear "online services down" message; keep single player or LAN working offline.</td><td>UE (UI) + Provider</td></tr>
+        <tr><td>Host quits mid-match (listen server)</td><td>Everyone kicked to menu</td><td>Unreal has no built-in host migration. Save match state so players can restart; pick dedicated servers if matches must survive the host.</td><td>UE (design) or switch to dedicated</td></tr>
+        <tr><td>Cannot connect (routers)</td><td>"Connection failed" for some players</td><td>Use a relay: Steam Sockets or EOS P2P. Never rely on players opening ports.</td><td>Provider</td></tr>
+        <tr><td>Old and new versions mixing</td><td>Crashes or desync after a patch</td><td>Put a build number in session settings and filter by it; force-update through the store.</td><td>UE + store</td></tr>
+        <tr><td>Cheaters</td><td>Speed hacks, impossible kills</td><td>Server checks everything (<a href="../learn/09-multiplayer.html">page 09</a>). Add anti-cheat: Easy Anti-Cheat is free with EOS; Steam has VAC (anti-cheat) features too.</td><td>UE + Provider</td></tr>
+        <tr><td>Crashes on players' PCs</td><td>Game closes</td><td>Ship with <a href="../team/crashes.html#crash-reporting">crash reporting</a> turned on; keep the <a href="../team/crashes.html#symbols">debug symbols</a> for every released build; use a crash-collection service for volume.</td><td>UE + Extra</td></tr>
+        <tr><td>Surprise cloud bill</td><td>(You see it, they do not)</td><td>Budget alerts, scale to zero when idle, stop test servers, check bills weekly at launch.</td><td>Provider</td></tr>
+        <tr><td>Empty lobbies</td><td>"No games found" with few players</td><td>Fewer regions or one big region, crossplay through EOS, bots, co-op that works with one player.</td><td>UE (design) + Provider</td></tr>
+        <tr><td>Lost saves</td><td>Progress gone after a reinstall or new PC</td><td>Steam Cloud or EOS Player Data Storage for saves; never store important progress only in the install folder.</td><td>Provider</td></tr>
+        <tr><td>Players far from servers</td><td>High ping</td><td>Deploy servers in more regions (Edgegap places them near players); show ping in the server list.</td><td>Provider</td></tr>
+        <tr><td>Provider shuts down</td><td>Online stops working</td><td>Keep the Online Subsystem swappable (config, not code); keep server builds that run anywhere (Linux containers). Hathora is the 2026 example.</td><td>UE (architecture)</td></tr>
+        <tr><td>Bad patch</td><td>New bugs for everyone</td><td>Staging first; keep the last good build and roll back (Steam branch, GameLift alias). See <a href="environments.html">environments</a>.</td><td>Provider + process</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>Quest: the launch-readiness checklist</h2></div>
+    <ol class="quest" id="ready">
+      <li><strong>Every online failure has a message</strong> in the UI: login failed, no servers, host left, version mismatch, services down.</li>
+      <li><strong>Build number</strong> is shown in the main menu and used to filter sessions.</li>
+      <li><strong><a href="../team/crashes.html#crash-reporting">Crash reporting</a></strong> is on, and <a href="../team/crashes.html#symbols">debug symbols</a> for this exact build are archived.</li>
+      <li><strong>Budget alerts</strong> exist for every paid service, and test servers are off.</li>
+      <li><strong>Scaling</strong> is configured (or you chose listen servers on purpose) and tested with more fake players than you expect.</li>
+      <li><strong>Rollback build</strong> is ready on a branch or alias.</li>
+      <li><strong>Status pages</strong> of your providers are bookmarked, and you know where players will report problems (Discord, Steam forums).</li>
+    </ol>
+    <div class="topic" id="incident-plan">
+      <p class="grade">TOPIC</p>
+      <h3>Who owns what at launch</h3>
+      <p class="rule">Decide before launch who is called, where players are told, and how to go back to the last good build.</p>
+      <div class="qpanel" id="incident-plan-what" data-tab="What?">
+        <p>An <strong>incident plan</strong> is a short page that answers three questions for the day something breaks: <strong>who</strong> deals with it, <strong>where</strong> players are told what is happening (a status page or a Discord channel), and <strong>how</strong> you roll back to the last good build. "Who owns what" is one line per service: what it does for you and what you do if it is down (the table above is a starting draft).</p>
+      </div>
+      <div class="qpanel" id="incident-plan-why" data-tab="Why?">
+        <p>A broken launch is a bad moment to start asking whose job it is. Several providers fail on their own, and the fix is theirs to make. Yours is to know that quickly, tell players, and keep your own side working. Without names and steps written down, everyone waits for someone else, and the longest delay is deciding who decides.</p>
+      </div>
+      <div class="qpanel" id="incident-plan-how" data-tab="How?">
+        <ol>
+          <li><strong>One line per service</strong> in your table: Steam, EOS, your server host, the CI tool. Add where its status is shown. Examples that exist: <a href="https://status.epicgames.com" target="_blank" rel="noopener">Epic Games status</a> (EOS is Epic's), <a href="https://azure.status.microsoft" target="_blank" rel="noopener">Azure status</a> (PlayFab runs on it), <a href="https://status.playfab.com" target="_blank" rel="noopener">PlayFab status</a>, <a href="https://status.edgegap.com" target="_blank" rel="noopener">Edgegap status</a>. Bookmark them (checklist step 7 above).</li>
+          <li><strong>Choose where players hear from you:</strong> a pinned Discord message or a Steam announcement. Put the link in the game's main menu.</li>
+          <li><strong>Keep the last good build</strong> ready (checklist step 6). On Steam, builds go live on a branch only when you set them live: the page says to "Select the branch from the "Set build live for branch..." dropdown menu". Rolling back is setting the previous good build live on that branch. GameLift keeps it behind an alias, as the table above says.</li>
+          <li><strong>Practise once</strong> on the staging branch (<a href="environments.html">environments</a>): roll back, and time how long it takes.</li>
+        </ol>
+        <span class="src">Source: <a href="https://partner.steamgames.com/doc/store/application/branches" target="_blank" rel="noopener">Valve, Branches (Betas)</a> ("Set build live for branch..."; the page does not describe rollback, so rolling back to an earlier build is this guide's reading) &middot; each status page linked in this card, opened and loaded</span>
+      </div>
+      <div class="qpanel" id="incident-plan-who" data-tab="Alone / joining / starting">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>You are everyone. Still write it: when it breaks at midnight you will not remember the steps. Keep the page where your phone can open it.</td></tr>
+          <tr><th>JOINING</th><td>Find the plan before launch week. Learn your name on it: who you call, who calls you. If there is none, ask for one. Do not push a fix to live during an incident without the named person saying go.</td></tr>
+          <tr><th>STARTING</th><td>
+            <p>Write a one-page plan and keep it in the repository (for example <code>docs/incident-plan.md</code>):</p>
+<pre><code># Launch incident plan
+## Who
+Incident lead (decides): ______    Backup: ______
+Server host contact / account owner: ______
+Store (Steam) contact: ______
+## Where players are told
+Status channel: ______ (link also in the main menu)
+## Provider status pages
+Steam: ______  EOS / Epic: ______  Host: ______
+## Roll back
+Last good build number: ______
+Steam: set that build live on branch ______
+Servers: switch alias / deployment to ______
+## After
+Write what happened, what we changed, in a note within 2 days.</code></pre>
+            <p>Put the lead's name on the plan, not "the team". Link it from <code>STANDARDS.md</code> (<a href="../learn/01-version.html#upgrade-who">page 01</a>).</p>
+          </td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>Official sources</h2></div>
+    <ul class="links">
+      <li><a href="https://docs.aws.amazon.com/gameliftservers/latest/developerguide/fleets-autoscaling.html" target="_blank" rel="noopener">GameLift auto-scaling</a> &middot; <a href="https://docs.aws.amazon.com/gameliftservers/latest/developerguide/fleets-manage-capacity.html" target="_blank" rel="noopener">managing capacity</a><span class="src">aws</span></li>
+      <li><a href="https://learn.microsoft.com/en-us/gaming/playfab/multiplayer/servers/dynamic-standby" target="_blank" rel="noopener">PlayFab Dynamic Standby</a><span class="src">microsoft</span></li>
+      <li><a href="https://docs.edgegap.com/learn/advanced-features/deployments" target="_blank" rel="noopener">Edgegap deployments</a><span class="src">edgegap</span></li>
+      <li><a href="https://dev.epicgames.com/docs/game-services/anti-cheat" target="_blank" rel="noopener">EOS Anti-Cheat</a> &middot; <a href="https://easy.ac/" target="_blank" rel="noopener">Easy Anti-Cheat</a> &middot; <a href="https://partner.steamgames.com/doc/features/anticheat" target="_blank" rel="noopener">Steam anti-cheat</a><span class="src">epic / valve</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/crash-reporting-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Unreal crash reporting</a><span class="src">epic</span></li>
+      <li><a href="https://partner.steamgames.com/doc/features/cloud" target="_blank" rel="noopener">Steam Cloud</a> &middot; <a href="https://dev.epicgames.com/docs/game-services/player-data-storage" target="_blank" rel="noopener">EOS Player Data Storage</a><span class="src">valve / epic</span></li>
+      <li><a href="https://status.epicgames.com/" target="_blank" rel="noopener">Epic status</a> &middot; <a href="https://health.aws.amazon.com/health/status" target="_blank" rel="noopener">AWS health</a><span class="src">status pages</span></li>
+      <li><a href="https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html" target="_blank" rel="noopener">AWS Budgets</a><span class="src">aws</span></li>
+    </ul>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>Cloud cost control</h2></div>
+    <div class="topic" id="cost">
+      <p class="grade">TOPIC</p>
+      <h3>Cloud cost control</h3>
+      <p class="rule">Set a budget alert the day you open a paid account. Stop what is not in use. Know who may spend.</p>
+      <div class="qpanel" id="cost-what" data-tab="What?">
+        <p>Cloud servers are rented by the hour or minute. <strong>Cost control</strong> is three habits: an <strong>alert</strong> that tells you when spending passes a number you chose, <strong>stopping</strong> servers nobody is using, and a rule about <strong>who is allowed to start</strong> paid things.</p>
+      </div>
+      <div class="qpanel" id="cost-why" data-tab="Why?">
+        <p>Bills surprise people because the meter runs while you do nothing. Edgegap's own page here says a forgotten test deployment keeps billing. PlayFab's docs say servers "in the propping and standing-by states are billed to your title". Idle but waiting servers cost money.</p>
+        <p>Alerts are late and do not stop anything. AWS warns: "There can be a delay between when you incur a charge and when you receive a notification". Azure says that when a budget threshold is met, "Resources aren't affected, and your consumption isn't stopped". An alert is a smoke alarm, not a sprinkler.</p>
+        <span class="src">Source: <a href="https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html" target="_blank" rel="noopener">AWS, Managing your costs with AWS Budgets</a> &middot; <a href="https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets" target="_blank" rel="noopener">Microsoft, create and manage budgets</a> &middot; <a href="https://learn.microsoft.com/en-us/gaming/playfab/features/multiplayer/servers/scaling-standby" target="_blank" rel="noopener">PlayFab, scaling standby</a></span>
+      </div>
+      <div class="qpanel" id="cost-how" data-tab="How?">
+        <ol>
+          <li><strong>AWS (GameLift):</strong> create a <strong>cost budget</strong> in AWS Budgets. AWS says you can be alerted for both actual and forecasted spend, with notices to an email address, an Amazon SNS topic, or both. A budget can also apply an action, such as a policy that denies provisioning more resources.</li>
+          <li><strong>Azure (PlayFab):</strong> open the subscription in the Azure portal, choose <strong>Budgets</strong>, then <strong>Add</strong>. A budget needs at least one threshold (% of budget) and an email address. Add a forecasted alert too: it warns before you cross the line. Azure can also call an action group when a threshold is hit.</li>
+          <li><strong>Edgegap:</strong> stop deployments after every test session (<a href="edgegap.html">Edgegap page</a>).</li>
+          <li><strong>PlayFab:</strong> standby servers are billed even when no one plays. Keep the standby floor low while you test (<a href="playfab.html">PlayFab page</a>).</li>
+          <li><strong>GameLift:</strong> it bills per instance-hour (<a href="gamelift.html">GameLift page</a>), so end test fleets when the test ends.</li>
+          <li><strong>Weekly:</strong> open the bill page on a fixed day, especially in launch month.</li>
+        </ol>
+        <span class="src">Source: <a href="https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html" target="_blank" rel="noopener">AWS Budgets</a> (cost budgets, "actual (after accruing) and forecasted", SNS or email, budget actions) &middot; <a href="https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets" target="_blank" rel="noopener">Azure budgets</a> ("at least one cost threshold", "Budgets" menu, action groups) &middot; <a href="https://learn.microsoft.com/en-us/gaming/playfab/features/multiplayer/servers/scaling-standby" target="_blank" rel="noopener">PlayFab scaling standby</a> ("Target Standby Floor")</span>
+      </div>
+      <div class="qpanel" id="cost-who" data-tab="Alone / joining / starting">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Set one alert at a number that would hurt, send it to your phone's email, and stop test servers when you stop. Use the free tiers on the provider pages for learning.</td></tr>
+          <tr><th>JOINING</th><td>Ask who may start paid servers, fleets or deployments, and who pays. Do not start one on the team's account without being told you may. Stop your test deployments when you finish, and say so if you cannot.</td></tr>
+          <tr><th>STARTING</th><td>
+            <p>Alerts on day one, before the first server. Two alerts per account: one at a level you would be sad about, one at a level that means stop and look, plus a forecast alert. Send them to two people.</p>
+            <p>Write the rules down (the team-rules file <code>STANDARDS.md</code> is explained on <a href="../learn/01-version.html#upgrade-who">page 01</a>):</p>
+<pre><code>## Cloud money
+- Monthly budget: $______.  Alerts at 50%, 80%, and a forecast alert.
+- Alerts go to: ______ and ______.
+- Who may start paid servers: ______ (others ask first).
+- Test servers are stopped after every test. Owner checks Fridays.
+- Bill review: ______ weekly in launch month.</code></pre>
+          </td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <div class="remember"><ol>
+    <li>Every failure gets a message. Every build gets a number.</li>
+    <li>Listen servers scale free; dedicated servers scale by provider settings and money.</li>
+    <li>Keep the last good build ready to roll back.</li>
+  </ol></div>
+
+  <nav class="pager" aria-label="Previous and next page">
+    <a class="prev" href="environments.html"><span>&larr; previous</span>Dev, staging, production</a>
+    <a class="next" href="../learn/11-ci-cd.html"><span>next &rarr;</span>11 CI/CD</a>
+  </nav>
+  </main>
+  <footer><span>Unreal caveman guide &middot; UE 5.8.4 &middot; checked 2026-11-28</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>

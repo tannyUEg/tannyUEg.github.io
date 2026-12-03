@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>07 The Knobs — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="07-knobs">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / learn / <span class="crumb-current">07 the knobs</span></div>
+    <div class="topbar-right"><span class="page-prog"></span><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Learn &middot; 07 of 12 &middot; about 20 min</p>
+    <h1>The knobs: what you can tweak</h1>
+    <p class="lede">Unreal has thousands of settings. You need to know where the five drawers are, and a dozen console commands.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li><strong>Project Settings</strong> = the whole game. <strong>World Settings</strong> = this level. <strong>Details</strong> = this one thing. <strong>Editor Preferences</strong> = your editor only.</li>
+    <li>The <strong>console</strong> (the ` key) changes things live while playing. <code>stat fps</code> and <code>stat unit</code> first.</li>
+    <li>Set a frame-rate target on day one and check it every week.</li>
+  </ul></div>
+
+  <div class="team"><p><strong>"Which number is the slow one, and what do I do about it?"</strong> The frame budget in milliseconds, how to record a trace with Unreal Insights, and why the editor lies, are on the <a href="../team/profiling.html">profiling page</a> (20 min).</p></div>
+
+  <main id="main">
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>The five drawers</h2></div>
+    <div class="table-wrap"><table class="hud">
+      <thead><tr><th>Drawer</th><th>Where</th><th>What lives there</th></tr></thead>
+      <tbody>
+        <tr><td>Project Settings</td><td>Edit &gt; Project Settings</td><td>Default map and GameMode (Maps &amp; Modes), input, collision channels, rendering features, packaging, plugins' settings</td></tr>
+        <tr><td>World Settings</td><td>Window &gt; World Settings</td><td>This level's GameMode override, world bounds, gravity override</td></tr>
+        <tr><td>Details panel</td><td>Select anything</td><td>That Actor's or component's own values (like the CMC numbers)</td></tr>
+        <tr><td>Editor Preferences</td><td>Edit &gt; Editor Preferences</td><td>Your editor only: IDE choice, auto-save, multiplayer play options, network emulation</td></tr>
+        <tr><td>Plugins</td><td>Edit &gt; Plugins</td><td>Switch engine features on and off (Steam, EOS, Mover...)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note">Project Settings are saved in <code>Config\Default*.ini</code> files. They go into Git and reach teammates. Editor Preferences stay on your PC.</div>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>Console commands to know</h2></div>
+    <p>Press ` (under Esc) while playing in the editor or in a Development build.</p>
+    <div class="table-wrap"><table class="hud">
+      <thead><tr><th>Type</th><th>It shows / does</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">stat fps</td><td>Frames per second</td></tr>
+        <tr><td class="mono">stat unit</td><td>Where time goes: Game (gameplay code), Draw (CPU preparing the picture), GPU. The biggest number is your bottleneck.</td></tr>
+        <tr><td class="mono">stat unitgraph</td><td>The same, as a live graph</td></tr>
+        <tr><td class="mono">t.MaxFPS 60</td><td>Cap the frame rate</td></tr>
+        <tr><td class="mono">r.ScreenPercentage 50</td><td>Render at half resolution, to test if the GPU is the limit</td></tr>
+        <tr><td class="mono">slomo 0.3</td><td>Slow motion, for checking animations and physics</td></tr>
+        <tr><td class="mono">show collision</td><td>Draw collision shapes</td></tr>
+        <tr><td class="mono">ToggleDebugCamera</td><td>Fly around freely while the game keeps running</td></tr>
+      </tbody>
+    </table></div>
+    <div class="warn">Console commands are disabled in <strong>Shipping</strong> builds. Test with Development builds; ship Shipping.</div>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>The big systems, one line each</h2></div>
+    <div class="table-wrap"><table class="hud">
+      <thead><tr><th>System</th><th>One line</th><th>Unity cousin</th></tr></thead>
+      <tbody>
+        <tr><td>Lumen</td><td>Real-time bounced lighting and reflections</td><td>baked global illumination (GI) / probes</td></tr>
+        <tr><td>Nanite</td><td>Very detailed meshes without making LODs (lower-detail copies for far away) by hand</td><td>LOD groups</td></tr>
+        <tr><td>MegaLights</td><td>Many shadowed lights at once (production-ready in 5.8)</td><td>(none)</td></tr>
+        <tr><td>Materials</td><td>Node-based shaders</td><td>Shader Graph</td></tr>
+        <tr><td>Niagara</td><td>Particles and effects</td><td>VFX Graph</td></tr>
+        <tr><td>UMG</td><td>UI made of Widget Blueprints</td><td>uGUI / UI Toolkit</td></tr>
+        <tr><td>Sequencer</td><td>Cutscenes and animation timelines</td><td>Timeline</td></tr>
+        <tr><td>World Partition</td><td>Streams big open worlds in grid cells</td><td>additive scene streaming</td></tr>
+        <tr><td>PCG</td><td>Procedural content generation: automatic placement of rocks, trees, props</td><td>(asset store tools)</td></tr>
+        <tr><td>StateTree / Behavior Tree</td><td>AI decision making</td><td>(asset store tools)</td></tr>
+        <tr><td>Gameplay Ability System</td><td>Abilities, buffs, cooldowns, with networking built in. Powerful, steep; learn after <a href="09-multiplayer.html">page 09</a>.</td><td>(none built in)</td></tr>
+        <tr><td>Chaos</td><td>Physics and destruction</td><td>PhysX / Unity Physics</td></tr>
+        <tr><td>Unreal Insights</td><td>The profiler: records exactly where time goes</td><td>Profiler</td></tr>
+      </tbody>
+    </table></div>
+    <div class="good"><p><strong>Pick a target (say 60 fps on a mid-range PC) on day one and measure every week</strong> with <code>stat unit</code> and Unreal Insights (<a href="../team/profiling.html#frame-budget">what the target means in milliseconds</a>). Fixing performance at the end costs far more than keeping it from the start.</p>
+      <span class="src">See also: Epic, "How to Start Your Project at 60 FPS and Keep It There" (Unreal Fest Chicago 2026), video below &middot; <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/stat-commands-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, stat commands</a></span></div>
+    <div class="avoid"><p><strong>Testing performance only inside the editor.</strong> The editor itself eats frame time. Measure in a packaged Development build, on the slowest PC you want to support (<a href="../team/profiling.html#packaged-builds">why, and when to use Test instead</a>).</p></div>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>Scalability: quality presets</h2></div>
+    <p>Settings (top toolbar) &gt; Engine Scalability Settings switches Low to Cinematic in the editor. The same groups drive the graphics menu you give players. Build your game's options menu on them rather than inventing your own.</p>
+    <ul class="links"><li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/scalability-reference-for-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Scalability reference</a><span class="src">epic</span></li></ul>
+  </section>
+
+  <section id="s05">
+    <div class="section-head"><span class="tag">05</span><h2>Watch</h2></div>
+    <div class="vids">
+      <div class="vid" data-yt="DxBKmQ-0kfw">
+        <a class="thumb"><img alt="Video thumbnail: start your project at 60 FPS" loading="lazy"></a>
+        <div class="meta"><span class="title">How to Start Your Project at 60 FPS and Keep It There</span>
+          <span class="facts"><span class="tag-official">Epic</span> &middot; <span class="ver">UE 5.x</span> &middot; Unreal Fest Chicago 2026 &middot; 50 min</span>
+          <p class="why">Epic's own checklist. The notes page stars the project-settings and scalability chapters.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s06">
+    <div class="section-head"><span class="tag">06</span><h2>Check yourself</h2></div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check</p>
+      <p class="q"><code>stat unit</code> shows Game 8 ms, Draw 6 ms, GPU 24 ms. What is slowing you down?</p>
+      <div class="opts"><button type="button">Gameplay code</button><button type="button" data-ok>The graphics card</button><button type="button">Networking</button></div>
+      <p class="why" hidden>The biggest number is the bottleneck. 24 ms GPU means about 41 fps; try r.ScreenPercentage 50 to confirm.</p>
+    </div>
+  </section>
+
+  <div class="career"><p>"Found the bottleneck with Unreal Insights and took the frame from 24 ms to 14 ms" is one of the strongest lines a portfolio can have. Save before/after captures every time you optimise.</p></div>
+
+  <section id="s07">
+    <div class="section-head"><span class="tag">07</span><h2>Finish line</h2></div>
+    <ol class="quest" id="finish">
+      <li><strong>Open any test project and turn one knob</strong> from <a href="#s02">section 02</a> or <a href="#s04">section 04</a>: for example type <code>stat unit</code> in the console, or set Scalability to Low. Tick once you have seen what it changed.</li>
+    </ol>
+  </section>
+
+  <section id="s08">
+    <div class="section-head"><span class="tag">08</span><h2>On a team</h2></div>
+    <div class="topic" id="config-files">
+      <p class="grade">TOPIC</p>
+      <h3>Which settings files go into source control</h3>
+      <p class="rule">Commit the project's <code>Config/Default*.ini</code> files. Never commit <code>Saved/</code>, which holds your personal editor settings.</p>
+      <div class="qpanel" id="config-files-what" data-tab="What?">
+        <p>Unreal stores settings in plain text <code>.ini</code> files. Two homes matter:</p>
+        <ul class="hud-list">
+          <li><strong><code>Config/Default*.ini</code></strong> in the project folder (<code>DefaultEngine.ini</code>, <code>DefaultGame.ini</code>, <code>DefaultInput.ini</code>...). This is the project's settings. Everyone should have the same.</li>
+          <li><strong><code>Saved/Config/...</code></strong>. This is your own copy of editor preferences, window layout and the like. On Windows, <code>EditorPerProjectUserSettings.ini</code> sits in <code>Saved/Config/WindowsEditor</code>.</li>
+        </ul>
+      </div>
+      <div class="qpanel" id="config-files-why" data-tab="Why?">
+        <p>Look at who each setting belongs to. In the engine's source, Project Settings classes are marked <code>config=Engine, defaultconfig</code> (Rendering is one), and the General project settings <code>config=Game, defaultconfig</code>: they save into the project's <code>Default*.ini</code>. Editor Preferences classes are marked <code>config=EditorPerProjectUserSettings</code> with no <code>defaultconfig</code>: they stay per user.</p>
+        <p>Epic's load order lists <code>Default&lt;CATEGORY&gt;.ini</code> in the project's Config folder first, and user-level files after it. Later files override earlier ones. So your personal files win on your PC, and committing them would push your autosave and layout choices onto everybody else.</p>
+        <p>Not committing the project files has the opposite problem: a teammate's game has a different default map, collision channels or input than yours, with no error.</p>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/configuration-files-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Configuration Files</a> (its hierarchy: later files override earlier ones; <code>Default&lt;CATEGORY&gt;.ini</code> and <code>User&lt;CATEGORY&gt;.ini</code> in its load-order list) &middot; <code>RendererSettings.h</code>, <code>GeneralProjectSettings.h</code>, <code>EditorLoadingSavingSettings.h</code> in the 5.8.4 install (the <code>UCLASS</code> lines)</span>
+      </div>
+      <div class="qpanel" id="config-files-how" data-tab="How?">
+        <ol>
+          <li><strong>See it happen.</strong> Change a Project Setting, Save, then run <code>git status</code>. A <code>Config/Default*.ini</code> file shows as changed. That change is what you commit.</li>
+          <li><strong>Change an Editor Preference</strong> (for example auto-save). No <code>Config/</code> file changes. It went to <code>Saved/</code>.</li>
+          <li><strong>Keep <code>Saved/</code> out</strong> with the line GitHub's Unreal ignore file has under "Configuration files generated by the Editor":
+<pre><code>Saved/*</code></pre></li>
+          <li><strong>Also ignore per-user overrides inside Config.</strong> Epic's load order ends with <code>&lt;PROJECT_DIRECTORY&gt;/Config/User&lt;CATEGORY&gt;.ini</code>. Add:
+<pre><code>Config/User*.ini</code></pre></li>
+        </ol>
+        <span class="src">Source: <a href="https://github.com/github/gitignore/blob/main/UnrealEngine.gitignore" target="_blank" rel="noopener">github/gitignore, UnrealEngine.gitignore</a> ("Configuration files generated by the Editor", <code>Saved/*</code>) &middot; <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/configuration-files-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Configuration Files</a> (the <code>User&lt;CATEGORY&gt;.ini</code> path) &middot; the Saved and Config folders of a real 5.8.4 project</span>
+      </div>
+      <div class="qpanel" id="config-files-who" data-tab="Alone / joining / starting">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Commit <code>Config/</code>. It is your backup of every setting you spent an evening on. <code>Saved/</code> is not needed back: Unreal rebuilds it.</td></tr>
+          <tr><th>JOINING</th><td>Never commit your editor preferences or anything in <code>Saved/</code>. If a <code>Config/Default*.ini</code> shows as changed and you did not change a Project Setting, find out why before you commit it (the editor can rewrite these files, so read the diff).</td></tr>
+          <tr><th>STARTING</th><td>
+            <p>1. First commit holds <code>.gitignore</code> (from <a href="../team/source-control.html#ignore-how">the source control page</a>), including <code>Saved/*</code> and <code>Config/User*.ini</code>.</p>
+            <p>2. Commit the whole <code>Config/</code> folder with the project. Note that GitHub's ignore file does not ignore it.</p>
+            <p>3. Write the rule in <code>STANDARDS.md</code>:</p>
+<pre><code>## Settings files
+- Project settings live in Config/Default*.ini. Commit them.
+- Editor Preferences are personal. Never commit Saved/.
+- Changed a Default*.ini? Say so in the commit message.</code></pre>
+            <p>Optional: a project can carry its own starting values for editor preferences in <code>Config/DefaultEditorPerProjectUserSettings.ini</code>. It only sets starting values.</p>
+          </td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <div class="remember"><ol>
+    <li>Project Settings = game, World Settings = level, Details = one thing, Editor Preferences = you.</li>
+    <li><code>stat unit</code>: the biggest number is your problem.</li>
+    <li>Measure performance in a packaged Development build, weekly.</li>
+  </ol></div>
+
+  <nav class="pager" aria-label="Previous and next page">
+    <a class="prev" href="06b-ik.html"><span>&larr; previous</span>06b IK, caveman version</a>
+    <a class="next" href="08-build-exe.html"><span>next &rarr;</span>08 Build the .exe</a>
+  </nav>
+  </main>
+  <footer><span>Unreal caveman guide &middot; UE 5.8.4 &middot; checked 2026-11-28</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>

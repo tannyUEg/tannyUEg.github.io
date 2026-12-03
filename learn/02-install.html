@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>02 Set Up a Fresh PC — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="02-install">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / learn / <span class="crumb-current">02 set up a fresh pc</span></div>
+    <div class="topbar-right"><span class="page-prog"></span><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Learn &middot; 02 of 12 &middot; about 40 min (mostly waiting for installs)</p>
+    <h1>Set up a fresh PC</h1>
+    <p class="lede">Assume the machine has only UE 5.8.4 from the Epic Games Launcher. Here is everything else, once, so you never think about it again.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li>UE 5.8.4 alone can make and package a <strong>pure Blueprint</strong> game.</li>
+    <li>The moment you add <strong>C++, or almost any extra plugin (Steam, EOS, Advanced Sessions)</strong>, Unreal needs Visual Studio's compiler. Multiplayer means you need it.</li>
+    <li>Also install <strong>Git + Git LFS</strong> (Large File Storage) on day one. It is your undo button for the whole project.</li>
+  </ul></div>
+
+  <div class="team"><p><strong>Your project is safe on your PC. Is it safe the day a second person touches it?</strong> How two people avoid overwriting the same Blueprint, and the two small files that keep every PC building the same way, are on the <a href="../team/source-control.html">Source control page</a> (20 min, right after this page) and in the <a href="#s08">On a team section</a> below.</p></div>
+
+  <main id="main">
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>Have vs need</h2></div>
+    <div class="table-wrap"><table class="hud">
+      <thead><tr><th>Thing</th><th>Why</th><th>Needed?</th></tr></thead>
+      <tbody>
+        <tr><td>Epic Games Launcher + UE 5.8.4</td><td>The engine</td><td>✅ you have it</td></tr>
+        <tr><td>Visual Studio 2026 Community + parts below</td><td>The C++ compiler Unreal calls</td><td>⚠️ yes, for C++ or plugins (so: multiplayer)</td></tr>
+        <tr><td>Git + Git LFS</td><td>Save points and sharing with teammates</td><td>⚠️ strongly yes</td></tr>
+        <tr><td>An editor to type code in</td><td>Visual Studio or JetBrains Rider</td><td>see <a href="03-ide.html">page 03</a></td></tr>
+        <tr><td>Steam client</td><td>Testing Steam multiplayer later</td><td>later</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>The plugin trap (checked in the engine's own code)</h2></div>
+    <div class="topic" id="plugin-trap">
+      <p class="grade">HABIT</p>
+      <h3>The plugin trap: a Blueprint project that suddenly needs a compiler</h3>
+      <p class="rule">Switching a plugin on or off can turn a Blueprint-only project into one that needs Visual Studio.</p>
+      <div class="qpanel" id="plugin-trap-what" data-tab="What?">
+        <p>A <strong>Blueprint-only</strong> project has no C++ of its own. Normally Unreal packages it with a ready-made game program that Epic ships. In some cases Unreal must <em>build</em> a custom game program for you instead. Building needs a <strong>compiler</strong> (the tool that turns C++ into a program), and that comes from Visual Studio.</p>
+      </div>
+      <div class="qpanel" id="plugin-trap-why" data-tab="Why?">
+        <p>The 5.8 build tool checks the plugins that have code. If your list differs from the default list, it treats the project as a code project. The reasons it can give, read in its source:</p>
+        <ul class="hud-list">
+          <li>"<code>X</code> plugin is enabled": you switched on a plugin with code that is off by default (Steam, for example).</li>
+          <li>"<code>X</code> plugin is disabled": you switched off one that is on by default.</li>
+          <li>"encryption/signing is enabled": you turned on pak encryption or signing.</li>
+        </ul>
+        <p>No Visual Studio on that PC means no compiler, so the package step fails. It fails on the first PC that lacks it, which is often a teammate's.</p>
+        <span class="src">Source: UnrealBuildTool, <code>NativeProjects.cs</code> in the 5.8.4 install (the three reason strings above)</span>
+      </div>
+      <div class="qpanel" id="plugin-trap-how" data-tab="How?">
+        <ol>
+          <li><strong>Know the sign.</strong> The build output has a line like this. The end of it names the cause:
+<pre><code>... has no code, but is being treated as a code-based project ... because: OnlineSubsystemSteam plugin is enabled.</code></pre></li>
+          <li><strong>Prevent it.</strong> Install Visual Studio the Unreal way now (<a href="#s03">quest 03</a>), before you enable the plugin.</li>
+          <li><strong>After any plugin change</strong> in Edit &gt; Plugins, package once. A failure then is cheap to fix. A failure the night before a playtest is not.</li>
+        </ol>
+        <div class="warn">Without Visual Studio installed, that package step simply fails. Install it now, before you hit this at 2 a.m.</div>
+        <span class="src">Source: message text read in the 5.8.4 source (<code>NativeProjects.cs</code>)</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>Quest: install Visual Studio the Unreal way</h2></div>
+    <p>These exact parts come from the engine's own list (<code>Engine\Config\Windows\Windows_SDK.json</code> in the 5.8.4 install).</p>
+    <ol class="quest" id="vs">
+      <li><strong>Download Visual Studio 2026 Community</strong> (free for individuals and small teams) from <a href="https://visualstudio.microsoft.com/downloads/" target="_blank" rel="noopener">visualstudio.microsoft.com</a>. Epic recommends 2026 for 5.8; 2022 version 17.14 or later also works.</li>
+      <li><strong>Tick these workloads:</strong> Game development with C++, Desktop development with C++, .NET desktop development.</li>
+      <li><strong>In the Game development with C++ details, tick the two Unreal Engine items</strong> (IDE support and the Unreal debugger helpers). Their IDs are <code>Component.Unreal.Ide</code> and <code>Component.Unreal.Debugger</code>.</li>
+      <li><strong>Individual components tab: tick MSVC v14.50</strong> (x64/x86) and its ATL. Epic bans 14.50 builds older than <code>14.50.35723</code> for crashing the compiler, so install the current one.</li>
+      <li><strong>Also tick</strong> a Windows 11 SDK (Epic's main version is <code>10.0.22621</code>; newer ones up to 10.9 are accepted) and the .NET Framework 4.6.2 targeting pack.</li>
+      <li><strong>Install, then restart the PC.</strong> Open UE 5.8.4 and make a new C++ project (any template) to prove it compiles.</li>
+    </ol>
+    <details class="deeper"><summary>What is MSVC, an SDK, .NET?</summary><div>
+      <p><strong>MSVC</strong> is Microsoft's C++ compiler: it turns code into a program. The <strong>Windows SDK</strong> is the set of files that let programs talk to Windows. <strong>.NET</strong> runs Unreal's own build tools (5.8 ships its own copy, so you do not install .NET separately). "Toolset 14.50" is just the compiler's version number.</p>
+    </div></details>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>Quest: Git + LFS before the first asset</h2></div>
+    <p>Git keeps every version of your files. <strong>LFS</strong> (Large File Storage) is the Git add-on for big binary files, which is what every Unreal <code>.uasset</code> and <code>.umap</code> is.</p>
+    <ol class="quest" id="git">
+      <li><strong>Install <a href="https://git-scm.com/downloads" target="_blank" rel="noopener">Git for Windows</a></strong> (it includes Git LFS) and optionally GitHub Desktop.</li>
+      <li><strong>Create the repository first</strong>, then run <code>git lfs install</code> once.</li>
+      <li><strong>Track Unreal's binary files with LFS, lockable:</strong> <code>git lfs track "*.uasset" "*.umap" --lockable</code>. The <code>--lockable</code> part costs nothing alone and is ready the day a teammate joins (<a href="../team/source-control.html#lock">why and how locking works</a>).</li>
+      <li><strong>Ignore generated folders</strong> in <code>.gitignore</code>: <code>Binaries/</code>, <code>Intermediate/</code>, <code>Saved/</code>, <code>DerivedDataCache/</code>, <code>.vs/</code>, <code>.idea/</code>. They rebuild themselves.</li>
+      <li><strong>Now create the Unreal project inside it</strong>, Save All, commit, push.</li>
+    </ol>
+    <div class="team"><p><strong>What you do with it every day</strong> (commit, branches, undo, pull requests, locking), and how it changes alone, on a team, or when you set the project up: the <a href="../team/source-control.html">Source control page</a>.</p></div>
+    <div class="shortcut"><p>Git + LFS is the right start for a solo dev or a small team. Bigger Unreal studios mostly use <strong>Perforce</strong>, because it handles huge binary files and file locking well, and Epic's own build system (Horde) does not support Git for build automation. If a studio hires you, expect Perforce.</p></div>
+    <div class="unity">Unreal's <code>Intermediate</code> and <code>DerivedDataCache</code> are like Unity's <code>Library</code> folder: big, rebuildable, never committed.</div>
+    <div class="good"><p><strong>Keep the project path short</strong>, like <code>D:\P\MyGame</code>. Windows has a 260-character path limit and Unreal's generated files are deep. Long paths cause random-looking build failures.</p>
+      <span class="src">See also: shown as a warning in the Steam setup video (Dev-initely Mario, Nov 2026) and a known Windows limit</span></div>
+  </section>
+
+  <section id="s05">
+    <div class="section-head"><span class="tag">05</span><h2>Watch</h2></div>
+    <div class="vids">
+      <div class="vid" data-yt="N7aq4Q0oWhE">
+        <a class="thumb"><img alt="Video thumbnail: Git and Git LFS for Unreal 5.8" loading="lazy"></a>
+        <div class="meta"><span class="title">Git + Git LFS Setup for Unreal Engine 5.8</span>
+          <span class="facts">Cole Craven &middot; <span class="ver">UE 5.8</span> &middot; Sep 2026 &middot; 17 min</span>
+          <p class="why">Quest 04 done on screen, in the order that works.</p></div>
+      </div>
+      <div class="vid" data-yt="57yLCKqC9m8">
+        <a class="thumb"><img alt="Video thumbnail: Unreal 5.8 beginner tutorial" loading="lazy"></a>
+        <div class="meta"><span class="title">Unreal Engine 5.8 Beginner Tutorial: Getting Started</span>
+          <span class="facts">Smart Poly &middot; <span class="ver">UE 5.8</span> &middot; Jun 2026 &middot; 1 h 37 min</span>
+          <p class="why">The editor tour. Use the notes page and jump to the starred chapters.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s06">
+    <div class="section-head"><span class="tag">06</span><h2>Check yourself</h2></div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check</p>
+      <p class="q">Blueprint-only project, you enable the Steam plugin, no Visual Studio installed. What happens when you package?</p>
+      <div class="opts"><button type="button">It packages fine</button><button type="button" data-ok>It fails: the project now needs compiling</button><button type="button">Steam installs Visual Studio for you</button></div>
+      <p class="why" hidden>A non-default plugin turns it into a code-based build, which needs the compiler.</p>
+    </div>
+  </section>
+
+  <section id="s07">
+    <div class="section-head"><span class="tag">07</span><h2>Official sources</h2></div>
+    <ul class="links">
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/setting-up-visual-studio-development-environment-for-cplusplus-projects-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Setting up Visual Studio for Unreal C++</a><span class="src">epic</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/hardware-and-software-specifications-for-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Hardware and software requirements</a><span class="src">epic</span></li>
+      <li><a href="https://git-lfs.com/" target="_blank" rel="noopener">Git LFS</a><span class="src">git-lfs.com</span></li>
+    </ul>
+  </section>
+
+  <section id="s08">
+    <div class="section-head"><span class="tag">08</span><h2>On a team</h2></div>
+    <p>Source control (the other half of a team setup) has its own page: <a href="../team/source-control.html">Source control for Unreal</a>. This card covers the tools.</p>
+    <div class="topic" id="same-tools">
+      <p class="grade">TOPIC</p>
+      <h3>Same tools on every PC</h3>
+      <p class="rule">Everyone builds with the same Visual Studio parts, and the versions are written down.</p>
+      <div class="qpanel" id="same-tools-what" data-tab="What?">
+        <p>Unreal builds C++ with a <strong>compiler</strong> (the tool that turns code into a program) and a <strong>Windows SDK</strong> (files that let programs talk to Windows). Both come from Visual Studio. "Same tools" means every PC has the same versions of both.</p>
+      </div>
+      <div class="qpanel" id="same-tools-why" data-tab="Why?">
+        <p>The engine keeps a list of compiler versions it prefers and a list it bans. In 5.8.4, its own notes give the reasons for the bans: "Internal compiler errors", a "Template compile error", and a runtime crash. A PC with a banned version cannot build. A PC with an unlisted version gets this warning: "is not a preferred version. Please use the latest preferred version".</p>
+        <p>So one person's update of Visual Studio can make a project that built yesterday fail on only their PC. Writing the versions down turns "works on my PC" into a checkable fact.</p>
+        <span class="src">Source: <code>Engine\Config\Windows\Windows_SDK.json</code> and UnrealBuildTool (<code>UEBuildWindows.cs</code>) in the 5.8.4 install &middot; <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/hardware-and-software-specifications-for-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, hardware and software</a> ("Use Visual Studio 2026 for general development.")</span>
+      </div>
+      <div class="qpanel" id="same-tools-how" data-tab="How?">
+        <ol>
+          <li><strong>Read your versions.</strong> Build once. The build output has a line starting <code>Using</code> and ending <code>toolchain (...) and Windows ... SDK (...)</code>. It names your compiler and SDK versions.</li>
+          <li><strong>Compare with Epic's list.</strong> Open <code>Engine\Config\Windows\Windows_SDK.json</code> in your engine folder. <code>PreferredVisualCppVersions</code> and <code>BannedVisualCppVersions</code> are the lists. In 5.8.4 the preferred ranges start at <code>14.50.35717</code> (Visual Studio 2026) and <code>14.44.35207</code> (2022 17.14).</li>
+          <li><strong>Save the install as a file.</strong> Open the Visual Studio Installer, press <strong>More</strong> on the product card, then <strong>Export configuration</strong>. That writes a <code>.vsconfig</code> file listing every workload and component.</li>
+          <li><strong>Apply it on another PC:</strong> Visual Studio Installer, <strong>More</strong> &gt; <strong>Import configuration</strong>, pick the file, <strong>Modify</strong>.</li>
+        </ol>
+        <span class="src">Source: <a href="https://learn.microsoft.com/en-us/visualstudio/install/import-export-installation-configurations" target="_blank" rel="noopener">Microsoft, import or export installation configurations</a> ("choose the More button, and then select Export configuration") &middot; <code>VCToolChain.cs</code> and <code>Windows_SDK.json</code> in the 5.8.4 install</span>
+      </div>
+      <div class="qpanel" id="same-tools-who" data-tab="Alone / joining / starting">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Write your Visual Studio, compiler and SDK versions in a README note. In a year, or on a new PC, you will need them.</td></tr>
+          <tr><th>JOINING</th><td>Ask for the team's <code>.vsconfig</code> and import it before your first build. Do not update Visual Studio mid-project on your own.</td></tr>
+          <tr><th>STARTING</th><td>
+            <p>1. Export your <code>.vsconfig</code> (step 3 of the How tab) and commit it in the project's top folder, next to the <code>.uproject</code>. Microsoft says that if a <code>.vsconfig</code> sits in the solution folder, Visual Studio offers to install missing components when you open the solution.</p>
+            <div class="warn"><strong>GitHub's Unreal ignore file lists <code>.vsconfig</code>,</strong> so a plain commit silently skips it. Add the line <code>!.vsconfig</code> at the end of your <code>.gitignore</code> (the <code>!</code> means "do not ignore this one"), then commit the file. <span class="src">Checked in <a href="https://github.com/github/gitignore/blob/main/UnrealEngine.gitignore" target="_blank" rel="noopener">UnrealEngine.gitignore</a>.</span></div>
+            <p>2. Put the versions in the README:</p>
+<pre><code>Visual Studio 2026, MSVC 14.50.x, Windows SDK 10.0.22621+
+Unreal Engine 5.8.4 (Launcher)
+.vsconfig in the project folder: import it first.</code></pre>
+            <p>3. Optional, makes it strict: the build tool reads a setting <code>ToolchainVersionWarningLevel</code> (Off, Warning, Error). Set to Error, a compiler outside the preferred list stops the build instead of warning. Add this to <code>Config/DefaultEngine.ini</code>:</p>
+<pre><code>[/Script/WindowsTargetPlatform.WindowsTargetSettings]
+ToolchainVersionWarningLevel=Error</code></pre>
+            <p>The setting is read from the engine source, not test-built here: try it on one PC before the team relies on it.</p>
+          </td></tr>
+        </tbody></table>
+        <span class="src">Source: <a href="https://learn.microsoft.com/en-us/visualstudio/install/import-export-installation-configurations" target="_blank" rel="noopener">Microsoft, .vsconfig</a> ("automatically detects any missing components") &middot; <code>UEBuildWindows.cs</code> in the 5.8.4 install (<code>ToolchainVersionWarningLevel</code>, config section and the Error behaviour)</span>
+      </div>
+    </div>
+  </section>
+
+
+  <div class="remember"><ol>
+    <li>Multiplayer plugins mean C++ compiling, so install Visual Studio with the Unreal parts.</li>
+    <li>Git + LFS from day one. Never commit Binaries, Intermediate, Saved, DerivedDataCache.</li>
+    <li>Short project path, near the drive root.</li>
+  </ol></div>
+
+  <nav class="pager" aria-label="Previous and next page">
+    <a class="prev" href="01-version.html"><span>&larr; previous</span>01 Which version</a>
+    <a class="skip" href="03-ide.html"><span>skip for now &rarr;</span>03 Visual Studio or Rider</a>
+    <a class="next to-team" href="../team/source-control.html"><span>next: source control &middot; 20 min &rarr;</span>Source control for Unreal</a>
+  </nav>
+  </main>
+  <footer><span>Unreal caveman guide &middot; UE 5.8.4 &middot; checked 2026-11-28</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>

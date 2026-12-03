@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Add Dedicated Game Servers in Unreal Engine without Building — Video notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="video-q7ljcr9rAWE">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / <a href="index.html">videos</a> / <span class="crumb-current">Edgegap</span></div>
+    <div class="topbar-right"><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Video notes &middot; Edgegap &middot; Nov 2025 &middot; 8 min</p>
+    <h1 class="vid-h1">Add Dedicated Game Servers in Unreal Engine without Building from Source - Lyra Sample Tutorial</h1>
+    <p class="lede">Edgegap&#x27;s route that skips building the engine yourself.</p>
+  </header>
+  <main id="main">
+    <div class="vid hero" data-yt="q7ljcr9rAWE">
+      <a class="thumb"><img alt="Video thumbnail" loading="lazy"></a>
+      <div class="meta"><span class="facts">Edgegap &middot; <span class="ver">UE5 (Edgegap, Nov 2025)</span> &middot; uploaded 2025-11-04 &middot; 8 min</span></div>
+    </div>
+    <div class="tldr"><ul><li>Edgegap account, Docker Desktop, Edgegap&#x27;s Docker extension.</li><li>Link GitHub to Epic and make a token with read:packages to pull Unreal server images.</li><li>Build, test locally, deploy.</li></ul></div>
+    <section>
+      <div class="section-head"><span class="tag">GO</span><h2>Skip to the good part</h2></div>
+      <p>Click a time to jump there. <strong>Starred rows are the gist</strong>: watch those if you watch nothing else. Times come from the creator&#39;s chapter list.</p><ol class="chapters"><li class=""><a href="https://www.youtube.com/watch?v=q7ljcr9rAWE&amp;t=0s" data-t="0" target="_blank" rel="noopener"><span class="t">0:00</span>Intro</a></li><li class=""><a href="https://www.youtube.com/watch?v=q7ljcr9rAWE&amp;t=25s" data-t="25" target="_blank" rel="noopener"><span class="t">0:25</span>Setup</a></li><li class=""><a href="https://www.youtube.com/watch?v=q7ljcr9rAWE&amp;t=29s" data-t="29" target="_blank" rel="noopener"><span class="t">0:29</span>Setup 1: Create Free Edgegap Account</a></li><li class=""><a href="https://www.youtube.com/watch?v=q7ljcr9rAWE&amp;t=40s" data-t="40" target="_blank" rel="noopener"><span class="t">0:40</span>Setup 2: Install Docker Desktop</a></li><li class=""><a href="https://www.youtube.com/watch?v=q7ljcr9rAWE&amp;t=50s" data-t="50" target="_blank" rel="noopener"><span class="t">0:50</span>Setup 3: Install Edgegap&#x27;s Docker Extension</a></li><li class="hot"><a href="https://www.youtube.com/watch?v=q7ljcr9rAWE&amp;t=65s" data-t="65" target="_blank" rel="noopener"><span class="t">1:05</span>Setup 4: Access Unreal Engine Resouces on GitHub</a><span class="must">the gist</span></li><li class="hot"><a href="https://www.youtube.com/watch?v=q7ljcr9rAWE&amp;t=103s" data-t="103" target="_blank" rel="noopener"><span class="t">1:43</span>Setup 5: GitHub Personal Access Token</a><span class="must">the gist</span></li><li class=""><a href="https://www.youtube.com/watch?v=q7ljcr9rAWE&amp;t=118s" data-t="118" target="_blank" rel="noopener"><span class="t">1:58</span>Unreal</a></li><li class="hot"><a href="https://www.youtube.com/watch?v=q7ljcr9rAWE&amp;t=173s" data-t="173" target="_blank" rel="noopener"><span class="t">2:53</span>Edgegap&#x27;s Docker Extension</a><span class="must">the gist</span></li><li class=""><a href="https://www.youtube.com/watch?v=q7ljcr9rAWE&amp;t=362s" data-t="362" target="_blank" rel="noopener"><span class="t">6:02</span>Testing</a></li><li class="hot"><a href="https://www.youtube.com/watch?v=q7ljcr9rAWE&amp;t=417s" data-t="417" target="_blank" rel="noopener"><span class="t">6:57</span>Deploy to Edgegap&#x27;s Edge Cloud</a><span class="must">the gist</span></li><li class=""><a href="https://www.youtube.com/watch?v=q7ljcr9rAWE&amp;t=513s" data-t="513" target="_blank" rel="noopener"><span class="t">8:33</span>Next Steps</a></li><li class=""><a href="https://www.youtube.com/watch?v=q7ljcr9rAWE&amp;t=527s" data-t="527" target="_blank" rel="noopener"><span class="t">8:47</span>Endslate</a></li></ol>
+    </section>
+    <section>
+      <div class="section-head"><span class="tag">&lt;-</span><h2>Back to the lesson</h2></div>
+      <p>This video belongs to: <a href="../online/edgegap.html">Edgegap</a> &middot; <a href="../online/dedicated-server.html">Dedicated server</a>.</p>
+      <p class="page-prog">The summary is written from the video's own title, description and chapter list. Video facts checked 2026-11-28.</p>
+    </section>
+  </main>
+  <footer><span>Unreal caveman guide &middot; video notes</span><a href="index.html">all videos</a></footer>
+</div>
+</body>
+</html>

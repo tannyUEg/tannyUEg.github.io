@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Building Unreal Engine 5.6 From the GitHub Source Code on Mi — Video notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="video-wYDe0_A0dK4">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / <a href="index.html">videos</a> / <span class="crumb-current">Mamadou Babaei</span></div>
+    <div class="topbar-right"><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Video notes &middot; Mamadou Babaei &middot; May 2025 &middot; 1 h 3 min</p>
+    <h1 class="vid-h1">Building Unreal Engine 5.6 From the GitHub Source Code on Microsoft Windows</h1>
+    <p class="lede">Building Unreal from source, the careful version.</p>
+  </header>
+  <main id="main">
+    <div class="vid hero" data-yt="wYDe0_A0dK4">
+      <a class="thumb"><img alt="Video thumbnail" loading="lazy"></a>
+      <div class="meta"><span class="facts">Mamadou Babaei &middot; <span class="ver">UE 5.6</span> &middot; uploaded 2025-05-07 &middot; 1 h 3 min</span></div>
+    </div>
+    <div class="tldr"><ul><li>Prerequisites, GitHub access, SSH keys, clone.</li><li>Setup.bat dependencies, generate project files, build in Visual Studio.</li><li>Common build errors and the first shader compile.</li></ul></div>
+    <section>
+      <div class="section-head"><span class="tag">GO</span><h2>Skip to the good part</h2></div>
+      <p>Click a time to jump there. <strong>Starred rows are the gist</strong>: watch those if you watch nothing else. Times come from the creator&#39;s chapter list.</p><ol class="chapters"><li class=""><a href="https://www.youtube.com/watch?v=wYDe0_A0dK4&amp;t=0s" data-t="0" target="_blank" rel="noopener"><span class="t">0:00</span>Intro</a></li><li class="hot"><a href="https://www.youtube.com/watch?v=wYDe0_A0dK4&amp;t=98s" data-t="98" target="_blank" rel="noopener"><span class="t">1:38</span>Prerequisites</a><span class="must">the gist</span></li><li class="hot"><a href="https://www.youtube.com/watch?v=wYDe0_A0dK4&amp;t=496s" data-t="496" target="_blank" rel="noopener"><span class="t">8:16</span>Access UE Source Code on GitHub</a><span class="must">the gist</span></li><li class=""><a href="https://www.youtube.com/watch?v=wYDe0_A0dK4&amp;t=698s" data-t="698" target="_blank" rel="noopener"><span class="t">11:38</span>Generate &amp; Setup SSH Keys</a></li><li class=""><a href="https://www.youtube.com/watch?v=wYDe0_A0dK4&amp;t=920s" data-t="920" target="_blank" rel="noopener"><span class="t">15:20</span>Clone the Source Code</a></li><li class="hot"><a href="https://www.youtube.com/watch?v=wYDe0_A0dK4&amp;t=1606s" data-t="1606" target="_blank" rel="noopener"><span class="t">26:46</span>Get the Binary Dependencies</a><span class="must">the gist</span></li><li class=""><a href="https://www.youtube.com/watch?v=wYDe0_A0dK4&amp;t=2010s" data-t="2010" target="_blank" rel="noopener"><span class="t">33:30</span>Generate the Project Files</a></li><li class=""><a href="https://www.youtube.com/watch?v=wYDe0_A0dK4&amp;t=2132s" data-t="2132" target="_blank" rel="noopener"><span class="t">35:32</span>Open UE5 Project in Visual Studio</a></li><li class="hot"><a href="https://www.youtube.com/watch?v=wYDe0_A0dK4&amp;t=2390s" data-t="2390" target="_blank" rel="noopener"><span class="t">39:50</span>Build Unreal Engine</a><span class="must">the gist</span></li><li class="hot"><a href="https://www.youtube.com/watch?v=wYDe0_A0dK4&amp;t=2774s" data-t="2774" target="_blank" rel="noopener"><span class="t">46:14</span>Dealing with Build Issues</a><span class="must">the gist</span></li><li class=""><a href="https://www.youtube.com/watch?v=wYDe0_A0dK4&amp;t=3377s" data-t="3377" target="_blank" rel="noopener"><span class="t">56:17</span>ShaderCompileWorker</a></li><li class=""><a href="https://www.youtube.com/watch?v=wYDe0_A0dK4&amp;t=3453s" data-t="3453" target="_blank" rel="noopener"><span class="t">57:33</span>Run UE Editor</a></li><li class=""><a href="https://www.youtube.com/watch?v=wYDe0_A0dK4&amp;t=3525s" data-t="3525" target="_blank" rel="noopener"><span class="t">58:45</span>Compiling Shaders</a></li><li class=""><a href="https://www.youtube.com/watch?v=wYDe0_A0dK4&amp;t=3609s" data-t="3609" target="_blank" rel="noopener"><span class="t">1:00:09</span>Unreal Project Browser</a></li><li class=""><a href="https://www.youtube.com/watch?v=wYDe0_A0dK4&amp;t=3684s" data-t="3684" target="_blank" rel="noopener"><span class="t">1:01:24</span>Compiling More Shaders</a></li><li class=""><a href="https://www.youtube.com/watch?v=wYDe0_A0dK4&amp;t=3746s" data-t="3746" target="_blank" rel="noopener"><span class="t">1:02:26</span>Unreal Editor</a></li><li class=""><a href="https://www.youtube.com/watch?v=wYDe0_A0dK4&amp;t=3770s" data-t="3770" target="_blank" rel="noopener"><span class="t">1:02:50</span>Conclusion</a></li></ol>
+    </section>
+    <section>
+      <div class="section-head"><span class="tag">&lt;-</span><h2>Back to the lesson</h2></div>
+      <p>This video belongs to: <a href="../online/dedicated-server.html">Dedicated server</a>.</p>
+      <p class="page-prog">The summary is written from the video's own title, description and chapter list. Video facts checked 2026-11-28.</p>
+    </section>
+  </main>
+  <footer><span>Unreal caveman guide &middot; video notes</span><a href="index.html">all videos</a></footer>
+</div>
+</body>
+</html>

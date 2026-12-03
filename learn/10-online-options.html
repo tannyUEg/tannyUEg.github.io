@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>10 Pick an Online Service — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="10-online-options">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / learn / <span class="crumb-current">10 pick an online service</span></div>
+    <div class="topbar-right"><span class="page-prog"></span><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Learn &middot; 10 of 12 &middot; about 20 min &middot; prices checked 2026-11-28</p>
+    <h1>Pick an online service</h1>
+    <p class="lede">You will learn all of these; each has its own page. This page shows what each is good and bad at, which kind of game it fits, and how much trouble it is with Unreal.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li>Two families: <strong>a player hosts</strong> (listen server, free, through Steam or Epic's relay) or <strong>you rent servers</strong> (dedicated, costs money, needed for fair competitive play).</li>
+    <li>Unreal's <strong>Online Subsystem</strong> is a plug socket: the same Create / Find / Join Session nodes work for LAN, Steam or EOS. You change config, not game code.</li>
+    <li>Easiest with Unreal: <strong>LAN, then Steam, then EOS</strong>. Dedicated cloud hosting comes after, and needs a source-built engine and C++.</li>
+  </ul></div>
+
+  <main id="main">
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>Answer three questions</h2></div>
+    <div class="lab" id="picker" data-base="../">
+      <p class="lab-label">provider picker</p>
+      <div class="pk-stage"></div>
+      <div class="pk-nav"><button type="button" class="mini pk-back" hidden>&larr; back</button><button type="button" class="mini pk-reset">start over</button></div>
+    </div>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>The five ways to run a match</h2></div>
+
+    <h3>A. Listen server, direct connection (LAN or IP)</h3>
+    <div class="sw"><div class="plus"><h4>STRONG</h4><ul><li>Free, built in, no accounts</li><li>Best way to learn replication</li><li>Perfect for LAN parties and testing</li></ul></div>
+      <div class="minus"><h4>WEAK</h4><ul><li>Over the internet the host must open router ports</li><li>No friends list, invites or server browser outside a LAN</li><li>Host quits, match ends</li></ul></div></div>
+
+    <h3>B. Listen server through a relay (Steam or EOS "peer to peer")</h3>
+    <div class="sw"><div class="plus"><h4>STRONG</h4><ul><li>$0 per player: players bring the server</li><li>Relay gets through home routers</li><li>Friends, invites, lobbies come with it</li><li>Scales with your player count for free</li></ul></div>
+      <div class="minus"><h4>WEAK</h4><ul><li>The host has zero lag and could cheat</li><li>Host's internet limits everyone</li><li>Host quits, match ends (no built-in host migration in Unreal)</li><li>No persistent world while nobody hosts</li></ul></div></div>
+
+    <h3>C. Dedicated server, rented in the cloud (Edgegap, GameLift, PlayFab)</h3>
+    <div class="sw"><div class="plus"><h4>STRONG</h4><ul><li>Fair: nobody owns the server</li><li>Can run while no player is hosting</li><li>Cheat-resistant when the server checks everything</li><li>Pick regions close to players</li></ul></div>
+      <div class="minus"><h4>WEAK</h4><ul><li>Costs money, grows with concurrent matches</li><li>Needs a source-built engine and a C++ project</li><li>More to learn: containers, fleets, scaling</li><li>Provider risk (Hathora shut down in May 2026)</li></ul></div></div>
+
+    <h3>D. Dedicated server, hosted by players (community servers)</h3>
+    <div class="sw"><div class="plus"><h4>STRONG</h4><ul><li>You ship the server program; players or rental companies run it</li><li>Your hosting bill: $0</li><li>Persistent worlds, mods, community rules</li></ul></div>
+      <div class="minus"><h4>WEAK</h4><ul><li>Same source-build work as C</li><li>You do not control uptime or fairness</li><li>Needs a server browser and admin tools</li></ul></div></div>
+
+    <h3>E. Photon Fusion (third-party netcode)</h3>
+    <div class="sw"><div class="plus"><h4>STRONG</h4><ul><li>Hosted by Photon, free up to 100 players online at once</li><li>Familiar if you used Fusion in Unity</li></ul></div>
+      <div class="minus"><h4>WEAK</h4><ul><li><strong>Fusion for Unreal is a preview</strong>: Photon says not for released games</li><li>Replaces Unreal's own replication: less of this guide applies</li><li>No Unreal tutorials found</li></ul></div></div>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>Which fits your gameplay?</h2></div>
+    <div class="table-wrap"><table class="hud">
+      <thead><tr><th>Game style</th><th>Listen + relay (Steam / EOS)</th><th>Cloud dedicated</th><th>Community servers</th></tr></thead>
+      <tbody>
+        <tr><td>Co-op with 2 to 4 friends</td><td>✅ best fit, free</td><td>⚠️ works, but you pay for what players give free</td><td>❌ overkill</td></tr>
+        <tr><td>PvE co-op, 4 to 8, drop-in sessions</td><td>✅ good</td><td>✅ if sessions are long or must outlive the host</td><td>⚠️ for survival-style games</td></tr>
+        <tr><td>Casual PvP (party games)</td><td>✅ fine, host advantage rarely matters</td><td>✅ smoother</td><td>⚠️ rarely worth the setup</td></tr>
+        <tr><td>Competitive / ranked PvP</td><td>❌ host advantage, easy to cheat</td><td>✅ the standard</td><td>⚠️ no control over fairness</td></tr>
+        <tr><td>Persistent world, 20+ players</td><td>❌ dies when host leaves</td><td>✅ with a save backend</td><td>✅ the classic survival model</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><strong>CCU</strong> means "concurrent users": players online at the same moment. Cloud and Photon prices are measured in it.</div>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>Least trouble with Unreal</h2></div>
+    <p>Ranked by things that can be checked: is it built into the engine, who maintains it, does it need a source-built engine, is it finished, and how many current (2025 to 2026) Unreal tutorials exist. There is no trustworthy public count of which service most Unreal games use, so this page does not pretend to have one.</p>
+    <div class="table-wrap"><table class="hud">
+      <thead><tr><th>#</th><th>Service</th><th>Price</th><th>Difficulty</th><th>Why this rank</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><a href="../online/lan.html">LAN / direct IP</a></td><td><span class="meter cost"><i></i><i></i><i></i><i></i><i></i></span><span class="meter-label">free</span></td><td><span class="meter"><i class="on"></i><i></i><i></i><i></i><i></i></span></td><td>Built in, no accounts, no plugins</td></tr>
+        <tr><td>2</td><td><a href="../online/steam.html">Steam</a></td><td><span class="meter cost"><i class="on"></i><i></i><i></i><i></i><i></i></span><span class="meter-label">$100/game, 30% cut</span></td><td><span class="meter"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></td><td>Built-in plugins; most 2026 tutorials of any option; free test App ID 480</td></tr>
+        <tr><td>3</td><td><a href="../online/eos.html">Epic Online Services</a></td><td><span class="meter cost"><i></i><i></i><i></i><i></i><i></i></span><span class="meter-label">free</span></td><td><span class="meter"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></td><td>Built in and Epic-maintained, but more portal setup and fewer current tutorials</td></tr>
+        <tr><td>4</td><td><a href="../online/edgegap.html">Edgegap</a></td><td><span class="meter cost"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><span class="meter-label">free tier, per minute</span></td><td><span class="meter"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></td><td>Docker route skips building the engine yourself</td></tr>
+        <tr><td>5</td><td><a href="../online/playfab.html">PlayFab</a></td><td><span class="meter cost"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="meter-label">free eval hours, per VM-hour</span></td><td><span class="meter"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></td><td>Source engine needed; one thorough 2026 walkthrough exists</td></tr>
+        <tr><td>6</td><td><a href="../online/gamelift.html">GameLift</a></td><td><span class="meter cost"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="meter-label">per instance-hour</span></td><td><span class="meter"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></td><td>Plugin supports 5.8, but C++ only, source engine, AWS concepts</td></tr>
+        <tr><td>7</td><td><a href="../online/photon.html">Photon Fusion</a></td><td><span class="meter cost"><i class="on"></i><i></i><i></i><i></i><i></i></span><span class="meter-label">free to 100 CCU</span></td><td><span class="meter"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></td><td>Preview for Unreal; not for shipping yet</td></tr>
+      </tbody>
+    </table></div>
+    <div class="topic" id="relay">
+      <p class="grade">HABIT</p>
+      <h3>Relay instead of port forwarding</h3>
+      <p class="rule">Never ship a game that asks players to open ports on their router. Let Steam's or Epic's relay carry the connection.</p>
+      <div class="qpanel" id="relay-what" data-tab="What?">
+        <p><strong>Port forwarding</strong> means telling your home router to let strangers in on a certain door (port) so they can reach your PC. A <strong>relay</strong> is a middleman server. Both players connect <em>out</em> to it, which routers allow, and it passes the traffic along. Steam's is called Steam Datagram Relay; Epic's is part of its P2P service (<a href="../online/steam.html">Steam page</a>, <a href="../online/eos.html">EOS page</a>).</p>
+      </div>
+      <div class="qpanel" id="relay-why" data-tab="Why?">
+        <p>It works for you and three friends who can all edit router settings. For the public, most will fail to connect: a player has to change router settings first, and many will not or cannot. A direct connection also puts the host's home address in front of everyone. Valve says of its relay: "IP addresses are never revealed", and that it "protects your servers and players from DoS attack".</p>
+        <span class="src">Source: <a href="https://partner.steamgames.com/doc/features/multiplayer/steamdatagramrelay" target="_blank" rel="noopener">Valve, Steam Datagram Relay</a> (the two quotes) &middot; the router explanation is on <a href="09-multiplayer.html#s01">page 09</a></span>
+      </div>
+      <div class="qpanel" id="relay-how" data-tab="How?">
+        <ol>
+          <li><strong>Pick the relay route:</strong> Steam (<a href="../online/steam.html">Steam page</a>, using Steam Sockets) or EOS (<a href="../online/eos.html">EOS page</a>). Both are in the ranking above.</li>
+          <li><strong>Keep direct IP for what it is good at:</strong> LAN parties and your own tests (<a href="../online/lan.html">LAN page</a>).</li>
+          <li><strong>Test it the way a player lives:</strong> the host on an ordinary home router, a friend on another network, no port changes anywhere. If you had to change a router setting, you are not using the relay.</li>
+          <li><strong>Plan for a dedicated server instead</strong> only if the game needs fairness or a world that stays up (<a href="#s02">section 02</a>, option C).</li>
+        </ol>
+        <span class="src">Source: the Steam page's own setup steps and sources (Steam Datagram Relay) and the <a href="../online/testing.html#s02">testing page</a></span>
+      </div>
+    </div>
+    <div class="avoid"><p><strong>Paying for dedicated cloud servers for a small co-op game.</strong> Doable, but it costs money every hour that players would host for free. Only worth it if the game needs fairness or a world that never goes offline.</p></div>
+    <div class="warn"><strong>Hathora</strong> (a dedicated host) shut down in May 2026. Tutorials that use it are dead ends. Choosing a provider is also choosing how long they stay around. See <a href="../online/after-launch.html">after launch</a>.</div>
+  </section>
+
+  <section id="s05">
+    <div class="section-head"><span class="tag">05</span><h2>Price snapshot (checked 2026-11-28)</h2></div>
+    <div class="table-wrap"><table class="hud">
+      <thead><tr><th>Service</th><th>What you pay</th></tr></thead>
+      <tbody>
+        <tr><td>Steam</td><td>$100 Steam Direct fee per game (recouped after $1,000 revenue). Relay network free.</td></tr>
+        <tr><td>EOS</td><td>No fees for its services, including the P2P relay.</td></tr>
+        <tr><td>Edgegap</td><td>Free tier; then pay per minute of server time. Their page estimates about $22/month for one server with 1 vCPU (one virtual processor core) and 2 GB memory running 24/7.</td></tr>
+        <tr><td>GameLift</td><td>Per instance-hour, varies by region and machine. Bandwidth included for 6th-generation and newer instances since June 2026.</td></tr>
+        <tr><td>PlayFab</td><td>Free evaluation capacity measured in core-hours; then per VM-hour (Microsoft's example: about $0.25/hour for a D2v2 in US West).</td></tr>
+        <tr><td>Photon</td><td>Free 100 CCU. Paid tiers listed by Photon for 500 / 1,000 / 2,000 CCU; sources disagree on Fusion vs Realtime prices.</td></tr>
+        <tr><td>GameFabric (Nitrado)</td><td>No public price; sales call. Aimed at larger studios.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="page-prog">Links to each pricing page are on each service's own page.</p>
+  </section>
+
+  <section id="s06">
+    <div class="section-head"><span class="tag">06</span><h2>Check yourself</h2></div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check 1 of 2</p>
+      <p class="q">Ranked 5v5 shooter. Which family?</p>
+      <div class="opts"><button type="button">Listen server via Steam</button><button type="button" data-ok>Dedicated servers</button><button type="button">LAN</button></div>
+      <p class="why" hidden>Competitive play needs a neutral server: no host advantage, and the server can check every action.</p>
+    </div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check 2 of 2</p>
+      <p class="q">You switch from Steam to EOS. What changes in your session Blueprints?</p>
+      <div class="opts"><button type="button">Everything</button><button type="button" data-ok>Mostly config and plugins; the Create/Find/Join Session nodes stay</button><button type="button">You must rewrite in C++</button></div>
+      <p class="why" hidden>The Online Subsystem is the plug socket. Platform-only extras (Steam friends, Epic accounts) may need small changes.</p>
+    </div>
+  </section>
+
+  <section id="s07">
+    <div class="section-head"><span class="tag">07</span><h2>Official sources</h2></div>
+    <ul class="links">
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/online-subsystems-and-services-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Online Subsystems and Services</a><span class="src">epic</span></li>
+      <li><a href="https://gamesbeat.com/hathora-acquired-will-exit-game-infrastructure-biz-and-hand-over-customers-to-nitrado/" target="_blank" rel="noopener">Hathora exits game hosting</a><span class="src">gamesbeat</span></li>
+    </ul>
+  </section>
+
+  <section id="s08">
+    <div class="section-head"><span class="tag">08</span><h2>Finish line</h2></div>
+    <ol class="quest" id="finish">
+      <li><strong>Run the picker in <a href="#s01">section 01</a></strong> and write down the route it gives you. That is the first online page to do after <a href="../online/lan.html">LAN</a>. Tick once it is written down.</li>
+    </ol>
+  </section>
+
+  <section id="s09">
+    <div class="section-head"><span class="tag">09</span><h2>On a team</h2></div>
+    <div class="topic" id="backend-choice">
+      <p class="grade">TOPIC</p>
+      <h3>Choosing the backend</h3>
+      <p class="rule">Pick the online service on purpose, write down why, and know how you would leave it.</p>
+      <div class="qpanel" id="backend-choice-what" data-tab="What?">
+        <p>The <strong>backend</strong> is the service that carries your online game: LAN, Steam, EOS, or rented servers (Edgegap, PlayFab, GameLift). Choosing it means choosing who runs your matches, what it costs each month, and which accounts your players use.</p>
+      </div>
+      <div class="qpanel" id="backend-choice-why" data-tab="Why?">
+        <p>It is hard to undo. Your players' accounts, friends, saves and server setup live with the provider. The Create, Find and Join Session nodes may stay the same when you switch (the quiz above), but anything platform-only, such as Steam friends or Epic accounts, may need changes.</p>
+        <p>Providers also stop. GamesBeat reports that Hathora decided "to wind down gaming operations" and handed its customers to Nitrado. A game built on a service that closes has to move, so the plan for leaving should exist before you need it.</p>
+        <span class="src">Source: <a href="https://gamesbeat.com/hathora-acquired-will-exit-game-infrastructure-biz-and-hand-over-customers-to-nitrado/" target="_blank" rel="noopener">GamesBeat, Hathora exits game hosting</a> (the quote) &middot; the quiz answer in <a href="#s06">section 06</a></span>
+      </div>
+      <div class="qpanel" id="backend-choice-how" data-tab="How?">
+        <p>Use this page's own tables, in this order:</p>
+        <ol>
+          <li><strong>Family:</strong> run the picker in <a href="#s01">section 01</a>, then check your game style in the table in <a href="#s03">section 03</a>.</li>
+          <li><strong>Strong and weak:</strong> read the matching option in <a href="#s02">section 02</a>. Write down the weak points you accept.</li>
+          <li><strong>Trouble:</strong> compare candidates in the ranking in <a href="#s04">section 04</a>: price, difficulty, and "why this rank".</li>
+          <li><strong>Cost:</strong> find the monthly number at your expected players online (CCU) in the <a href="#s05">price snapshot</a>. Open the provider's own page for the live price.</li>
+          <li><strong>Risk:</strong> who maintains it, is it finished, could it shut down? Then write the exit plan (the Starting tab).</li>
+        </ol>
+      </div>
+      <div class="qpanel" id="backend-choice-who" data-tab="Alone / joining / starting">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Write the note anyway. Five lines is enough. Future you will not remember why you picked it.</td></tr>
+          <tr><th>JOINING</th><td>This is usually decided before you arrive. Find the decision note, read it, and learn who owns the provider accounts and the bill. Do not change provider on your own, and do not create a test account on the team's paid service without asking.</td></tr>
+          <tr><th>STARTING</th><td>
+            <p>Write a one-page decision note before anyone builds on the service. Put it in the repository, for example <code>docs/decision-online-backend.md</code>:</p>
+<pre><code># Decision: online backend
+Date: ______   Decided by: ______
+
+## What
+We use ______ (listen server via Steam / EOS / dedicated on ______).
+
+## Why
+Game style: ______ (see the fit table, page 10 section 03).
+Players: ______ at once, at launch. Competitive? yes / no.
+Alternatives we rejected, and why: ______
+
+## Cost
+Per month at launch: ______. At 10x players: ______.
+Who pays, and who gets the alert if it goes over: ______.
+
+## Exit plan
+What is tied to this provider: accounts, saves, matchmaking ______.
+What we would switch to: ______.
+We re-open this decision if: price rises / provider closes /
+players ask for crossplay / ______.</code></pre>
+            <p>Revisit it at each milestone. Link it from <code>STANDARDS.md</code> (<a href="01-version.html#upgrade-who">page 01</a>).</p>
+          </td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <div class="remember"><ol>
+    <li>Co-op: a player hosts through Steam or EOS. Competitive or persistent: dedicated servers.</li>
+    <li>The Online Subsystem lets you swap LAN, Steam and EOS by config.</li>
+    <li>Learn all of them in order: LAN, Steam, EOS, then dedicated.</li>
+  </ol></div>
+
+  <nav class="pager" aria-label="Previous and next page">
+    <a class="prev" href="09-multiplayer.html"><span>&larr; previous</span>09 Multiplayer basics</a>
+    <a class="next" href="../online/testing.html"><span>next &rarr;</span>Testing online</a>
+  </nav>
+  </main>
+  <footer><span>Unreal caveman guide &middot; UE 5.8.4 &middot; checked 2026-11-28</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>

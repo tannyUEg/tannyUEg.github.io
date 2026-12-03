@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>03 Visual Studio or Rider — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="03-ide">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / learn / <span class="crumb-current">03 visual studio or rider</span></div>
+    <div class="topbar-right"><span class="page-prog"></span><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Learn &middot; 03 of 12 &middot; about 20 min</p>
+    <h1>Visual Studio or Rider</h1>
+    <p class="lede">An IDE (integrated development environment) is the program you type and debug code in. Both of these are first-class for Unreal. Set up both if you like; they do not fight.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li>You need <strong>Visual Studio's compiler either way</strong> (<a href="02-install.html">page 02</a>). Rider uses it too.</li>
+    <li><strong>Visual Studio 2026 Community:</strong> free for individuals. <strong>Rider:</strong> free for learning and hobby use, paid for commercial work.</li>
+    <li>Tell Unreal which one you use: <strong>Editor Preferences &gt; Source Code &gt; Source Code Editor</strong>.</li>
+  </ul></div>
+
+  <div class="team"><p><strong>The debugger is also how you read a crash.</strong> Open a crash snapshot, read the call stack and find the line, on the <a href="../team/crashes.html#call-stack">crashes page</a> (20 min).</p></div>
+
+  <main id="main">
+  <div class="lab quiz recall">
+    <p class="lab-label">from the source control page, one question before you start</p>
+    <p class="q">You and a teammate both need to change <code>BP_Player</code> today. What do you do before you open it?</p>
+    <div class="opts"><button type="button">Nothing. Git merges Blueprints for you</button><button type="button" data-ok>Lock the file, edit, push, then unlock</button><button type="button">Press "Make Writable" so you can start now</button></div>
+    <p class="why" hidden>Blueprints are binary, so two edits cannot be combined and one person redoes their work. A lock makes the second person wait. "Make Writable" skips the lock, which is the very collision it prevents.</p>
+    <p class="back-link">Not sure? <a href="../team/source-control.html#lock-how">Lock the file: how, on the source control page</a>.</p>
+  </div>
+
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>Side by side</h2></div>
+    <div class="table-wrap"><table class="hud">
+      <thead><tr><th></th><th>Visual Studio 2026</th><th>JetBrains Rider</th></tr></thead>
+      <tbody>
+        <tr><td>Price</td><td>Community edition free for individuals and small teams (see Microsoft's licence terms)</td><td>Free for non-commercial use (learning, hobby, open source); paid licence for commercial work</td></tr>
+        <tr><td>Unreal awareness</td><td>"Unreal Engine" IDE components; optional Fab plugin shows Blueprint info next to C++</td><td>Built in: opens the <code>.uproject</code> directly, shows which Blueprints use your C++</td></tr>
+        <tr><td>Helper plugin</td><td>Unreal Engine Visual Studio Integration Tool (free plugin from Fab, optional)</td><td>RiderLink (Rider installs it for you)</td></tr>
+        <tr><td>Debugger</td><td>Microsoft's, the reference one</td><td>Its own, Unreal-aware</td></tr>
+        <tr><td>Speed on big projects</td><td>Code hints can be slow on Unreal's huge codebase</td><td>Generally quicker to navigate; wants 16 GB RAM (32 GB recommended)</td></tr>
+        <tr><td>Coming from Unity</td><td>Familiar if you used VS with Unity</td><td>Familiar if you used Rider with Unity</td></tr>
+      </tbody>
+    </table></div>
+    <div class="warn">Rider's free licence also requires sending anonymous usage statistics (no opt-out), and <strong>does not cover paid work</strong>. If the game will be sold, or you are paid to work on it, you need the commercial licence.</div>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>Quest: Visual Studio route</h2></div>
+    <ol class="quest" id="vs">
+      <li><strong>Unreal:</strong> Edit &gt; Editor Preferences &gt; General &gt; Source Code &gt; Source Code Editor = <strong>Visual Studio 2026</strong>.</li>
+      <li><strong>Tools &gt; Refresh Visual Studio Project</strong> (or right-click the <code>.uproject</code> &gt; Generate Visual Studio project files).</li>
+      <li><strong>Open the <code>.sln</code></strong>. Set the toolbar to <code>Development Editor</code> and <code>Win64</code>.</li>
+      <li><strong>Press F5.</strong> The editor starts with the debugger attached, so breakpoints in your C++ work.</li>
+    </ol>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>Quest: Rider route</h2></div>
+    <ol class="quest" id="rider">
+      <li><strong>Install Rider</strong> from <a href="https://www.jetbrains.com/rider/" target="_blank" rel="noopener">jetbrains.com/rider</a>. For learning: Help &gt; Manage Licenses &gt; Non-commercial use.</li>
+      <li><strong>File &gt; Open</strong> and pick your <code>.uproject</code> directly. No solution file needed.</li>
+      <li><strong>Accept the RiderLink install</strong> when asked. Choose "Engine" to share it across projects, or "Game" for this project only. Close the Unreal editor first or it fails.</li>
+      <li><strong>Unreal:</strong> Source Code Editor = <strong>Rider (uproject)</strong>.</li>
+    </ol>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>Live Coding (both IDEs)</h2></div>
+    <p>Change a <code>.cpp</code> file, then press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F11</kbd> in the Unreal editor. It recompiles and patches the running editor in seconds.</p>
+    <div class="topic" id="live-coding">
+      <p class="grade">HABIT</p>
+      <h3>Live Coding for small edits, a full build for big ones</h3>
+      <p class="rule">Small change in a <code>.cpp</code> body: Live Coding. New function, new variable, header change: close the editor and build.</p>
+      <div class="qpanel" id="live-coding-what" data-tab="What?">
+        <p><strong>Live Coding</strong> recompiles your C++ while the editor keeps running and swaps the new code in. <strong>Hot Reload</strong> is the older system that does the same job. Epic's page says it "is still available as an alternative".</p>
+      </div>
+      <div class="qpanel" id="live-coding-why" data-tab="Why?">
+        <p>Live Coding is faster, so you use it for small edits. But Epic warns that big changes (new functions, new variable sets, major refactors) "will behave unpredictably" when compiled without <strong>Object Reinstancing</strong> (Unreal remaking the live objects to match the new code). It is on by default, and a header change still changes what the object <em>is</em>. A full build is the safe habit. The "close the editor for header changes" rule is this guide's habit, not an Epic rule.</p>
+        <p>Mixing the two is a trap. If a module was already hot reloaded, Live Coding refuses to start, and the engine's own message says why.</p>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/using-live-coding-to-recompile-unreal-engine-applications-at-runtime?application_version=5.8" target="_blank" rel="noopener">Epic, Live Coding</a> ("still available as an alternative", "behave unpredictably") &middot; message text read in the 5.8.4 source (<code>LiveCodingModule.cpp</code>)</span>
+      </div>
+      <div class="qpanel" id="live-coding-how" data-tab="How?">
+        <ul class="hud-list">
+          <li><strong>Small edit</strong> (inside a function in a <code>.cpp</code>): save the file, click the editor, press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F11</kbd>.</li>
+          <li><strong>The header trap:</strong> you changed a <code>.h</code> file (added a <code>UPROPERTY</code>, a new class, a struct). Close the editor and build from your IDE, then reopen.</li>
+          <li><strong>If Live Coding says it cannot start,</strong> read the message. The engine's own text is: "Live Coding cannot be enabled while hot-reloaded modules are active. Please close the editor and build from your IDE before restarting."</li>
+          <li><strong>Turn it on or off:</strong> Edit &gt; Editor Preferences &gt; General &gt; <strong>Live Coding</strong>, tick <strong>Enable Live Coding</strong>. Off means the editor falls back to Hot Reload.</li>
+        </ul>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/using-live-coding-to-recompile-unreal-engine-applications-at-runtime?application_version=5.8" target="_blank" rel="noopener">Epic, Live Coding</a> ("press CTRL+ALT+F11"; with Live Coding off, "falls back to using Hot Reload") &middot; setting label "Enable Live Coding" and the message read in the 5.8.4 source (<code>LiveCodingSettings.h</code>, <code>LiveCodingModule.cpp</code>)</span>
+      </div>
+    </div>
+    <div class="unity">Unity recompiles C# on every save. Unreal C++ is compiled on purpose: Live Coding for small edits, a full build for structural ones.</div>
+  </section>
+
+  <section id="s05">
+    <div class="section-head"><span class="tag">05</span><h2>Official sources</h2></div>
+    <ul class="links">
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/setting-up-visual-studio-development-environment-for-cplusplus-projects-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic: Visual Studio for Unreal C++</a><span class="src">epic</span></li>
+      <li><a href="https://learn.microsoft.com/en-us/visualstudio/gamedev/unreal/get-started/vs-tools-unreal-install" target="_blank" rel="noopener">Microsoft: Visual Studio Tools for Unreal Engine</a><span class="src">microsoft</span></li>
+      <li><a href="https://visualstudio.microsoft.com/vs/community/" target="_blank" rel="noopener">Visual Studio Community (licence terms)</a><span class="src">microsoft</span></li>
+      <li><a href="https://www.jetbrains.com/help/rider/Unreal_Engine__Before_You_Start.html" target="_blank" rel="noopener">Rider for Unreal: before you start</a><span class="src">jetbrains</span></li>
+      <li><a href="https://www.jetbrains.com/help/rider/Unreal_Engine__UnrealLink_RiderLink.html" target="_blank" rel="noopener">RiderLink</a><span class="src">jetbrains</span></li>
+      <li><a href="https://blog.jetbrains.com/blog/2024/10/24/webstorm-and-rider-are-now-free-for-non-commercial-use/" target="_blank" rel="noopener">Rider free for non-commercial use (terms)</a><span class="src">jetbrains</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/using-live-coding-to-recompile-unreal-engine-applications-at-runtime?application_version=5.8" target="_blank" rel="noopener">Live Coding</a><span class="src">epic</span></li>
+    </ul>
+  </section>
+
+
+  <div class="remember"><ol>
+    <li>Visual Studio's compiler is needed no matter which editor you type in.</li>
+    <li>Ctrl+Alt+F11 for small C++ edits; full rebuild after header changes.</li>
+    <li>Rider free = non-commercial only.</li>
+  </ol></div>
+
+  <nav class="pager" aria-label="Previous and next page">
+    <a class="prev" href="02-install.html"><span>&larr; previous</span>02 Set up a fresh PC</a>
+    <a class="next" href="03b-claude.html"><span>next &rarr;</span>03b Set up Claude with Unreal</a>
+  </nav>
+  </main>
+  <footer><span>Unreal caveman guide &middot; UE 5.8.4 &middot; checked 2026-11-28</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>

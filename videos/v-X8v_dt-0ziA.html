@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tutorial 7: Install Gamelift plugin and build server and cli — Video notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="video-X8v_dt-0ziA">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / <a href="index.html">videos</a> / <span class="crumb-current">ProjectLogos</span></div>
+    <div class="topbar-right"><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Video notes &middot; ProjectLogos &middot; Mar 2025 &middot; 27 min</p>
+    <h1 class="vid-h1">Tutorial 7: Install Gamelift plugin and build server and client and test Dedicated server (UE5, C++)</h1>
+    <p class="lede">The whole GameLift flow end to end, including cleanup.</p>
+  </header>
+  <main id="main">
+    <div class="vid hero" data-yt="X8v_dt-0ziA">
+      <a class="thumb"><img alt="Video thumbnail" loading="lazy"></a>
+      <div class="meta"><span class="facts">ProjectLogos &middot; <span class="ver">UE 5.4 era (plugin is newer now)</span> &middot; uploaded 2025-03-23 &middot; 27 min</span></div>
+    </div>
+    <div class="tldr"><ul><li>Copy the Editor target into a Server target.</li><li>Add the GameLift server SDK, initialize it in C++, package client and server.</li><li>Upload with the AWS CLI, create a fleet (open UDP 7777), connect, then delete the fleet.</li></ul></div>
+    <section>
+      <div class="section-head"><span class="tag">GO</span><h2>Skip to the good part</h2></div>
+      <p>Click a time to jump there. <strong>Starred rows are the gist</strong>: watch those if you watch nothing else. Times come from the creator&#39;s chapter list.</p><ol class="chapters"><li class="hot"><a href="https://www.youtube.com/watch?v=X8v_dt-0ziA&amp;t=0s" data-t="0" target="_blank" rel="noopener"><span class="t">0:00</span>Intro – copying *Editor.Target* → *Server.Target</a><span class="must">the gist</span></li><li class=""><a href="https://www.youtube.com/watch?v=X8v_dt-0ziA&amp;t=55s" data-t="55" target="_blank" rel="noopener"><span class="t">0:55</span>Adding GameLift plugin (UE 5.4 only)</a></li><li class=""><a href="https://www.youtube.com/watch?v=X8v_dt-0ziA&amp;t=126s" data-t="126" target="_blank" rel="noopener"><span class="t">2:06</span>Add “GameLiftServerSDK” to Build.cs &amp; regenerate project files</a></li><li class=""><a href="https://www.youtube.com/watch?v=X8v_dt-0ziA&amp;t=192s" data-t="192" target="_blank" rel="noopener"><span class="t">3:12</span>Create TP_GameMode (multiplayer-friendly)</a></li><li class=""><a href="https://www.youtube.com/watch?v=X8v_dt-0ziA&amp;t=250s" data-t="250" target="_blank" rel="noopener"><span class="t">4:10</span>Update *.uproject* with GameLift modules</a></li><li class=""><a href="https://www.youtube.com/watch?v=X8v_dt-0ziA&amp;t=360s" data-t="360" target="_blank" rel="noopener"><span class="t">6:00</span>Implement GameLift init in C++ (BeginPlay / InitGame)</a></li><li class="hot"><a href="https://www.youtube.com/watch?v=X8v_dt-0ziA&amp;t=427s" data-t="427" target="_blank" rel="noopener"><span class="t">7:07</span>Build server &amp; client targets (Development Server / Client)</a><span class="must">the gist</span></li><li class=""><a href="https://www.youtube.com/watch?v=X8v_dt-0ziA&amp;t=585s" data-t="585" target="_blank" rel="noopener"><span class="t">9:45</span>Package client build → Windows</a></li><li class=""><a href="https://www.youtube.com/watch?v=X8v_dt-0ziA&amp;t=646s" data-t="646" target="_blank" rel="noopener"><span class="t">10:46</span>Package server build → Windows</a></li><li class=""><a href="https://www.youtube.com/watch?v=X8v_dt-0ziA&amp;t=710s" data-t="710" target="_blank" rel="noopener"><span class="t">11:50</span>Create *install.bat* + add OpenSSL DLLs</a></li><li class="hot"><a href="https://www.youtube.com/watch?v=X8v_dt-0ziA&amp;t=760s" data-t="760" target="_blank" rel="noopener"><span class="t">12:40</span>Install AWS CLI &amp; configure IAM user/keys</a><span class="must">the gist</span></li><li class=""><a href="https://www.youtube.com/watch?v=X8v_dt-0ziA&amp;t=880s" data-t="880" target="_blank" rel="noopener"><span class="t">14:40</span>Upload server build to GameLift (CLI command)</a></li><li class="hot"><a href="https://www.youtube.com/watch?v=X8v_dt-0ziA&amp;t=1138s" data-t="1138" target="_blank" rel="noopener"><span class="t">18:58</span>Create fleet, open UDP 7777, wait for Active</a><span class="must">the gist</span></li><li class=""><a href="https://www.youtube.com/watch?v=X8v_dt-0ziA&amp;t=1339s" data-t="1339" target="_blank" rel="noopener"><span class="t">22:19</span>Start game session &amp; grab connection IP</a></li><li class=""><a href="https://www.youtube.com/watch?v=X8v_dt-0ziA&amp;t=1447s" data-t="1447" target="_blank" rel="noopener"><span class="t">24:07</span>Launch two clients, “open IP” → both connect</a></li><li class="hot"><a href="https://www.youtube.com/watch?v=X8v_dt-0ziA&amp;t=1617s" data-t="1617" target="_blank" rel="noopener"><span class="t">26:57</span>Clean-up: delete fleet &amp; build; outro</a><span class="must">the gist</span></li></ol>
+    </section>
+    <section>
+      <div class="section-head"><span class="tag">&lt;-</span><h2>Back to the lesson</h2></div>
+      <p>This video belongs to: <a href="../online/gamelift.html">GameLift</a>.</p>
+      <p class="page-prog">The summary is written from the video's own title, description and chapter list. Video facts checked 2026-11-28.</p>
+    </section>
+  </main>
+  <footer><span>Unreal caveman guide &middot; video notes</span><a href="index.html">all videos</a></footer>
+</div>
+</body>
+</html>

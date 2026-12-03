@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Steam — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="online-steam">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / online / <span class="crumb-current">steam</span></div>
+    <div class="topbar-right"><span class="page-prog"></span><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Online &middot; $100 per game &middot; difficulty 2 of 5 &middot; about 45 min</p>
+    <h1>Steam</h1>
+    <p class="lede">Free to try today with Valve's test app. To ship, you need a Steamworks account, paperwork, the fee and a review. Both halves are below.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li><strong>Test now, free:</strong> App ID <code>480</code> ("Spacewar", Valve's shared test app) plus the built-in Steam plugins.</li>
+    <li>Use <strong>Steam Sockets</strong> for the connection. Steam's relay gets players through home routers for free.</li>
+    <li><strong>To ship:</strong> Steamworks account, $100 per game, tax/bank/identity checks, a store page live 2+ weeks, then Valve reviews page and build.</li>
+  </ul></div>
+
+  <main id="main">
+  <div class="sw"><div class="plus"><h4>STRONG</h4><ul><li>Biggest PC store; friends, invites, overlay come free</li><li>Free relay network (Steam Datagram Relay)</li><li>Built into Unreal; most current tutorials</li><li>Free test App ID</li></ul></div>
+    <div class="minus"><h4>WEAK</h4><ul><li>Steam-only players (crossplay needs EOS too)</li><li>Does not work in the editor's PIE (Play In Editor) windows: test in Standalone or packaged</li><li>One Steam account per PC makes solo testing awkward</li><li>30% store cut</li></ul></div></div>
+
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>Quest: Steam working today (App ID 480)</h2></div>
+    <ol class="quest" id="s480">
+      <li><strong>Install Visual Studio</strong> (<a href="../learn/02-install.html">page 02</a>) and make sure the project has one C++ class (Tools &gt; New C++ Class &gt; None). The Steam plugins force a compile.</li>
+      <li><strong>Edit &gt; Plugins:</strong> enable <strong>Online Subsystem Steam</strong> and <strong>Steam Sockets</strong>. Restart the editor.</li>
+      <li><strong>Add <a href="#steam-ini">the block below</a></strong> to <code>Config\DefaultEngine.ini</code>.</li>
+      <li><strong>Run the Steam client</strong>, logged in.</li>
+      <li><strong>Play in Standalone</strong> (Play options &gt; Standalone Game) or a packaged build. The Steam overlay (Shift+Tab) and a "Spacewar" status mean it works.</li>
+      <li><strong>Use the same Create / Find / Join Session nodes</strong> from <a href="lan.html">the LAN page</a>, with "Use LAN" <em>un</em>ticked. Test with a friend on another PC and Steam account.</li>
+    </ol>
+<pre id="steam-ini"><code>[/Script/Engine.GameEngine]
+!NetDriverDefinitions=ClearArray
++NetDriverDefinitions=(DefName="GameNetDriver",DriverClassName="/Script/SteamSockets.SteamSocketsNetDriver",DriverClassNameFallback="/Script/OnlineSubsystemUtils.IpNetDriver")
+
+[OnlineSubsystem]
+DefaultPlatformService=Steam
+
+[OnlineSubsystemSteam]
+bEnabled=true
+SteamDevAppId=480
+; needed when you use sessions
+bInitServerOnClient=true</code></pre>
+    <div class="warn"><strong>Old tutorials (and Epic's 5.8 Steam page) use <code>OnlineSubsystemSteam.SteamNetDriver</code>.</strong> Checked in the 5.8.4 engine: that class has moved to a separate plugin, "Socket Subsystem Steam (IP)", which is off by default and whose own description says it does <em>not</em> do NAT punchthrough and to use Steam Sockets for P2P. <a href="#steam-ini">The block above</a> uses Steam Sockets. The fallback line lets the game still run on plain IP when Steam is not running. Epic's Steam Sockets page lists a fallback class name that does not exist in the 5.8 source, so it is replaced here.</div>
+    <div class="note"><strong>Advanced Sessions</strong> (free, community plugin on GitHub) adds Blueprint nodes the built-in ones lack: Steam friends, player names and avatars, more session settings. Its <code>master</code> branch tracks the newest engine (last updated Sep 2026). Install it into your project's <code>Plugins</code> folder; it compiles with your C++.</div>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>Quest: accounts, App ID, paperwork (for shipping)</h2></div>
+    <ol class="quest" id="ship">
+      <li><strong>Sign in at <a href="https://partner.steamgames.com/" target="_blank" rel="noopener">partner.steamgames.com</a></strong> with a Steam account and join Steamworks through Steam Direct.</li>
+      <li><strong>Pay the $100 Steam Direct fee</strong> for the game. Not refundable; you get it back once the game makes $1,000.</li>
+      <li data-local><strong>Paperwork:</strong> legal name, a bank account in that same name, the online tax interview (produces a W-9 or W-8BEN form), identity verification. If you sign up as a company, the bank account must be the company's.</li>
+      <li><strong>Wait for verification.</strong> Then create your first Application: <strong>this gives you your own App ID.</strong></li>
+      <li><strong>Swap <code>480</code> for your App ID</strong> in DefaultEngine.ini. For running outside Steam during development, a <code>steam_appid.txt</code> file containing the number goes next to the game's executable.</li>
+      <li><strong>Store page:</strong> fill in the store presence, submit for review (Valve suggests about 7 business days ahead), then it must be live as "Coming Soon" for at least 2 weeks.</li>
+      <li><strong>Upload a build</strong> (SteamPipe, see <a href="../learn/11-ci-cd.html">page 11</a>), submit it for review, then press Release.</li>
+    </ol>
+    <div class="avoid"><p><strong>Shipping or showing a public demo on App ID 480.</strong> Every developer in the world shares it, so your session list fills with strangers' games and nothing is yours (achievements, stats, store). Use it for learning only.</p></div>
+    <div class="good"><p><strong>Filter your sessions</strong> with a custom key (like your game's name and build number) even on 480. On your own App ID, keep the build-number check so old and new versions never join each other.</p></div>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>Watch</h2></div>
+    <div class="vids">
+      <div class="vid" data-yt="CSRRjtPTCRg">
+        <a class="thumb"><img alt="Video thumbnail: Steam multiplayer with Advanced Sessions" loading="lazy"></a>
+        <div class="meta"><span class="title">How to Set Up Steam Multiplayer (Advanced Sessions)</span>
+          <span class="facts">Dev-initely Mario &middot; <span class="ver">UE5</span> &middot; Nov 2026 &middot; 12 min</span>
+          <p class="why">The newest full walkthrough. Includes the C++ class, Steam Sockets and Standalone steps.</p></div>
+      </div>
+      <div class="vid" data-yt="8ujHm4Wau1A">
+        <a class="thumb"><img alt="Video thumbnail: Steam multiplayer setup short" loading="lazy"></a>
+        <div class="meta"><span class="title">Steam Multiplayer with Advanced Sessions (short)</span>
+          <span class="facts">Dev-initely Mario &middot; <span class="ver">UE5</span> &middot; Aug 2026 &middot; 7 min</span>
+          <p class="why">Same steps, quicker.</p></div>
+      </div>
+      <div class="vid" data-yt="Ga-5eJElejU">
+        <a class="thumb"><img alt="Video thumbnail: multiplayer game using Steam 5.7" loading="lazy"></a>
+        <div class="meta"><span class="title">Multiplayer Game using Steam, Pt. 1</span>
+          <span class="facts">Baqu &middot; <span class="ver">UE 5.7+</span> &middot; Mar 2026 &middot; 10 min</span>
+          <p class="why">Start of a series that goes on to menus and Game Instance.</p></div>
+      </div>
+      <div class="vid" data-yt="BEitbTTyrqQ">
+        <a class="thumb"><img alt="Video thumbnail: upload to Steam" loading="lazy"></a>
+        <div class="meta"><span class="title">Upload Your Steam Game with the Steamworks SDK</span>
+          <span class="facts">Spacelab Games &middot; <span class="ver">Steamworks</span> &middot; Feb 2026 &middot; 8 min</span>
+          <p class="why">Quest 02 step 7.</p></div>
+      </div>
+    </div>
+    <p class="page-prog">These videos may use the plugin's older default settings; follow this page's ini block if they differ.</p>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>Check yourself</h2></div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check</p>
+      <p class="q">You press the green Play button and the Steam overlay never appears. Why?</p>
+      <div class="opts"><button type="button">Steam is broken</button><button type="button" data-ok>Steam does not run in PIE windows; use Standalone or a packaged build</button><button type="button">App ID 480 is banned</button></div>
+      <p class="why" hidden>PIE runs inside the editor process. Steam needs a real standalone game process.</p>
+    </div>
+  </section>
+
+  <section id="s05">
+    <div class="section-head"><span class="tag">05</span><h2>Official sources</h2></div>
+    <ul class="links">
+      <li><a href="https://partner.steamgames.com/steamdirect" target="_blank" rel="noopener">Steam Direct</a> &middot; <a href="https://partner.steamgames.com/doc/gettingstarted/onboarding" target="_blank" rel="noopener">onboarding</a> &middot; <a href="https://partner.steamgames.com/doc/gettingstarted/appfee" target="_blank" rel="noopener">app fee</a><span class="src">valve</span></li>
+      <li><a href="https://partner.steamgames.com/doc/store/coming_soon" target="_blank" rel="noopener">Coming Soon page</a> &middot; <a href="https://partner.steamgames.com/doc/store/releasing" target="_blank" rel="noopener">releasing</a><span class="src">valve</span></li>
+      <li><a href="https://partner.steamgames.com/doc/features/multiplayer/steamdatagramrelay" target="_blank" rel="noopener">Steam Datagram Relay</a><span class="src">valve</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/using-steam-sockets-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic: Steam Sockets</a> &middot; <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/online-subsystem-steam-interface-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Online Subsystem Steam</a><span class="src">epic</span></li>
+      <li><a href="https://github.com/mordentral/AdvancedSessionsPlugin" target="_blank" rel="noopener">Advanced Sessions plugin</a><span class="src">github</span></li>
+    </ul>
+  </section>
+
+
+  <div class="remember"><ol>
+    <li>Learn on App ID 480, ship on your own.</li>
+    <li>Steam Sockets net driver, Standalone testing, Visual Studio installed.</li>
+    <li>Shipping: $100, paperwork, 2-week Coming Soon, reviews.</li>
+  </ol></div>
+
+  <nav class="pager" aria-label="Previous and next page">
+    <a class="prev" href="lan.html"><span>&larr; previous</span>LAN / direct IP</a>
+    <a class="next" href="eos.html"><span>next &rarr;</span>Epic Online Services</a>
+  </nav>
+  </main>
+  <footer><span>Unreal caveman guide &middot; UE 5.8.4 &middot; checked 2026-11-28</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>11 CI/CD — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="11-ci-cd">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / learn / <span class="crumb-current">11 ci/cd</span></div>
+    <div class="topbar-right"><span class="page-prog"></span><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Learn &middot; 11 of 12 &middot; the last step &middot; about 30 min</p>
+    <h1>CI/CD: builds that make themselves</h1>
+    <p class="lede">You know how to package by hand. Now make a machine do it every time someone pushes, test it, and deliver it to testers, so nobody ever ships "the build that worked on my PC".</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li><strong>CI</strong> (continuous integration) = every push is built and tested automatically. <strong>CD</strong> (continuous delivery) = every good build is shipped to testers (or players) automatically.</li>
+    <li>Unreal is too big for free cloud build machines. You run a <strong>build agent on your own PC or server</strong>, and a CI tool tells it what to do.</li>
+    <li>The agent just runs what you already learned: <strong>RunUAT BuildCookRun</strong>, then the automation tests, then an upload (SteamPipe for Steam).</li>
+  </ul></div>
+
+  <main id="main">
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>The pipeline</h2></div>
+    <figure class="diagram">
+      <svg viewBox="0 0 760 130" role="img" aria-labelledby="ci-t">
+        <title id="ci-t">CI/CD pipeline for an Unreal game</title>
+        <defs><marker id="ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-arrow-hot"/></marker></defs>
+        <rect x="10" y="30" width="110" height="60" class="d-box"/><text x="65" y="56" text-anchor="middle" class="d-t">push</text><text x="65" y="74" text-anchor="middle" class="d-s">Git / Perforce</text>
+        <rect x="160" y="30" width="130" height="60" class="d-box-hot"/><text x="225" y="56" text-anchor="middle" class="d-t">build agent</text><text x="225" y="74" text-anchor="middle" class="d-s">BuildCookRun</text>
+        <rect x="330" y="30" width="120" height="60" class="d-box-cool"/><text x="390" y="56" text-anchor="middle" class="d-c">tests</text><text x="390" y="74" text-anchor="middle" class="d-s">automation</text>
+        <rect x="490" y="30" width="120" height="60" class="d-box"/><text x="550" y="56" text-anchor="middle" class="d-t">upload</text><text x="550" y="74" text-anchor="middle" class="d-s">Steam branch</text>
+        <rect x="650" y="30" width="100" height="60" class="d-box"/><text x="700" y="56" text-anchor="middle" class="d-t">notify</text><text x="700" y="74" text-anchor="middle" class="d-s">team chat</text>
+        <path d="M122 60 L156 60" class="d-line-hot" marker-end="url(#ca)"/><path d="M292 60 L326 60" class="d-line-hot" marker-end="url(#ca)"/><path d="M452 60 L486 60" class="d-line-hot" marker-end="url(#ca)"/><path d="M612 60 L646 60" class="d-line-hot" marker-end="url(#ca)"/>
+        <text x="380" y="118" text-anchor="middle" class="d-s">A red step stops the line and tells whoever broke it. Nothing broken reaches testers.</text>
+      </svg>
+      <figcaption>The same pipeline drives the staging-to-production flow on the <a href="../online/environments.html">environments page</a>.</figcaption>
+    </figure>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>Pick a CI tool</h2></div>
+    <div class="table-wrap"><table class="hud">
+      <thead><tr><th>Tool</th><th>Good for</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>GitHub Actions + self-hosted runner</td><td>Solo and small teams already on GitHub</td><td>The runner is a small program on your PC that picks up jobs. GitHub's own cloud machines are too small for Unreal.</td></tr>
+        <tr><td>Jenkins</td><td>Free, runs anywhere, any source control</td><td>Old-looking but everywhere; huge plugin library</td></tr>
+        <tr><td>TeamCity (JetBrains)</td><td>Studios that want a polished UI</td><td>Has an official Unreal Engine plugin (BuildCookRun, BuildGraph, automation tests)</td></tr>
+        <tr><td>Horde (Epic)</td><td>Studios on Perforce</td><td>Epic's own build farm. Needs Perforce and UE 5.4+; Git is not supported for build automation.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><strong>BuildGraph</strong> is Epic's way to describe a whole build (compile, cook, test, package, several platforms) in one XML script. Horde and TeamCity understand it. Start with plain BuildCookRun; move to BuildGraph when one command is no longer enough.</div>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>Quest: your first automatic build (GitHub Actions)</h2></div>
+    <ol class="quest" id="gha">
+      <li><strong>Private repository on GitHub</strong> with Git LFS (<a href="02-install.html">page 02</a>, and the <a href="../team/source-control.html">Source control page</a> for branches and protected main).</li>
+      <li><strong>Settings &gt; Actions &gt; Runners &gt; New self-hosted runner</strong>, Windows. Install it on your PC (the one with UE 5.8.4 and Visual Studio). Give it the label <code>unreal</code>.</li>
+      <li><strong>Add <code>.github/workflows/build.yml</code></strong> as below, push.</li>
+      <li data-local><strong>Watch the Actions tab.</strong> When it is green, download the build artifact and run it.</li>
+      <li><strong>Break it on purpose:</strong> push a Blueprint with an error. The run goes red. That red is the whole point.</li>
+    </ol>
+<pre><code>name: build
+on: [push]
+jobs:
+  package:
+    runs-on: [self-hosted, windows, unreal]
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: true }
+      - name: Build, cook, package
+        shell: cmd
+        run: >
+          "D:\Engines\UE_5.8\Engine\Build\BatchFiles\RunUAT.bat" BuildCookRun
+          -project="%GITHUB_WORKSPACE%\MyGame.uproject" -platform=Win64
+          -clientconfig=Development -build -cook -stage -pak -archive
+          -archivedirectory="%GITHUB_WORKSPACE%\Build" -nop4 -unattended -utf8output
+      - uses: actions/upload-artifact@v4
+        with: { name: MyGame-Win64, path: Build }</code></pre>
+    <p>Change <code>D:\Engines\UE_5.8</code> to the folder where UE 5.8 is installed on the runner PC, and <code>MyGame</code> to your project's name.</p>
+    <div class="avoid"><p><strong>A self-hosted runner on a public repository.</strong> Anyone can open a pull request that runs code on your PC.</p>
+      <span class="src">Source ("self-hosted runners should almost never be used for public repositories"): <a href="https://docs.github.com/en/actions/reference/security/secure-use" target="_blank" rel="noopener">GitHub Docs, secure use of Actions</a></span></div>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>Automated tests</h2></div>
+    <ul class="hud-list">
+      <li><strong>Data validation:</strong> rules that check assets (every weapon has an icon, no texture over 4K). Cheapest tests with the best payoff.</li>
+      <li><strong>Smoke test:</strong> launch, load the main level, spawn, walk, quit. Catches "the build does not even start".</li>
+      <li><strong>Automation Test Framework:</strong> code and Blueprint tests run from the Session Frontend in the editor, or headless in CI.</li>
+      <li><strong>Gauntlet:</strong> runs whole game sessions (client plus server) for multiplayer and performance tests (<a href="../team/profiling.html#frame-budget">what a performance budget is</a>).</li>
+    </ul>
+<pre><code>UnrealEditor-Cmd.exe "D:\P\MyGame\MyGame.uproject" -ExecCmds="Automation RunTests MyGame; Quit" -unattended -nullrhi -nosplash -log</code></pre>
+    <div class="topic" id="smoke-validation">
+      <p class="grade">HABIT</p>
+      <h3>Start with a smoke test and data validation</h3>
+      <p class="rule">Two cheap checks first: does the build start, and do the assets follow the rules? Not 500 unit tests.</p>
+      <div class="qpanel" id="smoke-validation-what" data-tab="What?">
+        <p>A <strong>smoke test</strong> (in this guide) starts the game, loads the main level, and quits. If it fails, the build is broken at the root. <strong>Data validation</strong> is a set of rules that check assets: names, sizes, missing parts. Epic's plugin lets developers "validate assets with custom-scripted rulesets".</p>
+        <p>Careful with the word. In Epic's Automation Test Framework, "Smoke tests" are a different thing: fast code tests, "intended to complete within 1 second".</p>
+      </div>
+      <div class="qpanel" id="smoke-validation-why" data-tab="Why?">
+        <p>They are cheap to write and catch "the build does not even start" problems early. The rest of the test suite can grow later. Epic's talk below has chapters on both. Never leave a failing test ignored: a red build that everyone ignores is worse than none (<a href="#ci-every-push-who">the team card</a>).</p>
+        <p>Epic's plugin even checks "on asset save (enabled by default)", so a bad asset can be caught before it is ever committed.</p>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/data-validation-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Data Validation</a> &middot; <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/automation-test-framework-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Automation Test Framework</a> (the smoke definition) &middot; See also: Epic, "Practical Test Automation in Unreal Engine" (Inside Unreal, Aug 2026), video below</span>
+      </div>
+      <div class="qpanel" id="smoke-validation-how" data-tab="How?">
+        <ol>
+          <li><strong>Data validation by hand:</strong> right-click assets in the Content Browser and choose <strong>Validate Assets</strong>, or use <strong>Tools &gt; Validate Data...</strong> for the whole project. The plugin ships switched on.</li>
+          <li><strong>Write one rule</strong> that matters to you (a name prefix, a texture size cap) as a validator class. Epic's page names <code>IsDataValid</code> and <code>UEditorValidatorBase</code> as the two ways.</li>
+          <li><strong>Run it in CI:</strong> Epic's page shows the command-line form as <code>-run=DataValidation</code>, a commandlet (a command-line job run by the editor program). Add it as a step before packaging, run through <code>UnrealEditor-Cmd.exe</code> as in the test command above.</li>
+          <li><strong>Smoke test:</strong> make it the first automatic test, one that launches the game and loads the main map. A red result stops the line before testers get the build.</li>
+        </ol>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/data-validation-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Data Validation</a> ("Validate Assets", "Tools &gt; Validate Data...", <code>-run=DataValidation</code>)</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="s05">
+    <div class="section-head"><span class="tag">05</span><h2>Delivery: uploading builds</h2></div>
+    <ul class="hud-list">
+      <li><strong>Steam:</strong> SteamPipe, using <code>steamcmd</code> with an app build script (<code>app_build_&lt;appid&gt;.vdf</code>) that lists your depots. Upload to a password-protected branch; promote to <code>default</code> after testing.</li>
+      <li><strong><a href="https://itch.io/" target="_blank" rel="noopener">itch.io</a>:</strong> <a href="https://itch.io/docs/butler/" target="_blank" rel="noopener"><code>butler push</code></a> uploads a folder to your itch page channel. Good for jams and early demos.</li>
+      <li><strong>Team testers:</strong> the CI artifact download is enough at first.</li>
+    </ul>
+<pre><code>steamcmd +login %STEAM_BUILD_USER% +run_app_build "D:\steam\scripts\app_build_1234560.vdf" +quit</code></pre>
+    <div class="good"><p><strong>Use a separate Steam account for the build machine</strong>, with only build-upload permission, and keep its login in the CI tool's secret storage, never in the repository.</p></div>
+  </section>
+
+  <section id="s06">
+    <div class="section-head"><span class="tag">06</span><h2>Watch</h2></div>
+    <div class="vids">
+      <div class="vid hero" data-yt="KuIWCzujtag">
+        <a class="thumb"><img alt="Video thumbnail: practical test automation" loading="lazy"></a>
+        <div class="meta"><span class="title">Practical Test Automation in Unreal Engine</span>
+          <span class="facts"><span class="tag-official">Epic</span> &middot; <span class="ver">UE 5.x</span> &middot; Aug 2026 &middot; 2 h 18 min</span>
+          <p class="why">Long, but the chapters are excellent. Use the skip-to times.</p></div>
+      </div>
+      <div class="vid" data-yt="N7aq4Q0oWhE">
+        <a class="thumb"><img alt="Video thumbnail: Git and LFS for Unreal 5.8" loading="lazy"></a>
+        <div class="meta"><span class="title">Git + Git LFS Setup for Unreal Engine 5.8</span>
+          <span class="facts">Cole Craven &middot; <span class="ver">UE 5.8</span> &middot; Sep 2026 &middot; 17 min</span>
+          <p class="why">CI starts with a clean repository.</p></div>
+      </div>
+      <div class="vid" data-yt="BEitbTTyrqQ">
+        <a class="thumb"><img alt="Video thumbnail: upload to Steam" loading="lazy"></a>
+        <div class="meta"><span class="title">Upload Your Steam Game with the Steamworks SDK</span>
+          <span class="facts">Spacelab Games &middot; <span class="ver">Steamworks</span> &middot; Feb 2026 &middot; 8 min</span>
+          <p class="why">SteamPipe by hand first, before you script it.</p></div>
+      </div>
+      <div class="vid" data-yt="IamXWkYibZk">
+        <a class="thumb"><img alt="Video thumbnail: automated performance testing" loading="lazy"></a>
+        <div class="meta"><span class="title">A Tech Artist's Guide to Automated Performance Testing</span>
+          <span class="facts"><span class="tag-official">Epic</span> &middot; <span class="ver">UE 5.x</span> &middot; Unreal Fest 2025 &middot; 39 min</span>
+          <p class="why">Make the build fail when frame rate drops.</p></div>
+      </div>
+      <div class="vid" data-yt="ZUlwqNbYWBQ">
+        <a class="thumb"><img alt="Video thumbnail: Horde and UBA" loading="lazy"></a>
+        <div class="meta"><span class="title">Horde and Unreal Build Accelerator: Operating at Epic Scale</span>
+          <span class="facts"><span class="tag-official">Epic</span> &middot; Unreal Fest 2024 &middot; 45 min</span>
+          <p class="why">How the big studios do it. Big picture only.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s07">
+    <div class="section-head"><span class="tag">07</span><h2>Check yourself</h2></div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check</p>
+      <p class="q">Why not use GitHub's free cloud runners for Unreal?</p>
+      <div class="opts"><button type="button">They are forbidden</button><button type="button" data-ok>They lack the disk, the engine and the time Unreal builds need</button><button type="button">Unreal cannot build on Windows</button></div>
+      <p class="why" hidden>A self-hosted runner on a machine with the engine installed does the work; GitHub just coordinates.</p>
+    </div>
+  </section>
+
+  <section id="s08">
+    <div class="section-head"><span class="tag">08</span><h2>Official sources</h2></div>
+    <ul class="links">
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-automation-tool-for-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Unreal Automation Tool</a> &middot; <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/buildgraph-for-unreal-engine?application_version=5.8" target="_blank" rel="noopener">BuildGraph</a><span class="src">epic</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/automation-test-framework-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Automation Test Framework</a> &middot; <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/gauntlet-automation-framework-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Gauntlet</a><span class="src">epic</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/horde-build-automation-for-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Horde build automation</a><span class="src">epic</span></li>
+      <li><a href="https://docs.github.com/en/actions/hosting-your-own-runners/managing-self-hosted-runners/about-self-hosted-runners" target="_blank" rel="noopener">GitHub self-hosted runners</a><span class="src">github</span></li>
+      <li><a href="https://blog.jetbrains.com/teamcity/2024/05/unreal-engine-plugin-for-teamcity/" target="_blank" rel="noopener">TeamCity Unreal plugin</a> &middot; <a href="https://www.jenkins.io/" target="_blank" rel="noopener">Jenkins</a><span class="src">jetbrains / jenkins</span></li>
+      <li><a href="https://partner.steamgames.com/doc/sdk/uploading" target="_blank" rel="noopener">SteamPipe uploading</a> &middot; <a href="https://itch.io/docs/butler/" target="_blank" rel="noopener">itch.io butler</a><span class="src">valve / itch</span></li>
+    </ul>
+  </section>
+
+  <section id="s09">
+    <div class="section-head"><span class="tag">09</span><h2>On a team</h2></div>
+    <p>Branches, pull requests and a protected <code>main</code> are on <a href="../team/source-control.html#branches">the source control page</a>. These two cards add what CI changes for a team.</p>
+
+    <div class="topic" id="ci-every-push">
+      <p class="grade">TOPIC</p>
+      <h3>A build on every push</h3>
+      <p class="rule">Every push is built by a machine. A red build is the team's problem until it is green again.</p>
+      <div class="qpanel" id="ci-every-push-what" data-tab="What?">
+        <p>The runner from <a href="#s03">quest 03</a> builds the project each time someone pushes, and shows the result as green (worked) or red (failed) next to the commit.</p>
+      </div>
+      <div class="qpanel" id="ci-every-push-why" data-tab="Why?">
+        <p>A broken build found minutes after the push is cheap: the person who broke it still remembers what they changed. Found three days later, it is buried under other people's commits. With a red build ignored, nobody can tell a new break from an old one, and testers get builds that do not start.</p>
+        <p>GitHub can enforce it: a protected branch can require checks to pass, and then "all required status checks must pass before collaborators can merge changes".</p>
+        <span class="src">Source: <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches" target="_blank" rel="noopener">GitHub Docs, protected branches</a> ("Require status checks to pass before merging")</span>
+      </div>
+      <div class="qpanel" id="ci-every-push-how" data-tab="How?">
+        <ol>
+          <li><strong>Set up the runner and workflow</strong> in <a href="#s03">quest 03</a>. The <code>on: [push]</code> line is the "every push" part.</li>
+          <li><strong>Make red visible:</strong> turn on notifications to the team chat, or watch the Actions tab. (The pipeline picture in <a href="#s01">section 01</a> ends with "notify".)</li>
+          <li><strong>Make red matter:</strong> in the repository's branch protection rule for <code>main</code>, tick <strong>Require status checks to pass before merging</strong> and choose the build job. Branches and pull requests: <a href="../team/source-control.html#review-who">source control page</a>.</li>
+          <li><strong>Fix by reverting</strong> if the cause is not obvious in minutes: <a href="../team/source-control.html#undo-how">revert the commit</a>, get green, fix it on a branch.</li>
+        </ol>
+        <span class="src">Source: <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches" target="_blank" rel="noopener">GitHub Docs, protected branches</a> (the checkbox label)</span>
+      </div>
+      <div class="qpanel" id="ci-every-push-who" data-tab="Alone / joining / starting">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Optional, but one runner and one workflow catches "it only worked on my PC" for free. Keep the runner PC on, or pushes wait.</td></tr>
+          <tr><th>JOINING</th><td><strong>Never ignore a red build.</strong> Do not push on top of a red <code>main</code>, and do not merge your work into one. If you broke it, you fix or revert it first. Tell the team you are on it.</td></tr>
+          <tr><th>STARTING</th><td>
+            <p>Set CI up when person two arrives, before their first push. Alone, a red build only annoys you. With two people, it blocks someone else. Then decide in writing who fixes a red build. In <code>STANDARDS.md</code> (<a href="01-version.html#upgrade-who">page 01</a>):</p>
+<pre><code>## Builds
+- Red build on main: whoever pushed the last commit fixes
+  it or reverts it, right away.
+- Nobody pushes new work on top of a red main.
+- Not sure who broke it? The person on build duty
+  (this week: ______) decides.</code></pre>
+            <p>Use a machine that stays on for the runner, not your daily PC, so builds do not stop when you shut the lid.</p>
+          </td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <div class="topic" id="ci-secrets">
+      <p class="grade">TOPIC</p>
+      <h3>Secrets in CI</h3>
+      <p class="rule">Passwords and keys live in the CI tool's secret store. Never in the repository, never in the workflow file.</p>
+      <div class="qpanel" id="ci-secrets-what" data-tab="What?">
+        <p>A <strong>secret</strong> is a key, token or login the build needs: the Steam build account, a cloud key, a signing key. GitHub Actions has a place to store them, under the repository's Settings, in <strong>Secrets and variables</strong> then <strong>Actions</strong>. A workflow reads one through the <code>secrets</code> context.</p>
+      </div>
+      <div class="qpanel" id="ci-secrets-why" data-tab="Why?">
+        <p>Everything in the repository is copied to every clone, and Git keeps old versions forever. A key that was ever committed has to be treated as leaked, even if you delete the line. GitHub's storage is built for this: secrets "use Libsodium sealed boxes, so that they are encrypted before reaching GitHub", and Actions "can only read a secret if you explicitly include the secret" in the workflow. Values are "redacted from logs", and "secrets are not passed to the runner" when a workflow runs from a fork.</p>
+        <span class="src">Source: <a href="https://docs.github.com/en/actions/concepts/security/secrets" target="_blank" rel="noopener">GitHub Docs, secrets</a> (sealed boxes, "explicitly include") &middot; <a href="https://docs.github.com/en/actions/security-guides/using-secrets-in-github-actions" target="_blank" rel="noopener">GitHub Docs, using secrets</a> (redacted from logs, forks)</span>
+      </div>
+      <div class="qpanel" id="ci-secrets-how" data-tab="How?">
+        <ol>
+          <li><strong>Create it:</strong> repository <strong>Settings</strong>, then <strong>Secrets and variables</strong>, then <strong>Actions</strong>, then add a repository secret (for example <code>STEAM_BUILD_USER</code>).</li>
+          <li><strong>Use it through an environment variable.</strong> GitHub says to consider environment variables, instead of putting a secret on the command line:
+<pre><code>      - name: Upload to Steam
+        shell: cmd
+        env:
+          STEAM_BUILD_USER: ${{ secrets.STEAM_BUILD_USER }}
+        run: steamcmd +login %STEAM_BUILD_USER% +run_app_build "D:\steam\scripts\app_build_1234560.vdf" +quit</code></pre></li>
+          <li><strong>Never print it:</strong> no <code>echo</code> of secrets and no secrets in file names.</li>
+          <li><strong>If one leaks</strong> (a commit, a screenshot, a chat), do not just delete it. Revoke it at its provider and make a new one.</li>
+        </ol>
+        <span class="src">Source: <a href="https://docs.github.com/en/actions/security-guides/using-secrets-in-github-actions" target="_blank" rel="noopener">GitHub Docs, using secrets</a> ("use the secrets context", "consider using environment variables") &middot; the steamcmd line is the one in <a href="#s05">section 05</a></span>
+      </div>
+      <div class="qpanel" id="ci-secrets-who" data-tab="Alone / joining / starting">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Same rule. A private repository still gets cloned, copied and one day made public by mistake.</td></tr>
+          <tr><th>JOINING</th><td>Never ask for a secret to be sent to you in chat, and never paste one into the repository. Ask the person who owns the CI to add what the build needs.</td></tr>
+          <tr><th>STARTING</th><td>
+            <p>Decide who holds which keys, and write the list down without the values. In <code>STANDARDS.md</code>:</p>
+<pre><code>## Secrets (names only, never values)
+| Secret name        | What it is              | Who can replace it |
+| STEAM_BUILD_USER   | Steam build-only login  | (name)             |
+| (add a row per key)|                         |                    |
+- Secrets live in GitHub Settings > Secrets and variables > Actions.
+- Never in the repo, the workflow file, or chat.
+- Each key has the fewest permissions the job needs.</code></pre>
+            <p>Use a separate Steam account for the build machine, as in <a href="#s05">section 05</a>.</p>
+          </td></tr>
+        </tbody></table>
+        <span class="src">Source: <a href="https://docs.github.com/en/actions/concepts/security/secrets" target="_blank" rel="noopener">GitHub Docs, secrets</a> (the page recommends the minimum credential permissions possible)</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="career"><p>Build engineering is a career path of its own in Unreal studios. Even for gameplay roles, "set up CI with automated smoke tests and Steam uploads" sets you apart from most applicants.</p></div>
+
+  <div class="remember"><ol>
+    <li>Your PC (or a server) is the build agent; the CI tool only gives orders.</li>
+    <li>Build, smoke test, validate data, upload to a test branch, notify.</li>
+    <li>Private repo, secrets in the CI tool, separate Steam build account.</li>
+  </ol></div>
+
+  <nav class="pager" aria-label="Previous and next page">
+    <a class="prev" href="../online/after-launch.html"><span>&larr; previous</span>After launch</a>
+    <a class="next" href="12-ship-and-career.html"><span>next &rarr;</span>12 Ship it and get hired</a>
+  </nav>
+  </main>
+  <footer><span>Unreal caveman guide &middot; UE 5.8.4 &middot; checked 2026-11-28</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>

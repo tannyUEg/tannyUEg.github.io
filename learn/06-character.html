@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>06 Walk Around — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="06-character">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / learn / <span class="crumb-current">06 walk around</span></div>
+    <div class="topbar-right"><span class="page-prog"></span><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Learn &middot; 06 of 12 &middot; about 35 min</p>
+    <h1>Walk around: first person and third person</h1>
+    <p class="lede">Do not build movement from zero. Unreal's Character class already walks, jumps, crouches, swims and syncs over the network. Your job is to pick a template and tune numbers.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li><strong>Start from the First Person or Third Person template.</strong> Both ship with good, current setups.</li>
+    <li>The <strong>Character Movement Component</strong> (CMC) does the moving. You change its numbers, you do not rewrite it.</li>
+    <li>Input path: <strong>key &gt; Mapping Context &gt; Input Action &gt; your event &gt; CMC</strong>.</li>
+  </ul></div>
+
+  <main id="main">
+  <div class="lab quiz recall">
+    <p class="lab-label">from the team side of 05, one question before you start</p>
+    <p class="q">You moved 20 assets into a new folder. What do you do before you submit?</p>
+    <div class="opts"><button type="button">Nothing, Unreal handles it</button><button type="button" data-ok>Right-click the folder &gt; Update Redirector References, and submit what it re-saved</button><button type="button">Delete the old folder by hand</button></div>
+    <p class="why" hidden>Moves leave redirectors at the old paths. Updating the references re-saves the assets that pointed there, so teammates do not inherit a pile of forwarding notes.</p>
+    <p class="back-link">Not sure? <a href="../team/05-blueprint-cpp.html#s05">Two-minute read on the team side of 05</a>.</p>
+  </div>
+
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>Pick a template</h2></div>
+    <div class="pics">
+      <figure class="pic"><img src="../assets/img/template-first-person.png" alt="First Person template preview"><figcaption>First Person. Variants in 5.8: Arena Shooter, Survival Horror.</figcaption></figure>
+      <figure class="pic"><img src="../assets/img/template-third-person.png" alt="Third Person template preview"><figcaption>Third Person. Variants in 5.8: Combat, Platforming, Side Scroller.</figcaption></figure>
+    </div>
+    <ol class="quest" id="tpl">
+      <li><strong>Launcher &gt; Launch UE 5.8.4 &gt; Games.</strong></li>
+      <li><strong>Pick First Person or Third Person</strong>, then a Variant from the drop-down (or none for the plain one).</li>
+      <li><strong>Pick Blueprint or C++.</strong> The C++ version includes code for all variants. Choose C++ if you plan multiplayer plugins or servers later.</li>
+      <li><strong>Short path, name it, Create.</strong> Press Alt+P and walk around.</li>
+    </ol>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>How a key press becomes movement</h2></div>
+    <figure class="diagram">
+      <svg viewBox="0 0 760 130" role="img" aria-labelledby="in-t">
+        <title id="in-t">Enhanced Input flow</title>
+        <defs><marker id="ia" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-arrow-hot"/></marker></defs>
+        <rect x="10" y="30" width="110" height="60" class="d-box"/><text x="65" y="56" text-anchor="middle" class="d-t">W key</text><text x="65" y="74" text-anchor="middle" class="d-s">or stick</text>
+        <rect x="160" y="30" width="140" height="60" class="d-box-cool"/><text x="230" y="56" text-anchor="middle" class="d-t">Mapping</text><text x="230" y="74" text-anchor="middle" class="d-s">Context (IMC)</text>
+        <rect x="340" y="30" width="130" height="60" class="d-box-cool"/><text x="405" y="56" text-anchor="middle" class="d-t">Input Action</text><text x="405" y="74" text-anchor="middle" class="d-s">IA_Move</text>
+        <rect x="510" y="30" width="110" height="60" class="d-box-hot"/><text x="565" y="56" text-anchor="middle" class="d-t">Event</text><text x="565" y="74" text-anchor="middle" class="d-s">Add Movement</text>
+        <rect x="660" y="30" width="90" height="60" class="d-box-hot"/><text x="705" y="65" text-anchor="middle" class="d-t">CMC</text>
+        <path d="M122 60 L156 60" class="d-line-hot" marker-end="url(#ia)"/><path d="M302 60 L336 60" class="d-line-hot" marker-end="url(#ia)"/><path d="M472 60 L506 60" class="d-line-hot" marker-end="url(#ia)"/><path d="M622 60 L656 60" class="d-line-hot" marker-end="url(#ia)"/>
+        <text x="380" y="118" text-anchor="middle" class="d-s">The Context says which keys mean which action. Swap Contexts for driving, menus, swimming.</text>
+      </svg>
+      <figcaption>Unity's Input Actions asset is roughly an Input Mapping Context plus its Input Actions.</figcaption>
+    </figure>
+    <div class="topic" id="enhanced-input">
+      <p class="grade">HABIT</p>
+      <h3>Enhanced Input: your code listens to actions, not keys</h3>
+      <p class="rule">Name what the player can do (an Input Action). Keep the list of which key does it in a separate Mapping Context.</p>
+      <div class="qpanel" id="enhanced-input-what" data-tab="What?">
+        <p>An <strong>Input Action</strong> is a small asset for one thing the player can do: move, jump, fire. A <strong>Mapping Context</strong> (IMC) is a list that says which keys or sticks trigger which action. Your Blueprint or C++ reacts to the action and never reads "the W key".</p>
+      </div>
+      <div class="qpanel" id="enhanced-input-why" data-tab="Why?">
+        <p>Keys then change without touching your code. Epic's example: "you can swap the Mapping Context to have the CTRL key do different actions" depending on what the player is doing (walking, driving, in a menu). The same split gives you gamepad support and key remapping. Epic lists "runtime control remapping" as a reason to use the system.</p>
+        <p>Two contexts can bind the same key. Each is added with a priority, and per the engine's own comment "higher priority mappings will be applied first" and can block lower ones. That is how a menu context swallows the keys while a menu is open.</p>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/enhanced-input-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Enhanced Input</a> ("Each Input Action should represent something that the user can do") &middot; <code>EnhancedInputSubsystemInterface.h</code> in the 5.8.4 install (<code>AddMappingContext</code>, Priority)</span>
+      </div>
+      <div class="qpanel" id="enhanced-input-how" data-tab="How?">
+        <ol>
+          <li><strong>Make the action:</strong> one Input Action asset per thing the player does (the templates ship ones named like <code>IA_Move</code> and <code>IA_Jump</code>).</li>
+          <li><strong>Make the context:</strong> one Mapping Context asset, and list which key triggers which action. Modifiers (pre-processors, for example flipping an axis) and Triggers (when the action fires) live on those mappings.</li>
+          <li><strong>Switch it on at start:</strong> in the Character's Blueprint, on the local player's Enhanced Input subsystem, call <strong>Add Mapping Context</strong> with your context and a priority (BeginPlay is the usual place).</li>
+          <li><strong>React to the action:</strong> add the <strong>EnhancedInputAction</strong> event node for your action. For move, call <strong>Add Movement Input</strong>, which feeds the CMC (<a href="#s05">section 05</a>).</li>
+          <li><strong>Change mode:</strong> remove one context and add another (driving, menu, swimming).</li>
+        </ol>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/enhanced-input-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Enhanced Input</a> ("Input Modifiers are pre-processors", "Enhanced Input is enabled by default") &middot; node names read in the 5.8.4 source (<code>EnhancedInputSubsystemInterface.h</code>, <code>K2Node_EnhancedInputAction.cpp</code>)</span>
+      </div>
+    </div>
+    <div class="avoid"><p><strong>The old "Axis and Action Mappings"</strong> in Project Settings &gt; Input. Older tutorials use them. They are legacy; Enhanced Input is the current system and what the templates use.</p></div>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>First person vs third person camera</h2></div>
+    <p>Both settings below are read straight from the UE 5.8.4 template code.</p>
+    <div class="table-wrap"><table class="hud">
+      <thead><tr><th></th><th>First person template</th><th>Third person template</th></tr></thead>
+      <tbody>
+        <tr><td>Camera</td><td>Attached to the first-person mesh's <code>head</code> bone, follows your aim</td><td>On a <strong>Spring Arm</strong> (a pole that pulls in when it hits walls), 400 cm long</td></tr>
+        <tr><td>Who turns the body</td><td>Your aim (the controller)</td><td>Movement direction (<code>Orient Rotation To Movement</code>), 500&deg;/s turn rate</td></tr>
+        <tr><td>Meshes</td><td>A first-person copy of the full body <strong>only you see</strong> (look down: arms, torso and legs, no head); the normal full body <strong>only others see</strong></td><td>One full body mesh</td></tr>
+        <tr><td>Clipping into walls</td><td>First-person field of view 70 and scale 0.6 on your first-person mesh and gun</td><td>Spring Arm collision handles it</td></tr>
+      </tbody>
+    </table></div>
+    <div class="good"><p><strong>Keep the template's two-mesh setup for first person.</strong> Your screen shows a first-person copy of the body, drawn with its own field of view and scale so your arms and gun don't clip into walls. Everyone else (and your shadow) sees the normal full body. Putting the camera inside a single full-body head looks fine alone and wrong in multiplayer, and the gun clips into walls.</p>
+      <span class="src">Source: <code>TP_FirstPersonCharacter.cpp</code> in the UE 5.8.4 templates (SetOnlyOwnerSee / SetOwnerNoSee, first-person FOV and scale; both meshes use the full-body <code>SKM_Manny_Simple</code>) &middot; what each player sees was checked in a two-player test on 2026-12-03</span></div>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>The jump lab</h2></div>
+    <p>Real Unreal units: centimetres, centimetres per second, world gravity 980 cm/s&sup2;. Drag the sliders or load a preset taken from the 5.8 template code.</p>
+    <div class="lab" id="jumplab">
+      <p class="lab-label">tune a jump like the Character Movement Component does</p>
+      <div class="opts">
+        <button type="button" class="mini" data-preset="500,1,500">Third Person template</button>
+        <button type="button" class="mini" data-preset="420,1,600">Engine defaults</button>
+        <button type="button" class="mini" data-preset="350,2.5,750">Platforming variant</button>
+        <button type="button" class="mini" data-preset="700,0.6,600">Floaty</button>
+      </div>
+      <div class="rows">
+        <label><span>JumpZVelocity (cm/s)</span><input id="jl-vz" type="range" min="200" max="1500" step="10" value="500"><output data-show="vz"></output></label>
+        <label><span>GravityScale</span><input id="jl-gs" type="range" min="0.2" max="4" step="0.05" value="1"><output data-show="gs"></output></label>
+        <label><span>MaxWalkSpeed (cm/s)</span><input id="jl-ws" type="range" min="100" max="1500" step="10" value="500"><output data-show="ws"></output></label>
+      </div>
+      <svg viewBox="0 0 600 220" role="img" aria-label="Jump arc">
+        <g id="jl-ruler"></g>
+        <line x1="22" y1="190" x2="590" y2="190" class="d-line"/>
+        <path id="jl-path" class="d-line-hot" d=""/>
+        <rect id="jl-dude" width="12" height="18" class="d-box-cool"/>
+        <text x="300" y="212" text-anchor="middle" class="d-s">height in cm (left) &middot; 12 m of ground shown</text>
+      </svg>
+      <p class="jl-out"></p>
+    </div>
+    <p class="page-prog">The Platforming variant adds its own jump code on top, so the plain physics here undersells it.</p>
+  </section>
+
+  <section id="s05">
+    <div class="section-head"><span class="tag">05</span><h2>The knobs worth knowing</h2></div>
+    <p>All on the Character's <strong>CharacterMovement</strong> component, in Details. Engine defaults read from <code>CharacterMovementComponent.cpp</code> in 5.8.4.</p>
+    <div class="table-wrap"><table class="hud">
+      <thead><tr><th>Setting</th><th>Engine default</th><th>Template</th><th>What it changes</th></tr></thead>
+      <tbody>
+        <tr><td>MaxWalkSpeed</td><td class="mono">600</td><td class="mono">500 (TP)</td><td>Top running speed, cm/s</td></tr>
+        <tr><td>JumpZVelocity</td><td class="mono">420</td><td class="mono">500 (TP)</td><td>Jump launch speed</td></tr>
+        <tr><td>GravityScale</td><td class="mono">1.0</td><td class="mono">1.0</td><td>Fall speed. Higher = snappier, less floaty</td></tr>
+        <tr><td>AirControl</td><td class="mono">0.05</td><td class="mono">0.35 (TP), 0.5 (FP)</td><td>How much you can steer mid-air</td></tr>
+        <tr><td>MaxAcceleration</td><td class="mono">2048</td><td></td><td>How fast you reach top speed</td></tr>
+        <tr><td>BrakingDecelerationWalking</td><td class="mono">2048</td><td class="mono">2000 (TP)</td><td>How fast you stop</td></tr>
+        <tr><td>GroundFriction</td><td class="mono">8</td><td></td><td>Grip. Low = icy</td></tr>
+        <tr><td>MaxStepHeight</td><td class="mono">45</td><td></td><td>Tallest step you walk up without jumping</td></tr>
+        <tr><td>MaxWalkSpeedCrouched</td><td class="mono">half of MaxWalkSpeed</td><td></td><td>Crouch speed (enable crouch in Nav Movement &gt; Can Crouch)</td></tr>
+        <tr><td>RotationRate (yaw)</td><td class="mono">360</td><td class="mono">500 (TP)</td><td>How fast the body turns, degrees/s</td></tr>
+      </tbody>
+    </table></div>
+    <div class="topic" id="cmc-speed">
+      <p class="grade">HABIT</p>
+      <h3>Tune the CMC, and change speed on the server too</h3>
+      <p class="rule">Change movement through the CMC's own settings. If a speed changes during play (sprint), the server must change it as well as the client.</p>
+      <div class="qpanel" id="cmc-speed-what" data-tab="What?">
+        <p>The <strong>CMC</strong> (Character Movement Component) moves the Character. In a multiplayer game each player's own PC <strong>predicts</strong> its moves right away, so they feel instant. The server then checks every move and <strong>corrects</strong> the client if they disagree.</p>
+      </div>
+      <div class="qpanel" id="cmc-speed-why" data-tab="Why?">
+        <p>Say a sprint key sets <code>MaxWalkSpeed</code> on the client only. The client simulates faster moves than the server does. Epic's page describes what happens when the two simulations differ: "the two will end in different locations, necessitating a correction." The player snaps back again and again. That is rubber-banding.</p>
+        <p>That page does not discuss <code>MaxWalkSpeed</code> by name, so treat the sprint case as a sound reading of the rule, not a quoted one.</p>
+        <p>Moving with Set Actor Location on Tick skips all this checking, which is why it breaks online (see the red box below).</p>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/understanding-networked-movement-in-the-character-movement-component-for-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, networked movement in the CMC</a> ("necessitating a correction")</span>
+      </div>
+      <div class="qpanel" id="cmc-speed-how" data-tab="How?">
+        <ol>
+          <li><strong>Single player, or a fixed speed:</strong> set the number in the CharacterMovement component's Details (the table above). Nothing else is needed.</li>
+          <li><strong>Speed that changes (sprint), simple version:</strong> on the key press, set <code>MaxWalkSpeed</code> on the client, and also call an event set to <strong>Run on Server</strong> that sets the same value on the server. Store "is sprinting" in a replicated variable so everyone, including a late joiner, agrees. Expect small corrections when the speed flips.</li>
+          <li><strong>Proper version:</strong> Epic's page says to extend <code>FSavedMove_Character</code> "to include whatever information your Character Movement Component needs". That is C++. Do it when sprint matters to the game.</li>
+          <li><strong>Test it:</strong> Play with 2 players and network emulation on (<a href="09-multiplayer.html">page 09</a>). Sprint, then watch for snapping.</li>
+        </ol>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/understanding-networked-movement-in-the-character-movement-component-for-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, networked movement in the CMC</a> (the saved-move quote above)</span>
+      </div>
+    </div>
+    <div class="avoid"><p><strong>Moving the character with Set Actor Location on Tick.</strong> It works in single player and breaks collision, slopes, prediction and multiplayer. Use Add Movement Input and the CMC.</p></div>
+  </section>
+
+  <section id="s06">
+    <div class="section-head"><span class="tag">06</span><h2>Animation, briefly</h2></div>
+    <ul class="hud-list">
+      <li><strong>Animation Blueprint</strong> = Unity's Animator Controller: a state machine (idle, run, jump) driven by variables like Speed and IsFalling.</li>
+      <li><strong>Blend Space</strong> = blend tree: mixes walk and run by speed and direction.</li>
+      <li><strong>Motion Matching</strong> picks the best pose from a big animation library automatically. Epic's free <strong>Game Animation Sample</strong> (on Fab, updated for 5.8 in Aug 2026) shows it working.</li>
+      <li><strong>Mover</strong> is Epic's planned successor to the CMC. In 5.8 its plugin is marked <strong>Experimental</strong>. Learn the CMC; it is what shipping games and tutorials use.</li>
+    </ul>
+    <div class="topic" id="components">
+      <p class="grade">HABIT</p>
+      <h3>Components instead of one giant Character</h3>
+      <p class="rule">Put each feature (health, interaction, inventory) in its own Actor Component. The Character just holds them.</p>
+      <div class="qpanel" id="components-what" data-tab="What?">
+        <p>Tutorials often put all logic in the Character Blueprint. Shipping projects split it: input handling in the Character or PlayerController, abilities and interaction in <strong>Actor Components</strong>, numbers in Data Assets (<a href="05-blueprint-cpp.html#data">page 05</a>). An Actor Component is a piece of behaviour you attach to an Actor. It has no position of its own: Epic says Actor Components "do not have a transform".</p>
+      </div>
+      <div class="qpanel" id="components-why" data-tab="Why?">
+        <p>Epic lists "sharing common behaviors" as what Components are for. A Health component written once works on the player, an enemy and a crate. One giant Character Blueprint grows until nobody dares touch it, and a second character type means copying all of it. Same features, much easier to change later.</p>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/components-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Components</a> ("sharing common behaviors", "do not have a transform")</span>
+      </div>
+      <div class="qpanel" id="components-how" data-tab="How?">
+        <ol>
+          <li><strong>Pick a feature</strong> that has its own variables and events, such as <code>Health</code>: current health, take damage, died.</li>
+          <li><strong>Build it as its own Actor Component</strong> (Blueprint or C++), with its own variables and events. Nothing in it should know the Character's name.</li>
+          <li><strong>Add it to the Character:</strong> in the Blueprint editor's <strong>Components</strong> tab, use the <strong>Add Component</strong> button and pick your component.</li>
+          <li><strong>Talk to it, not through the Character.</strong> Other Actors find the component and call it; the Character stays small. For a call that must work on any Actor, use an Interface (<a href="05-blueprint-cpp.html#interfaces">page 05</a>).</li>
+        </ol>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/components-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Components</a> &middot; "Components" tab and "Add Component" button read in the 5.8.4 source (<code>SSubobjectEditor</code>)</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="s07">
+    <div class="section-head"><span class="tag">07</span><h2>Watch</h2></div>
+    <div class="vids">
+      <div class="vid" data-yt="TiDo_J4VOFA">
+        <a class="thumb"><img alt="Video thumbnail: Enhanced Input" loading="lazy"></a>
+        <div class="meta"><span class="title">Introduction to Enhanced Input Action Mapping</span>
+          <span class="facts"><span class="tag-official">Epic</span> &middot; <span class="ver">UE 5.x</span> &middot; Dec 2025 &middot; 6 min</span>
+          <p class="why"><a href="#s02">Section 02</a> from Epic.</p></div>
+      </div>
+      <div class="vid" data-yt="ls1sF6hWgG0">
+        <a class="thumb"><img alt="Video thumbnail: Enhanced Input step by step" loading="lazy"></a>
+        <div class="meta"><span class="title">Enhanced Input Tutorial (Step-by-Step)</span>
+          <span class="facts">Today I Learned Unreal Engine &middot; <span class="ver">UE5</span> &middot; Sep 2026 &middot; 11 min</span>
+          <p class="why">A moving character from an empty Blueprint.</p></div>
+      </div>
+      <div class="vid" data-yt="6z8lDsGvMNA">
+        <a class="thumb"><img alt="Video thumbnail: Animation masterclass" loading="lazy"></a>
+        <div class="meta"><span class="title">Animation Masterclass: Third Person Character From Scratch</span>
+          <span class="facts">Unreal University &middot; <span class="ver">UE5</span> &middot; Nov 2026 &middot; 46 min</span>
+          <p class="why">Anim Blueprints, state machines, Blend Spaces.</p></div>
+      </div>
+      <div class="vid" data-yt="qhPG5uqVTJ8">
+        <a class="thumb"><img alt="Video thumbnail: Game Animation Sample 5.8" loading="lazy"></a>
+        <div class="meta"><span class="title">Game Animation Sample 5.8 Update</span>
+          <span class="facts">Smart Poly &middot; <span class="ver">UE 5.8</span> &middot; Aug 2026 &middot; 10 min</span>
+          <p class="why">What motion matching looks like when done well.</p></div>
+      </div>
+      <div class="vid" data-yt="MC5Xr0SkYWY">
+        <a class="thumb"><img alt="Video thumbnail: Mover vs CMC" loading="lazy"></a>
+        <div class="meta"><span class="title">UE 5.8 Mover vs Character Movement Component</span>
+          <span class="facts">CodieFN &middot; <span class="ver">UE 5.8</span> &middot; Aug 2026 &middot; 8 min</span>
+          <p class="why">Why you will hear about Mover, and why not to switch yet.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s08">
+    <div class="section-head"><span class="tag">08</span><h2>Check yourself</h2></div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check 1 of 2</p>
+      <p class="q">Jump feels floaty. Two numbers to try first?</p>
+      <div class="opts"><button type="button">MaxStepHeight and GroundFriction</button><button type="button" data-ok>GravityScale up, then raise JumpZVelocity to keep the height</button><button type="button">RotationRate</button></div>
+      <p class="why" hidden>Higher gravity makes the arc fast and punchy; more launch speed keeps the same peak. Try it in the jump lab.</p>
+    </div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check 2 of 2</p>
+      <p class="q">In first person, why does the template use two meshes?</p>
+      <div class="opts"><button type="button">For better performance only</button><button type="button" data-ok>A first-person copy for your own view, full body for everyone else and for shadows</button><button type="button">Mover requires it</button></div>
+      <p class="why" hidden>Only Owner See / Owner No See. Your camera never sees your own head; other players see a whole body.</p>
+    </div>
+  </section>
+
+  <section id="s09">
+    <div class="section-head"><span class="tag">09</span><h2>Official sources</h2></div>
+    <ul class="links">
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/enhanced-input-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Enhanced Input</a><span class="src">epic</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/understanding-networked-movement-in-the-character-movement-component-for-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Networked movement in the Character Movement Component</a> &middot; <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/comparing-mover-and-character-movement-component-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Mover vs CMC</a><span class="src">epic</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/using-spring-arm-components-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Spring Arm components</a><span class="src">epic</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/blend-spaces-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Blend Spaces</a><span class="src">epic</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/game-animation-sample-project-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Game Animation Sample</a> and its <a href="https://www.unrealengine.com/tech-blog/download-the-latest-game-animation-sample-project-now-updated-for-ue-5-8" target="_blank" rel="noopener">5.8 update post</a><span class="src">epic</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/mover-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Mover (experimental)</a><span class="src">epic</span></li>
+    </ul>
+  </section>
+
+  <section id="s10">
+    <div class="section-head"><span class="tag">10</span><h2>Later: the Gameplay Ability System</h2></div>
+    <p>You do not need this now. Read it once so the name means something when you meet it in a job or a tutorial.</p>
+    <div class="topic" id="gas">
+      <p class="grade">HABIT</p>
+      <h3>Gameplay Ability System (awareness)</h3>
+      <p class="rule">A ready-made framework for abilities, buffs and stats. Know it exists. Learn it after the basics.</p>
+      <div class="qpanel" id="gas-what" data-tab="What?">
+        <p>The <strong>Gameplay Ability System</strong> (GAS) is, in Epic's words, "a framework for building attributes, abilities, and interactions". The pieces: <strong>Abilities</strong> (things an Actor can do), <strong>Gameplay Effects</strong> (changes to numbers, like poison), <strong>Attributes</strong> (the numbers: health, mana) and an <strong>Ability System Component</strong> on the Actor that holds them all.</p>
+        <p>It is a <strong>plugin called Gameplay Abilities</strong>, and it is <strong>off by default</strong> in 5.8.4 (its plugin file says <code>"EnabledByDefault" : false</code>).</p>
+      </div>
+      <div class="qpanel" id="gas-why" data-tab="Why?">
+        <p>Epic says it suits "RPGs, action-adventure games, and MOBAs": games with many abilities and effects that stack and run out. Writing that yourself in Blueprints gets messy fast. GAS also thinks about multiplayer: Epic notes the Ability System Component does "not replicate their full state to all clients". Only the attributes and tags they affect are synced.</p>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/gameplay-ability-system-for-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Gameplay Ability System</a> ("a framework for building attributes, abilities, and interactions") &middot; <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/understanding-the-unreal-engine-gameplay-ability-system?application_version=5.8" target="_blank" rel="noopener">Epic, Understanding the Gameplay Ability System</a> (replication quote) &middot; <code>GameplayAbilities.uplugin</code> in the 5.8.4 install</span>
+      </div>
+      <div class="qpanel" id="gas-how" data-tab="How?">
+        <ul class="hud-list">
+          <li><strong>For now:</strong> do not turn it on in your first project. A jump and a sprint do not need it.</li>
+          <li><strong>When you do:</strong> Edit &gt; Plugins, search for <strong>Gameplay Abilities</strong>, enable, restart. The plugin has code, so by the rule in <a href="02-install.html#plugin-trap">the plugin trap on page 02</a> a Blueprint project then needs Visual Studio to package.</li>
+          <li><strong>Where to start:</strong> read Epic's two pages above. Epic points to the <strong>Valley of the Ancient</strong> sample for more features. Then build one ability, such as a dash with a cooldown, before anything bigger.</li>
+          <li><strong>Before that,</strong> get comfortable with Components (<a href="#components">above</a>) and with replication (<a href="09-multiplayer.html">page 09</a>). GAS sits on both.</li>
+        </ul>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/gameplay-ability-system-for-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Gameplay Ability System</a> ("See the Valley of the Ancient Sample") &middot; plugin name and its code module read in <code>GameplayAbilities.uplugin</code></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="remember"><ol>
+    <li>Start from a template. Tune the CMC, never rewrite movement.</li>
+    <li>Enhanced Input: Mapping Context picks keys, Input Action names the verb.</li>
+    <li>First person = two meshes and a head-bone camera. Third person = Spring Arm.</li>
+  </ol></div>
+
+  <nav class="pager" aria-label="Previous and next page">
+    <a class="prev" href="05-blueprint-cpp.html"><span>&larr; previous</span>05 Blueprint and C++</a>
+    <a class="next" href="06b-ik.html"><span>next &rarr;</span>06b IK, caveman version</a>
+  </nav>
+  </main>
+  <footer><span>Unreal caveman guide &middot; UE 5.8.4 &middot; checked 2026-11-28</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>

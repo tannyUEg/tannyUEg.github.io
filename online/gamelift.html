@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amazon GameLift Servers — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="online-gamelift">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / online / <span class="crumb-current">gamelift</span></div>
+    <div class="topbar-right"><span class="page-prog"></span><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Online &middot; per instance-hour &middot; difficulty 5 of 5 &middot; a weekend</p>
+    <h1>Amazon GameLift Servers</h1>
+    <p class="lede">Amazon's dedicated-server hosting, used by big studios. The most knobs, the most to learn, and a plugin that supports UE 5.8.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li><strong>Plugin for Unreal 3.4.1</strong> (Oct 2026). Version 3.4.0 (Aug 2026) added UE 5.8 support.</li>
+    <li>Needs: <strong>AWS account</strong> (card required), <strong>source-built engine</strong>, a <strong>C++ project</strong> (Blueprint-only is not supported).</li>
+    <li>Test free on your own PC with <strong>GameLift Anywhere</strong>, then deploy to a managed fleet. Billed per instance-hour.</li>
+  </ul></div>
+
+  <main id="main">
+  <div class="sw"><div class="plus"><h4>STRONG</h4><ul><li>Huge scale and many regions</li><li>Auto-scaling fleets, aliases for safe releases, matchmaking (FlexMatch)</li><li>Plugin wizards create the AWS pieces for you</li><li>Bandwidth included for 6th-gen and newer instances since June 2026</li></ul></div>
+    <div class="minus"><h4>WEAK</h4><ul><li>Steepest learning curve: AWS accounts, IAM, regions, fleets</li><li>C++ only; source engine</li><li>Easy to leave a fleet running and get a bill</li><li>Few current Unreal video tutorials</li></ul></div></div>
+
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>Words you will meet</h2></div>
+    <div class="table-wrap"><table class="hud">
+      <thead><tr><th>Word</th><th>Caveman meaning</th></tr></thead>
+      <tbody>
+        <tr><td>Build</td><td>Your zipped server, uploaded to AWS</td></tr>
+        <tr><td>Fleet</td><td>A group of cloud machines running copies of that build</td></tr>
+        <tr><td>Game session</td><td>One match running on one server process</td></tr>
+        <tr><td>Alias</td><td>A nickname pointing at a fleet; clients use it, so you can swap fleets safely</td></tr>
+        <tr><td>Anywhere</td><td>GameLift managing a server on <em>your</em> PC, for testing</td></tr>
+        <tr><td>IAM</td><td>AWS's permissions system: who may do what</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>Quest: GameLift end to end</h2></div>
+    <ol class="quest" id="gl">
+      <li><strong>Prerequisites:</strong> source-built UE 5.8 and a Server target (<a href="dedicated-server.html">dedicated server page</a>).</li>
+      <li><strong>Create an <a href="https://aws.amazon.com/" target="_blank" rel="noopener">AWS account</a></strong>. Turn on a <strong>budget alert</strong> (AWS Budgets) before anything else.</li>
+      <li><strong>Download the Unreal plugin</strong> from the <a href="https://github.com/amazon-gamelift/amazon-gamelift-plugin-unreal" target="_blank" rel="noopener"><code>amazon-gamelift/amazon-gamelift-plugin-unreal</code> GitHub releases</a> and follow its README to build the server SDK. Use the same OpenSSL version the engine uses.</li>
+      <li><strong>Add the plugin to your project</strong>, add <code>GameLiftServerSDK</code> to your module's Build.cs, regenerate, build.</li>
+      <li><strong>Initialise the server SDK</strong> in your GameMode (C++) when running as a dedicated server.</li>
+      <li><strong>In the plugin: set AWS credentials</strong> (an IAM user profile), then run the <strong>Anywhere</strong> workflow: register your PC, start your server, connect a client.</li>
+      <li><strong>Then the managed EC2 workflow:</strong> the plugin uploads the build and creates the fleet with CloudFormation templates. Wait for the fleet to be Active, start a session, connect.</li>
+      <li><strong>Delete or scale the fleet to zero</strong> when done.</li>
+    </ol>
+    <div class="warn">The best walkthrough video found is from early 2025 and uses the UE 5.4-era plugin. The flow is the same; follow the plugin's current README for exact steps.</div>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>Money</h2></div>
+    <p>Pay per instance-hour; price depends on machine type and region. Bandwidth is included for 6th-generation and newer instances since 15 June 2026. Unreal can build for ARM, which lets you use AWS's cheaper Graviton machines.</p>
+    <div class="team"><p><strong>A fleet bills every hour whether anyone plays or not.</strong> Who may start one, and the budget alert to set before the first test, are on <a href="after-launch.html#cost-who">the cloud cost control card</a>.</p></div>
+    <div class="avoid"><p><strong>Running GameLift for a 4-player co-op game.</strong> It works. You will pay every hour for servers your players would have hosted for free with Steam or EOS.</p></div>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>Watch</h2></div>
+    <div class="vids">
+      <div class="vid" data-yt="X8v_dt-0ziA">
+        <a class="thumb"><img alt="Video thumbnail: GameLift plugin, build and test" loading="lazy"></a>
+        <div class="meta"><span class="title">Install GameLift Plugin, Build Server and Client, Test</span>
+          <span class="facts">ProjectLogos &middot; <span class="ver">UE 5.4 era (plugin newer now)</span> &middot; Mar 2025 &middot; 28 min</span>
+          <p class="why">The whole flow, including deleting the fleet at the end.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s05">
+    <div class="section-head"><span class="tag">05</span><h2>Official sources</h2></div>
+    <ul class="links">
+      <li><a href="https://docs.aws.amazon.com/gameliftservers/latest/developerguide/unreal-plugin.html" target="_blank" rel="noopener">GameLift plugin for Unreal</a> &middot; <a href="https://docs.aws.amazon.com/gameliftservers/latest/developerguide/integration-engines-setup-unreal.html" target="_blank" rel="noopener">integrate into an Unreal project</a><span class="src">aws</span></li>
+      <li><a href="https://github.com/amazon-gamelift/amazon-gamelift-plugin-unreal" target="_blank" rel="noopener">Plugin on GitHub (releases)</a><span class="src">github</span></li>
+      <li><a href="https://aws.amazon.com/gamelift/servers/pricing/" target="_blank" rel="noopener">Pricing</a> &middot; <a href="https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html" target="_blank" rel="noopener">AWS Budgets</a><span class="src">aws</span></li>
+      <li><a href="https://docs.aws.amazon.com/gameliftservers/latest/developerguide/fleets-autoscaling.html" target="_blank" rel="noopener">Fleet auto-scaling</a> &middot; <a href="https://docs.aws.amazon.com/gameliftservers/latest/developerguide/aliases-intro.html" target="_blank" rel="noopener">aliases</a><span class="src">aws</span></li>
+    </ul>
+  </section>
+
+  <div class="remember"><ol>
+    <li>Source engine, C++, AWS account with a budget alert.</li>
+    <li>Test with Anywhere on your PC before paying for a fleet.</li>
+    <li>Delete fleets after testing.</li>
+  </ol></div>
+
+  <nav class="pager" aria-label="Previous and next page">
+    <a class="prev" href="edgegap.html"><span>&larr; previous</span>Edgegap</a>
+    <a class="next" href="playfab.html"><span>next &rarr;</span>PlayFab</a>
+  </nav>
+  </main>
+  <footer><span>Unreal caveman guide &middot; UE 5.8.4 &middot; checked 2026-11-28</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>

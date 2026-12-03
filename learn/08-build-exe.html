@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>08 Build the .exe — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="08-build-exe">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / learn / <span class="crumb-current">08 build the .exe</span></div>
+    <div class="topbar-right"><span class="page-prog"></span><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Learn &middot; 08 of 12 &middot; about 25 min</p>
+    <h1>Build the .exe</h1>
+    <p class="lede">"Packaging" turns your project into a folder anyone can run without Unreal installed. The first time is slow. After that it is one menu click (or, on <a href="11-ci-cd.html">page 11</a>, zero clicks).</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li><strong>Platforms &gt; Windows &gt; Package Project.</strong> Pick a folder. Wait.</li>
+    <li><strong>Development</strong> build to test (console works). <strong>Shipping</strong> build for players (fast, locked down).</li>
+    <li>Send the <strong>whole output folder</strong>, never just the <code>.exe</code>.</li>
+  </ul></div>
+
+  <div class="team"><p><strong>Two things go wrong after a build leaves your PC: it is slow, and it crashes.</strong> How to measure a build is on the <a href="../team/profiling.html#packaged-builds">profiling page</a>; what to keep so you can read a crash is on the <a href="../team/crashes.html#symbols">crashes page</a> (the debug symbols of every build).</p></div>
+
+  <main id="main">
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>What happens when you press Package</h2></div>
+    <figure class="diagram">
+      <svg viewBox="0 0 760 120" role="img" aria-labelledby="pk-t">
+        <title id="pk-t">Packaging stages</title>
+        <defs><marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-arrow-hot"/></marker></defs>
+        <rect x="10" y="20" width="130" height="60" class="d-box"/><text x="75" y="46" text-anchor="middle" class="d-t">BUILD</text><text x="75" y="64" text-anchor="middle" class="d-s">compile C++</text>
+        <rect x="165" y="20" width="130" height="60" class="d-box-hot"/><text x="230" y="46" text-anchor="middle" class="d-t">COOK</text><text x="230" y="64" text-anchor="middle" class="d-s">assets for Windows</text>
+        <rect x="320" y="20" width="130" height="60" class="d-box"/><text x="385" y="46" text-anchor="middle" class="d-t">STAGE</text><text x="385" y="64" text-anchor="middle" class="d-s">gather files</text>
+        <rect x="475" y="20" width="130" height="60" class="d-box"/><text x="540" y="46" text-anchor="middle" class="d-t">PACKAGE</text><text x="540" y="64" text-anchor="middle" class="d-s">bundle into .pak</text>
+        <rect x="630" y="20" width="120" height="60" class="d-box-cool"/><text x="690" y="46" text-anchor="middle" class="d-c">FOLDER</text><text x="690" y="64" text-anchor="middle" class="d-s">MyGame.exe + data</text>
+        <path d="M142 50 L161 50" class="d-line-hot" marker-end="url(#pa)"/><path d="M297 50 L316 50" class="d-line-hot" marker-end="url(#pa)"/><path d="M452 50 L471 50" class="d-line-hot" marker-end="url(#pa)"/><path d="M607 50 L626 50" class="d-line-hot" marker-end="url(#pa)"/>
+        <text x="380" y="108" text-anchor="middle" class="d-s">Cook is the slow part the first time: every asset and shader is converted.</text>
+      </svg>
+      <figcaption>Blueprint-only project with no extra plugins: Build is skipped (Epic's ready-made game program is used).</figcaption>
+    </figure>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>Quest: your first .exe</h2></div>
+    <ol class="quest" id="pkg">
+      <li><strong>Project Settings &gt; Maps &amp; Modes &gt; Game Default Map</strong> = your playable level. Forget this and the game opens on a black screen.</li>
+      <li><strong>Project Settings &gt; Packaging:</strong> under "List of maps to include in a packaged build", add every level the game loads.</li>
+      <li><strong>Toolbar: Platforms &gt; Windows &gt; Binary Configuration = Development</strong> for this first test.</li>
+      <li><strong>Platforms &gt; Windows &gt; Package Project</strong>, choose an empty folder like <code>D:\Builds\MyGame</code>. Watch the Output Log; the first time can take a long while.</li>
+      <li><strong>Run <code>Windows\MyGame.exe</code></strong> from the output folder. Press ` and type <code>stat fps</code>.</li>
+      <li><strong>Copy the whole <code>Windows</code> folder to another PC</strong> (or a friend's) and run it there. If it runs on a machine without Unreal, you are done.</li>
+    </ol>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>Build configurations</h2></div>
+    <div class="table-wrap"><table class="hud">
+      <thead><tr><th>Config</th><th>Use it for</th><th>Console + debug</th><th>Give to players?</th></tr></thead>
+      <tbody>
+        <tr><td>DebugGame</td><td>Stepping through your own C++ in the debugger</td><td>yes, slow</td><td>❌</td></tr>
+        <tr><td>Development</td><td>Day-to-day testing, playtests with your team</td><td>yes</td><td>❌</td></tr>
+        <tr><td>Test</td><td>Shipping speed with some tools left in, for performance testing</td><td>some</td><td>❌</td></tr>
+        <tr><td>Shipping</td><td>Release</td><td>no</td><td>✅</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>When it fails</h2></div>
+    <div class="table-wrap"><table class="hud">
+      <thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead>
+      <tbody>
+        <tr><td>"has no code, but is being treated as a code-based project"</td><td>A non-default plugin is enabled</td><td>Install Visual Studio (<a href="02-install.html">page 02</a>)</td></tr>
+        <tr><td>Fails with a Blueprint error</td><td>A Blueprint does not compile</td><td>Open it, fix the red nodes, Compile, Save</td></tr>
+        <tr><td>Game opens black or wrong level</td><td>Default map not set or map not included</td><td>Quest steps 1 and 2</td></tr>
+        <tr><td>Odd "file not found" or path errors</td><td>Path too long</td><td>Move the project to <code>D:\P\MyGame</code></td></tr>
+        <tr><td>Runs on your PC, not your friend's</td><td>Missing Visual C++ runtime</td><td>Packaging &gt; tick "Include prerequisites installer", ship the prerequisites with it</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note">Read the Output Log from the <strong>first</strong> red error. Later errors are usually knock-on effects of that one.</div>
+  </section>
+
+  <section id="s05">
+    <div class="section-head"><span class="tag">05</span><h2>Good habits</h2></div>
+    <div class="topic" id="clean-pc">
+      <p class="grade">HABIT</p>
+      <h3>Package early, test on a clean PC</h3>
+      <p class="rule">Make a packaged build every week from the start, and run it on a PC that has no Unreal and no Visual Studio.</p>
+      <div class="qpanel" id="clean-pc-what" data-tab="What?">
+        <p>A <strong>packaged build</strong> is the game as a player gets it (<a href="#s01">section 01</a>). A <strong>clean PC</strong> is one that never had Unreal, Visual Studio or your project on it, such as a friend's PC or a fresh Windows install.</p>
+      </div>
+      <div class="qpanel" id="clean-pc-why" data-tab="Why?">
+        <p>Packaging finds problems the editor hides: missing maps, assets only referenced by name, Blueprints that never compiled. Found in week one they cost minutes. Found the week before a deadline they cost days.</p>
+        <p>Your own PC has Unreal and Visual Studio, which hides missing runtimes. The Visual C++ runtime is one: Unreal can include an installer for such parts, and it is a setting you choose (<strong>Include prerequisites installer</strong>, in the engine's Packaging settings: "redistributable operating system components"). A clean PC is the only honest test that it worked.</p>
+        <span class="src">Source: <code>ProjectPackagingSettings.h</code> in the 5.8.4 install (the setting's label and comment) &middot; See also: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/preparing-unreal-engine-projects-for-release?application_version=5.8" target="_blank" rel="noopener">Epic, Preparing projects for release</a> &middot; Epic "Packaging Unreal Engine Projects" video below</span>
+      </div>
+      <div class="qpanel" id="clean-pc-how" data-tab="How?">
+        <ol>
+          <li><strong>Every week</strong>, package a Development build as in <a href="#s02">quest 02</a>. Put it on the calendar.</li>
+          <li><strong>Before a playtest or release</strong>, package with Shipping (<a href="#s03">configurations</a>). Epic's release page says to "Set the Build configuration to Shipping".</li>
+          <li><strong>Tick</strong> Project Settings &gt; Packaging &gt; <strong>Include prerequisites installer</strong>, and ship what it produces with the build.</li>
+          <li><strong>Zip the whole output folder</strong> and run it on the clean PC. No Unreal, no Visual Studio, no project folder. It must start, load the right level and let you play.</li>
+          <li><strong>Where it fails,</strong> read the first error (<a href="#s04">section 04</a>).</li>
+        </ol>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/preparing-unreal-engine-projects-for-release?application_version=5.8" target="_blank" rel="noopener">Epic, Preparing projects for release</a> ("Set the Build configuration to Shipping") &middot; setting label read in <code>ProjectPackagingSettings.h</code></span>
+      </div>
+    </div>
+    <div class="shortcut"><p>The menu button is how you learn. Teams package from a script or a build server, so every build is made the same way. That is the <code>RunUAT</code> command below, and <a href="11-ci-cd.html">page 11</a>.</p></div>
+    <details class="deeper"><summary>The same build from the command line</summary><div>
+<pre><code>"D:\Engines\UE_5.8\Engine\Build\BatchFiles\RunUAT.bat" BuildCookRun ^
+  -project="D:\P\MyGame\MyGame.uproject" -platform=Win64 ^
+  -clientconfig=Shipping -build -cook -stage -pak -prereqs ^
+  -archive -archivedirectory="D:\Builds\MyGame"</code></pre>
+      <p>RunUAT is the Unreal Automation Tool: the program the editor itself calls when you press Package. Change both paths to yours: where UE 5.8 is installed, and your project.</p>
+    </div></details>
+  </section>
+
+  <section id="s06">
+    <div class="section-head"><span class="tag">06</span><h2>Watch</h2></div>
+    <div class="vids">
+      <div class="vid" data-yt="tcCcoY03ZWA">
+        <a class="thumb"><img alt="Video thumbnail: packaging Unreal projects" loading="lazy"></a>
+        <div class="meta"><span class="title">Packaging Unreal Engine Projects</span>
+          <span class="facts"><span class="tag-official">Epic</span> &middot; <span class="ver">UE 5.x</span> &middot; May 2026 &middot; 10 min</span>
+          <p class="why">The stages from <a href="#s01">section 01</a>, plus best practices.</p></div>
+      </div>
+      <div class="vid" data-yt="-OyVWhP2ekk">
+        <a class="thumb"><img alt="Video thumbnail: packaging your project" loading="lazy"></a>
+        <div class="meta"><span class="title">Packaging Your Project in Unreal Engine</span>
+          <span class="facts"><span class="tag-official">Epic</span> &middot; <span class="ver">UE 5.x</span> &middot; Dec 2025 &middot; 5 min</span>
+          <p class="why">The quest above, in five minutes.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s07">
+    <div class="section-head"><span class="tag">07</span><h2>Check yourself</h2></div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check</p>
+      <p class="q">You send a friend only <code>MyGame.exe</code>. What happens?</p>
+      <div class="opts"><button type="button">It runs fine</button><button type="button" data-ok>It fails: the game data lives in the folders next to it</button><button type="button">Windows downloads the rest</button></div>
+      <p class="why" hidden>The .exe is a small launcher. The cooked content in the .pak files sits beside it. Ship the whole folder (zipped).</p>
+    </div>
+  </section>
+
+  <section id="s08">
+    <div class="section-head"><span class="tag">08</span><h2>Official sources</h2></div>
+    <ul class="links">
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/packaging-your-project?application_version=5.8" target="_blank" rel="noopener">Packaging your project</a><span class="src">epic</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/build-operations-cooking-packaging-deploying-and-running-projects-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Build operations: cook, package, deploy</a><span class="src">epic</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-automation-tool-for-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Unreal Automation Tool (RunUAT)</a><span class="src">epic</span></li>
+    </ul>
+  </section>
+
+  <section id="s09">
+    <div class="section-head"><span class="tag">09</span><h2>On a team</h2></div>
+    <div class="topic" id="build-numbers">
+      <p class="grade">TOPIC</p>
+      <h3>Build configurations and build numbers</h3>
+      <p class="rule">Test with Development, ship with Shipping, and give every build a number so a bug report can say which one.</p>
+      <div class="qpanel" id="build-numbers-what" data-tab="What?">
+        <p>A <strong>build configuration</strong> is the flavour of build (<a href="#s03">section 03</a>): Debug, DebugGame, Development, Test, Shipping. A <strong>build number</strong> is the text that names one particular build, like <code>0.3.147</code>. Unreal keeps one in the <strong>Project Version</strong> setting.</p>
+      </div>
+      <div class="qpanel" id="build-numbers-why" data-tab="Why?">
+        <p>Epic: "Unreal Editor uses the Development configuration by default", and Development keeps the console. Shipping "strips out console commands, stats, and profiling tools" and is the one "for optimal performance". Test is Shipping with some of those tools back. Give players Shipping. Give testers whatever they need to help you, usually Development.</p>
+        <p>A tester who writes "it crashes when I open the door" tells you nothing until you know <em>which build</em> (<a href="../team/bug-reports.html#good-report">how to write a good bug report</a>). With a number on screen, you check out the same code and see it too.</p>
+        <p>The number also matters online. The engine builds its network version checksum from the project name, the Project Version and the engine changelist. Builds with different Project Version values produce different checksums.</p>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/build-configurations-reference-for-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Build Configurations Reference</a> ("Unreal Editor uses the Development configuration by default", "strips out console commands, stats, and profiling tools") &middot; <code>NetworkVersion.cpp</code> in the 5.8.4 install (<code>GetLocalNetworkVersion</code>)</span>
+      </div>
+      <div class="qpanel" id="build-numbers-how" data-tab="How?">
+        <ol>
+          <li><strong>Pick the configuration</strong> when you package: Project Settings &gt; Packaging &gt; <strong>Build Configuration</strong> (Debug, DebugGame, Development, Test, Shipping).</li>
+          <li><strong>Set the number:</strong> Project Settings &gt; Project &gt; Description &gt; About &gt; <strong>Project Version</strong>. It is saved in <code>Config/DefaultGame.ini</code>:
+<pre><code>[/Script/EngineSettings.GeneralProjectSettings]
+ProjectVersion=0.3.147</code></pre></li>
+          <li><strong>Show it in the game.</strong> I found no built-in Blueprint node for Project Version in the engine source. There is a built-in <strong>Get Build Configuration</strong> node that returns the configuration as text. For the number, a few lines of C++ in a Blueprint Function Library:
+<pre><code>#include "GeneralProjectSettings.h"
+
+FString UMyLib::GetProjectVersion()
+{
+  return GetDefault&lt;UGeneralProjectSettings&gt;()-&gt;ProjectVersion;
+}   // mark it UFUNCTION(BlueprintPure)</code></pre>
+            Then put "version + configuration" in a small corner text on the main menu.</li>
+          <li><strong>Without C++:</strong> keep the number in a Blueprint variable and bump it by hand before each build. It works, but you must remember.</li>
+        </ol>
+        <span class="src">Source: <code>GeneralProjectSettings.h</code>, <code>ProjectSettingsViewerModule.cpp</code> (the "Description" page), <code>KismetSystemLibrary.h</code> (<code>GetBuildConfiguration</code>, "Build configuration, for displaying to end users in diagnostics") and <code>ProjectPackagingSettings.h</code> in the 5.8.4 install &middot; See also: <a href="https://forums.unrealengine.com/t/how-to-get-the-project-version-in-a-blueprint/461882" target="_blank" rel="noopener">Epic forums, how to get the Project Version in a Blueprint</a></span>
+      </div>
+      <div class="qpanel" id="build-numbers-who" data-tab="Alone / joining / starting">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Bump the Project Version by hand each time you give a build to anyone, and put the number in the zip's name. Development for friends, Shipping for the store.</td></tr>
+          <tr><th>JOINING</th><td>Only the build machine (or the person the team names) makes official builds. Your own Package button is for your own testing: never send that build to a tester. Ask which numbering scheme the team uses and where the number shows in the game.</td></tr>
+          <tr><th>STARTING</th><td>
+            <p>Pick the scheme before the first playtest. Two simple ones that need no thinking:</p>
+            <p>1. <code>MAJOR.MINOR.BUILD</code> where BUILD is the number of the automatic build run. On GitHub Actions, <code>github.run_number</code> "begins at 1 for the workflow's first run, and increments with each new run", and it does not change if you re-run a run (<a href="11-ci-cd.html">page 11</a> sets up the runner).</p>
+            <p>2. Or BUILD = the number of commits: <code>git rev-list --count HEAD</code> prints it ("how many commits would have been listed").</p>
+            <p>Then write it down in <code>STANDARDS.md</code> (the team-rules file from <a href="01-version.html#upgrade-who">page 01</a>):</p>
+<pre><code>## Builds
+- Version: 0.MILESTONE.BUILD (BUILD = CI run number).
+- Only the build machine makes builds we send out.
+- The build writes ProjectVersion into Config/DefaultGame.ini
+  before packaging, and names the zip MyGame-0.3.147-Shipping.zip.
+- Testers get Development. Players and the store get Shipping.
+- The number shows in the corner of the main menu.</code></pre>
+          </td></tr>
+        </tbody></table>
+        <span class="src">Source: <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/contexts" target="_blank" rel="noopener">GitHub Docs, contexts</a> (<code>github.run_number</code>) &middot; <a href="https://git-scm.com/docs/git-rev-list" target="_blank" rel="noopener">git-rev-list</a> (<code>--count</code>)</span>
+      </div>
+    </div>
+  </section>
+
+
+  <div class="remember"><ol>
+    <li>Set the default map. Package with Development to test, Shipping to release.</li>
+    <li>Ship the whole folder. Test on a PC without Unreal.</li>
+    <li>Package every week, not at the end.</li>
+  </ol></div>
+
+  <nav class="pager" aria-label="Previous and next page">
+    <a class="prev" href="07-knobs.html"><span>&larr; previous</span>07 The knobs</a>
+    <a class="next" href="09-multiplayer.html"><span>next &rarr;</span>09 Multiplayer basics</a>
+  </nav>
+  </main>
+  <footer><span>Unreal caveman guide &middot; UE 5.8.4 &middot; checked 2026-11-28</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>

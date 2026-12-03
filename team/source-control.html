@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Source control for Unreal — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="team-source-control" data-side="1">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / team / <span class="crumb-current">source control</span></div>
+    <div class="topbar-right"><span class="page-prog"></span><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Topic page &middot; used by pages <a href="../learn/02-install.html">02</a>, <a href="../learn/03b-claude.html">03b</a>, <a href="../learn/05-blueprint-cpp.html">05</a> and <a href="../learn/11-ci-cd.html">11</a> &middot; about 20 min</p>
+    <h1>Source control for Unreal</h1>
+    <p class="lede">Your undo button, your backup, and the only way two people can work on one Unreal project. <a href="../learn/02-install.html#s04">Page 02</a> installed it. This page is what you do with it, alone, on a team, and when the project is yours to set up.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li><strong>Commit small and often, push daily.</strong> Every commit is a save point you can go back to.</li>
+    <li><strong>Never commit the folders Unreal rebuilds</strong> (Binaries, Intermediate, Saved, DerivedDataCache).</li>
+    <li><strong>Blueprints and levels cannot be merged.</strong> Lock them before you edit, on any team bigger than one.</li>
+  </ul></div>
+
+  <main id="main">
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>Pick a client</h2></div>
+    <p>Git itself is a command-line tool. A client is a window on top of it. Any of these works with the same repository, so teammates can each pick their own.</p>
+    <div class="table-wrap"><table class="hud">
+      <thead><tr><th>Client</th><th>Big files (LFS)</th><th>Locking files</th><th>Know this</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://desktop.github.com/" target="_blank" rel="noopener">GitHub Desktop</a></td><td>Included, but you set LFS up once on the command line</td><td>Not in its docs: lock with the command line or Fork</td><td>Simplest for commit, push, branches and undo</td></tr>
+        <tr><td><a href="https://www.sourcetreeapp.com/" target="_blank" rel="noopener">Sourcetree</a></td><td>Supported</td><td>Not stated on its site</td><td>Atlassian's client, more buttons than GitHub Desktop</td></tr>
+        <tr><td><a href="https://git-fork.com/" target="_blank" rel="noopener">Fork</a></td><td>Supported</td><td>Lock and unlock LFS files, plus an LFS Locks list</td><td>Paid ($59.99) after a free evaluation</td></tr>
+        <tr><td>Command line (<code>git</code>, <code>git lfs</code>)</td><td>Everything</td><td><code>git lfs lock</code> / <code>unlock</code> / <code>locks</code></td><td>Comes with Git for Windows. Works next to any client above</td></tr>
+        <tr><td>P4V (Perforce)</td><td>Not needed: Perforce handles big files itself</td><td>Check Out, with the typemap from Epic's Perforce page set up</td><td>Perforce is free for up to 5 users and 20 workspaces</td></tr>
+      </tbody>
+    </table></div>
+    <span class="src">Source: <a href="https://docs.github.com/en/desktop/configuring-and-customizing-github-desktop/about-git-large-file-storage-and-github-desktop" target="_blank" rel="noopener">GitHub Desktop and LFS</a> ("you must configure Git LFS using the command line") &middot; <a href="https://www.sourcetreeapp.com/" target="_blank" rel="noopener">Sourcetree</a> ("supports Git LFS") &middot; <a href="https://git-fork.com/releasenotes" target="_blank" rel="noopener">Fork release notes</a> ("Add ability to lock/unlock LFS files", "LFS locks dialog") and <a href="https://git-fork.com/" target="_blank" rel="noopener">price</a> &middot; <a href="https://www.perforce.com/products/helix-core/free-version-control" target="_blank" rel="noopener">Perforce free version</a></span>
+    <div class="note"><strong>And inside Unreal itself?</strong> The editor has its own source control menu. With <strong>Perforce</strong>, its Check Out locks. With <strong>Git</strong>, Unreal 5.8's built-in plugin (marked Beta) has no Check Out at all, so it never locks; the community <a href="https://github.com/ProjectBorealis/UEGitPlugin" target="_blank" rel="noopener">UEGitPlugin</a> adds Git locking to the editor (you compile it with Visual Studio). Checked in the 5.8.4 source: the built-in Git plugin reports that it does not use checkout.</div>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>The everyday loop</h2></div>
+
+    <div class="topic" id="commit">
+      <p class="grade">TOPIC</p>
+      <h3>Commit and push</h3>
+      <p class="rule">Save a snapshot with a short message, then send it to the shared copy.</p>
+      <div class="qtabs" role="tablist" aria-label="Commit and push">
+        <button type="button" role="tab" id="commit-what-tab" aria-controls="commit-what">What?</button>
+        <button type="button" role="tab" id="commit-why-tab" aria-controls="commit-why">Why?</button>
+        <button type="button" role="tab" id="commit-how-tab" aria-controls="commit-how">How?</button>
+        <button type="button" role="tab" id="commit-who-tab" aria-controls="commit-who">Alone / joining / starting</button>
+      </div>
+      <div class="qpanel" role="tabpanel" id="commit-what" aria-labelledby="commit-what-tab">
+        <p>A <strong>commit</strong> is a saved snapshot of your changed files, with a one-line message saying what changed. A <strong>push</strong> sends your commits to the shared copy (on GitHub, for example), where teammates and your backup live.</p>
+      </div>
+      <div class="qpanel" role="tabpanel" id="commit-why" aria-labelledby="commit-why-tab">
+        <p>Every commit is a point you can go back to when something breaks. Small commits are easy to read, easy to review and easy to undo. A push is your backup: a dead hard drive costs you nothing that was pushed.</p>
+      </div>
+      <div class="qpanel" role="tabpanel" id="commit-how" aria-labelledby="commit-how-tab">
+        <p><strong>GitHub Desktop:</strong> write a short message in the <strong>Summary</strong> field, click <strong>Commit to</strong> <em>your branch</em>, then click <strong>Push origin</strong>.</p>
+        <p><strong>Command line</strong>, the same thing:</p>
+<pre><code>git add .
+git commit -m "Door opens from both sides"
+git push</code></pre>
+        <span class="src">Source: GitHub Docs, <a href="https://docs.github.com/en/desktop/making-changes-in-a-branch/committing-and-reviewing-changes-to-your-project-in-github-desktop" target="_blank" rel="noopener">committing</a> (Summary field, "Commit to BRANCH") and <a href="https://docs.github.com/en/desktop/making-changes-in-a-branch/pushing-changes-to-github-from-github-desktop" target="_blank" rel="noopener">pushing</a> ("Push origin")</span>
+      </div>
+      <div class="qpanel" role="tabpanel" id="commit-who" aria-labelledby="commit-who-tab">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Commit every time something works. Push at least once a day: that is your backup.</td></tr>
+          <tr><th>JOINING</th><td>Pull (fetch the others' work) before you start. Keep commits small, one idea each, and write messages the way the team does.</td></tr>
+          <tr><th>STARTING</th><td>Make the repository private on GitHub. The very first commit holds only <code>.gitignore</code> and <code>.gitattributes</code> (next two cards), before any Unreal file. Write the message style in <code>STANDARDS.md</code>, for example "start with a verb: Add, Fix, Remove".</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <div class="topic" id="ignore">
+      <p class="grade">TOPIC</p>
+      <h3>What never goes in</h3>
+      <p class="rule">Tell Git to ignore the folders Unreal rebuilds by itself.</p>
+      <div class="qtabs" role="tablist" aria-label="What never goes in">
+        <button type="button" role="tab" id="ignore-what-tab" aria-controls="ignore-what">What?</button>
+        <button type="button" role="tab" id="ignore-why-tab" aria-controls="ignore-why">Why?</button>
+        <button type="button" role="tab" id="ignore-how-tab" aria-controls="ignore-how">How?</button>
+        <button type="button" role="tab" id="ignore-who-tab" aria-controls="ignore-who">Alone / joining / starting</button>
+      </div>
+      <div class="qpanel" role="tabpanel" id="ignore-what" aria-labelledby="ignore-what-tab">
+        <p>A file named <code>.gitignore</code> in the repository's top folder lists paths Git should never add.</p>
+      </div>
+      <div class="qpanel" role="tabpanel" id="ignore-why" aria-labelledby="ignore-why-tab">
+        <p><code>Binaries</code>, <code>Intermediate</code>, <code>Saved</code> and <code>DerivedDataCache</code> are rebuilt on every PC, are huge, and differ from machine to machine. Commit them and the repository balloons, every push takes forever, and teammates fight over files nobody edited.</p>
+      </div>
+      <div class="qpanel" role="tabpanel" id="ignore-how" aria-labelledby="ignore-how-tab">
+        <p>Start from GitHub's ready-made <a href="https://github.com/github/gitignore/blob/main/UnrealEngine.gitignore" target="_blank" rel="noopener">UnrealEngine.gitignore</a>. Its core lines:</p>
+<pre><code>Binaries/*
+Plugins/**/Binaries/*
+Saved/*
+Intermediate/*
+Plugins/**/Intermediate/*
+DerivedDataCache/*</code></pre>
+        <p>Add your IDE's folders too: <code>.vs/</code> for Visual Studio, <code>.idea/</code> for Rider.</p>
+        <span class="src">Source: <a href="https://github.com/github/gitignore/blob/main/UnrealEngine.gitignore" target="_blank" rel="noopener">github/gitignore, UnrealEngine.gitignore</a> (lines quoted above)</span>
+      </div>
+      <div class="qpanel" role="tabpanel" id="ignore-who" aria-labelledby="ignore-who-tab">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Same file. It still saves you gigabytes and slow pushes.</td></tr>
+          <tr><th>JOINING</th><td>Never force-add an ignored file. If something you need is ignored, ask why first.</td></tr>
+          <tr><th>STARTING</th><td>Put it in the first commit, before you create the Unreal project inside the folder. Adding it later leaves the junk already committed in the history.</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <div class="topic" id="lfs">
+      <p class="grade">TOPIC</p>
+      <h3>LFS: where the big files go</h3>
+      <p class="rule">Git LFS stores Unreal's big binary files outside the normal history.</p>
+      <div class="qtabs" role="tablist" aria-label="Git LFS">
+        <button type="button" role="tab" id="lfs-what-tab" aria-controls="lfs-what">What?</button>
+        <button type="button" role="tab" id="lfs-why-tab" aria-controls="lfs-why">Why?</button>
+        <button type="button" role="tab" id="lfs-how-tab" aria-controls="lfs-how">How?</button>
+      </div>
+      <div class="qpanel" role="tabpanel" id="lfs-what" aria-labelledby="lfs-what-tab">
+        <p><strong>LFS</strong> (Large File Storage) is a Git add-on. Big files are kept on the LFS server; the repository only holds a small pointer to each version.</p>
+      </div>
+      <div class="qpanel" role="tabpanel" id="lfs-why" aria-labelledby="lfs-why-tab">
+        <p>Git keeps every version of every file. Every <code>.uasset</code> and <code>.umap</code> is binary, and plain Git would copy all their old versions to every PC on every clone. LFS downloads only the versions you need.</p>
+      </div>
+      <div class="qpanel" role="tabpanel" id="lfs-how" aria-labelledby="lfs-how-tab">
+<pre><code>git lfs install
+git lfs track "*.uasset" --lockable
+git lfs track "*.umap" --lockable</code></pre>
+        <p>The <code>--lockable</code> part sets up locking at the same time (see the <a href="#lock">lock card</a>). GitHub Desktop includes LFS, but this setup is done once on the command line. On GitHub Free, one LFS file can be up to 2 GB.</p>
+        <span class="src">Source: <a href="https://docs.github.com/en/desktop/configuring-and-customizing-github-desktop/about-git-large-file-storage-and-github-desktop" target="_blank" rel="noopener">GitHub Desktop and LFS</a> &middot; <a href="https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-git-large-file-storage" target="_blank" rel="noopener">GitHub, about Git LFS</a> (2 GB per file on Free) &middot; <a href="https://github.com/git-lfs/git-lfs/wiki/File-Locking" target="_blank" rel="noopener">Git LFS, File Locking</a></span>
+      </div>
+    </div>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>Working with other people</h2></div>
+
+    <div class="topic" id="lock">
+      <p class="grade">TOPIC</p>
+      <h3>Lock the file</h3>
+      <p class="rule">Claim a Blueprint or level before you edit it, so nobody else changes it at the same time.</p>
+      <div class="qtabs" role="tablist" aria-label="Lock the file">
+        <button type="button" role="tab" id="lock-what-tab" aria-controls="lock-what">What?</button>
+        <button type="button" role="tab" id="lock-why-tab" aria-controls="lock-why">Why?</button>
+        <button type="button" role="tab" id="lock-how-tab" aria-controls="lock-how">How?</button>
+        <button type="button" role="tab" id="lock-who-tab" aria-controls="lock-who">Alone / joining / starting</button>
+      </div>
+      <div class="qpanel" role="tabpanel" id="lock-what" aria-labelledby="lock-what-tab">
+        <p>A lock is a note on the shared server: "this file is mine right now". While you hold it, everyone else's copy of that file stays read-only. When you are done, you push your change and unlock.</p>
+      </div>
+      <div class="qpanel" role="tabpanel" id="lock-why" aria-labelledby="lock-why-tab">
+        <p>Blueprints, levels and other <code>.uasset</code> files are binary. If two people change <code>BP_Player</code> on the same day, source control cannot combine the two versions, and one person redoes their work by hand. A lock turns "we both edited it" into "you wait ten minutes".</p>
+        <span class="src">Source ("Concurrent edits in Git repositories will lead to merge conflicts"): <a href="https://github.com/git-lfs/git-lfs/wiki/File-Locking" target="_blank" rel="noopener">Git LFS, File Locking</a></span>
+      </div>
+      <div class="qpanel" role="tabpanel" id="lock-how" aria-labelledby="lock-how-tab">
+        <p><strong>Fork:</strong> it can lock and unlock LFS files, and its LFS Locks dialog lists who holds what.</p>
+        <p><strong>Command line</strong> (works next to GitHub Desktop or Sourcetree, whose docs do not cover locking):</p>
+<pre><code>git lfs lock Content/MyGame/Blueprints/BP_Player.uasset
+  (edit, save, commit, push)
+git lfs unlock Content/MyGame/Blueprints/BP_Player.uasset
+git lfs locks          (who holds what)</code></pre>
+        <p><strong>Perforce (P4V or the editor):</strong> right-click the asset &gt; <strong>Check Out</strong>. Set up the server with the typemap from <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/using-perforce-as-source-control-for-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic's Perforce page</a> ("P4 Typemap" section) so that checking out an Unreal file locks it.</p>
+        <div class="warn"><strong>Never press "Make Writable" on a lockable file.</strong> Unreal offers it for read-only files. It lets you edit without the lock, the exact collision locking prevents.</div>
+        <span class="src">Source: <a href="https://github.com/git-lfs/git-lfs/wiki/File-Locking" target="_blank" rel="noopener">Git LFS, File Locking</a> (lock, unlock, locks) &middot; <a href="https://git-fork.com/releasenotes" target="_blank" rel="noopener">Fork release notes</a> &middot; <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/source-control-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Source Control</a> (Check Out "locks the asset") &middot; "Make Writable" read in the UE 5.8.4 source</span>
+      </div>
+      <div class="qpanel" role="tabpanel" id="lock-who" aria-labelledby="lock-who-tab">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>You cannot collide with yourself, so you can skip the daily lock. Still make the files lockable on day one (the <a href="#lfs">LFS card</a>): when a second person joins, nothing has to change.</td></tr>
+          <tr><th>JOINING</th><td>Ask which route the team uses (Fork, the command line, the editor plugin, or Perforce). Lock before you open the asset, every time.</td></tr>
+          <tr><th>STARTING</th><td>
+            <p>1. Make <code>.uasset</code> and <code>.umap</code> lockable and commit the <code>.gitattributes</code> it writes:</p>
+<pre><code>*.uasset filter=lfs diff=lfs merge=lfs -text lockable
+*.umap filter=lfs diff=lfs merge=lfs -text lockable</code></pre>
+            <p>2. Check your host supports locking: run <code>git lfs locks</code>. A list, even an empty one, means yes. "does not support the LFS locking API" means choose another host before anyone starts.</p>
+            <p>3. Write the loop and the "never Make Writable" rule into <code>STANDARDS.md</code>, and say who may clear a stuck lock with <code>git lfs unlock &lt;file&gt; --force</code>.</p>
+            <p>Several people editing art and levels every day? Perforce's Check Out locks from inside the editor, and it is free for up to 5 users.</p>
+            <span class="src">Source: <a href="https://github.com/git-lfs/git-lfs/wiki/File-Locking" target="_blank" rel="noopener">Git LFS, File Locking</a> (the lockable line, read-only files, --force, the locking-API message) &middot; <a href="https://www.perforce.com/products/helix-core/free-version-control" target="_blank" rel="noopener">Perforce, free version</a></span>
+          </td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <div class="topic" id="branches">
+      <p class="grade">TOPIC</p>
+      <h3>Branches</h3>
+      <p class="rule">Do unfinished work on its own line, so the main line always works.</p>
+      <div class="qtabs" role="tablist" aria-label="Branches">
+        <button type="button" role="tab" id="branches-what-tab" aria-controls="branches-what">What?</button>
+        <button type="button" role="tab" id="branches-why-tab" aria-controls="branches-why">Why?</button>
+        <button type="button" role="tab" id="branches-how-tab" aria-controls="branches-how">How?</button>
+        <button type="button" role="tab" id="branches-who-tab" aria-controls="branches-who">Alone / joining / starting</button>
+      </div>
+      <div class="qpanel" role="tabpanel" id="branches-what" aria-labelledby="branches-what-tab">
+        <p>A <strong>branch</strong> is a separate line of commits. You work on yours; <code>main</code> stays as it was until you merge your branch back.</p>
+      </div>
+      <div class="qpanel" role="tabpanel" id="branches-why" aria-labelledby="branches-why-tab">
+        <p>Half-finished work on <code>main</code> breaks the project for everyone who pulls. On a branch it breaks nobody. One catch for Unreal: Blueprints and levels cannot be merged between branches either, so keep branches that touch binary assets short, and still lock those files.</p>
+      </div>
+      <div class="qpanel" role="tabpanel" id="branches-how" aria-labelledby="branches-how-tab">
+        <p><strong>GitHub Desktop:</strong> click <strong>Current Branch</strong> &gt; <strong>New Branch</strong>, name it, <strong>Create Branch</strong>. To switch, click <strong>Current Branch</strong> and pick one.</p>
+<pre><code>git switch -c door-fix      (command line: new branch)
+git switch main             (back to main)</code></pre>
+        <span class="src">Source: GitHub Docs, <a href="https://docs.github.com/en/desktop/making-changes-in-a-branch/managing-branches-in-github-desktop" target="_blank" rel="noopener">managing branches in GitHub Desktop</a></span>
+      </div>
+      <div class="qpanel" role="tabpanel" id="branches-who" aria-labelledby="branches-who-tab">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Optional. Handy for an experiment you might throw away.</td></tr>
+          <tr><th>JOINING</th><td>One branch per task, named the team's way. Merge through a <a href="#review">pull request</a>.</td></tr>
+          <tr><th>STARTING</th><td>Decide that <code>main</code> must always open and play, and protect it on GitHub so changes arrive only through reviewed pull requests (next card).</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <div class="topic" id="review">
+      <p class="grade">TOPIC</p>
+      <h3>Pull requests and code review</h3>
+      <p class="rule">A teammate reads your change before it joins the main line.</p>
+      <div class="qtabs" role="tablist" aria-label="Pull requests and code review">
+        <button type="button" role="tab" id="review-what-tab" aria-controls="review-what">What?</button>
+        <button type="button" role="tab" id="review-why-tab" aria-controls="review-why">Why?</button>
+        <button type="button" role="tab" id="review-how-tab" aria-controls="review-how">How?</button>
+        <button type="button" role="tab" id="review-who-tab" aria-controls="review-who">Alone / joining / starting</button>
+      </div>
+      <div class="qpanel" role="tabpanel" id="review-what" aria-labelledby="review-what-tab">
+        <p>A <strong>pull request</strong> is a proposal to merge a branch into another one, usually <code>main</code>. Teammates can read the changes, comment, and approve before it is merged.</p>
+        <span class="src">Source ("Pull requests are proposals to merge code changes into a project"): <a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests" target="_blank" rel="noopener">GitHub Docs, about pull requests</a></span>
+      </div>
+      <div class="qpanel" role="tabpanel" id="review-why" aria-labelledby="review-why-tab">
+        <p>A second pair of eyes catches bugs you cannot see in your own code, and spreads the team's style without anyone lecturing. It is also where you learn fastest in your first job.</p>
+      </div>
+      <div class="qpanel" role="tabpanel" id="review-how" aria-labelledby="review-how-tab">
+        <p>Push your branch, open a pull request for it on GitHub, and ask a teammate to review. Fix what they comment on, push again (the pull request updates itself), and merge once it is approved.</p>
+        <p>Binary files show up as "changed" with no readable difference. Say in the description what you changed in each Blueprint, or attach a screenshot.</p>
+      </div>
+      <div class="qpanel" role="tabpanel" id="review-who" aria-labelledby="review-who-tab">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Optional, but opening one and reading your own changes the next morning catches more than you would think.</td></tr>
+          <tr><th>JOINING</th><td>Review comments are normal, not an insult. Review others' changes too: it is how you learn the codebase.</td></tr>
+          <tr><th>STARTING</th><td>On GitHub, add a branch protection rule to <code>main</code> that requires an approving review before merging (check what your plan allows for private repositories). Once you have a build server, also require the build to pass (<a href="../learn/11-ci-cd.html">page 11</a>).</td></tr>
+        </tbody></table>
+        <span class="src">Source (require "a specific number of approving reviews before someone merges"): <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches" target="_blank" rel="noopener">GitHub Docs, protected branches</a></span>
+      </div>
+    </div>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>When something goes wrong</h2></div>
+
+    <div class="topic" id="undo">
+      <p class="grade">TOPIC</p>
+      <h3>Undo a mistake</h3>
+      <p class="rule">Throw away changes you have not committed, or reverse a commit with a new one.</p>
+      <div class="qtabs" role="tablist" aria-label="Undo a mistake">
+        <button type="button" role="tab" id="undo-what-tab" aria-controls="undo-what">What?</button>
+        <button type="button" role="tab" id="undo-why-tab" aria-controls="undo-why">Why?</button>
+        <button type="button" role="tab" id="undo-how-tab" aria-controls="undo-how">How?</button>
+      </div>
+      <div class="qpanel" role="tabpanel" id="undo-what" aria-labelledby="undo-what-tab">
+        <p><strong>Discard</strong> throws away changes you have not committed yet. <strong>Revert</strong> makes a new commit that undoes an old one; the old commit stays in the history.</p>
+      </div>
+      <div class="qpanel" role="tabpanel" id="undo-why" aria-labelledby="undo-why-tab">
+        <p>Revert never rewrites history that teammates already pulled, so it is safe on a shared branch. Discarding is how you get back to "the last thing that worked" after an experiment, or after an AI tool changed too much (<a href="../learn/03b-claude.html">page 03b</a>).</p>
+      </div>
+      <div class="qpanel" role="tabpanel" id="undo-how" aria-labelledby="undo-how-tab">
+        <p><strong>GitHub Desktop:</strong></p>
+        <ul class="hud-list">
+          <li><strong>Discard:</strong> right-click changed files &gt; <strong>Discard Changes</strong>. GitHub Desktop keeps a copy in the Recycle Bin, just in case.</li>
+          <li><strong>Revert:</strong> <strong>History</strong> tab, right-click the commit &gt; <strong>Revert Changes in Commit</strong>, then push.</li>
+        </ul>
+        <span class="src">Source: GitHub Docs, <a href="https://docs.github.com/en/desktop/making-changes-in-a-branch/committing-and-reviewing-changes-to-your-project-in-github-desktop" target="_blank" rel="noopener">discarding changes</a> ("saved in a dated file in the Trash") and <a href="https://docs.github.com/en/desktop/managing-commits/reverting-a-commit-in-github-desktop" target="_blank" rel="noopener">reverting a commit</a> ("the revert is also a commit")</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="s05">
+    <div class="section-head"><span class="tag">05</span><h2>Check yourself</h2></div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check 1 of 2</p>
+      <p class="q">You pushed a commit that broke the door. Teammates already pulled it. Safest fix?</p>
+      <div class="opts"><button type="button">Delete the commit from the history</button><button type="button" data-ok>Revert it (a new commit that undoes it)</button><button type="button">Discard changes</button></div>
+      <p class="why" hidden>Revert adds a commit instead of rewriting the history everyone already has. Discard only touches changes you have not committed.</p>
+    </div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check 2 of 2</p>
+      <p class="q">Which folder belongs in the repository?</p>
+      <div class="opts"><button type="button">Intermediate</button><button type="button">DerivedDataCache</button><button type="button" data-ok>Content</button></div>
+      <p class="why" hidden>Content holds your assets. The others are rebuilt on every PC and stay in .gitignore.</p>
+    </div>
+  </section>
+
+  <section id="s06">
+    <div class="section-head"><span class="tag">06</span><h2>Finish line</h2></div>
+    <ol class="quest" id="finish">
+      <li><strong>In a throwaway test repository:</strong> commit a change, push it, then revert it in <a href="https://desktop.github.com/" target="_blank" rel="noopener">GitHub Desktop</a> (or the command line). Tick once you have seen the revert commit appear in the history.</li>
+    </ol>
+  </section>
+
+  <div class="career"><p>"Set up the repository: ignore rules, LFS with locking, protected main with required reviews" is a real line on a CV. Most junior applicants have only ever committed to someone else's repository.</p></div>
+
+  <div class="remember"><ol>
+    <li>Commit small and often; push daily.</li>
+    <li>Ignore Binaries, Intermediate, Saved and DerivedDataCache from the first commit.</li>
+    <li>Lock Blueprints and levels before editing; revert, never rewrite, shared history.</li>
+  </ol></div>
+
+  <nav class="pager" aria-label="Previous and next page">
+    <a class="prev" href="../learn/02-install.html"><span>&larr; back to</span>02 Set up a fresh PC</a>
+    <a class="next" href="../learn/03-ide.html"><span>next &rarr;</span>03 Visual Studio or Rider</a>
+  </nav>
+  </main>
+  <footer><span>Unreal caveman guide &middot; UE 5.8.4 &middot; checked 2026-12-01</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>

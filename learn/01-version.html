@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>01 Which Version — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="01-version">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / learn / <span class="crumb-current">01 which version</span></div>
+    <div class="topbar-right"><span class="page-prog"></span><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Learn &middot; 01 of 12 &middot; about 10 min</p>
+    <h1>Which Unreal version?</h1>
+    <p class="lede">Short answer first, then why. You will also open other people's older projects, so the last section is about that.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li><strong>Learn on UE 5.8.4.</strong> It is the newest finished release. Every plugin and tutorial in this guide targets it.</li>
+    <li><strong>UE 5.9 is a preview</strong> (testing build, Nov 2026). Do not learn on it. A project saved in 5.9 will not open in 5.8.</li>
+    <li><strong>UE6 is years away</strong> and is reported to drop Blueprints. What you learn now still carries over: the ideas, art, animation, networking, building.</li>
+  </ul></div>
+
+  <main id="main">
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>The timeline</h2></div>
+    <figure class="diagram">
+      <svg viewBox="0 0 760 170" role="img" aria-labelledby="tl-t">
+        <title id="tl-t">Unreal version timeline from 5.8 to UE6</title>
+        <line x1="30" y1="80" x2="740" y2="80" class="d-line"/>
+        <circle cx="90" cy="80" r="9" class="d-box-hot"/><text x="90" y="52" text-anchor="middle" class="d-h">5.8.0</text><text x="90" y="112" text-anchor="middle" class="d-s">Jun 2026</text>
+        <circle cx="250" cy="80" r="13" class="d-box-hot"/><text x="250" y="48" text-anchor="middle" class="d-h">5.8.4  YOU ARE HERE</text><text x="250" y="116" text-anchor="middle" class="d-s">stable, with fixes</text>
+        <circle cx="420" cy="80" r="9" class="d-box-cool"/><text x="420" y="52" text-anchor="middle" class="d-c">5.9 preview</text><text x="420" y="112" text-anchor="middle" class="d-s">Nov 2026, unstable</text>
+        <circle cx="560" cy="80" r="9" class="d-box"/><text x="560" y="52" text-anchor="middle" class="d-t">5.9 final</text><text x="560" y="112" text-anchor="middle" class="d-s">2027 (no date yet)</text>
+        <circle cx="690" cy="80" r="9" class="d-box"/><text x="690" y="52" text-anchor="middle" class="d-t">UE6 early access</text><text x="690" y="112" text-anchor="middle" class="d-s">end of 2027 (reported)</text>
+        <text x="380" y="155" text-anchor="middle" class="d-s">Dates for 5.9 final and UE6 are announcements, not promises.</text>
+      </svg>
+      <figcaption>Where things stand on 2026-11-28.</figcaption>
+    </figure>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>5.8.4 vs 5.9: is it worth switching?</h2></div>
+    <div class="table-wrap"><table class="hud">
+      <thead><tr><th></th><th>UE 5.8.4</th><th>UE 5.9 (Preview 2)</th></tr></thead>
+      <tbody>
+        <tr><td>Status</td><td>Finished release, patched four times</td><td>Preview. Epic says previews are unstable and not fully tested.</td></tr>
+        <tr><td>Blueprints</td><td>Full support</td><td>Full support, plus new scripting libraries that edit Blueprints from Python. Blueprints are <em>not</em> removed in 5.9.</td></tr>
+        <tr><td>Multiplayer</td><td>Everything in this guide</td><td>No networking changes listed in the release notes</td></tr>
+        <tr><td>Web export</td><td>No</td><td>Experimental: Blueprint-only projects can build for web browsers</td></tr>
+        <tr><td>AI helpers</td><td>MCP plugin (lets AI tools drive the editor)</td><td>MCP improvements, Unreal Assistant panel, Unreal Canvas (experimental)</td></tr>
+        <tr><td>Plugins + tutorials</td><td>Advanced Sessions, GameLift 3.4.x, Photon all list 5.8</td><td>Most third-party plugins wait for the final release</td></tr>
+        <tr><td>Going back</td><td colspan="2">One way only. A project opened and saved in a newer version cannot be opened in an older one.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="topic" id="preview">
+      <p class="grade">HABIT</p>
+      <h3>Learn on the release, not the preview</h3>
+      <p class="rule">Do real work on the finished version. Try a preview only on a copy you can throw away.</p>
+      <div class="qpanel" id="preview-what" data-tab="What?">
+        <p>A <strong>release</strong> is the finished version of the engine. Fix updates follow it (5.8.4 is the fourth). A <strong>preview</strong> is a test build Epic hands out before the release, so people can try the new things and report bugs.</p>
+      </div>
+      <div class="qpanel" id="preview-why" data-tab="Why?">
+        <p>Epic's own preview announcements say "Preview releases are not fully quality-tested". Expect crashes (<a href="../team/crashes.html#read-crash">how to read one</a>) and missing parts. Epic also asks you to try previews on a copy of your project, not the original.</p>
+        <p>The save is one-way too: a project saved in a newer version cannot be opened in an older one. Save your real project in a preview and you cannot go back to 5.8.4.</p>
+        <p>Plugins and tutorials follow the release. The table above shows most third-party plugins waiting for the final version.</p>
+        <span class="src">Source: <a href="https://forums.unrealengine.com/t/unreal-engine-5-7-preview/2658958" target="_blank" rel="noopener">Epic forums, Unreal Engine 5.7 Preview</a> ("not fully quality-tested", "a copy of your projects") &middot; <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/updating-projects-to-newer-versions-of-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, updating projects</a> ("you will not be able to open it in an older")</span>
+      </div>
+      <div class="qpanel" id="preview-how" data-tab="How?">
+        <ul class="hud-list">
+          <li><strong>Which one is installed?</strong> In the Epic Games Launcher, open Library and read the version on each engine tile. Compare it with the newest finished version on the <a href="#s01">timeline</a>. A higher number is a preview.</li>
+          <li><strong>Which one made this project?</strong> Open the <code>.uproject</code> file in Notepad and read <code>"EngineAssociation"</code> (see <a href="#s04">section 04</a>). The 5.8 engine's own <code>Engine\Build\Build.version</code> file also lists the numbers. Ours reads 5.8.4 on branch <code>++UE5+Release-5.8</code>.</li>
+          <li><strong>Previews hide by default.</strong> They show in the Launcher only after you tick <strong>Show Engine Preview Versions</strong> in the Launcher's Settings.</li>
+          <li><strong>The habit:</strong> never put a preview on the PC you learn or ship on. If you try one, copy the project folder first and open the copy.</li>
+        </ul>
+        <span class="src">Source: <a href="https://forums.unrealengine.com/t/ue-5-6-isnt-listed/2510660" target="_blank" rel="noopener">Epic forums, UE 5.6 isn't listed</a> ("Show Engine Preview Versions") &middot; <code>Engine\Build\Build.version</code> read in the 5.8.4 install</span>
+      </div>
+    </div>
+
+    <div class="note"><strong>Verdict: stay on 5.8.4.</strong> Nothing in 5.9 changes the fundamentals you are about to learn. Move up when 5.9 ships as final <em>and</em> the plugins you use say they support it.</div>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>UE6 and the Blueprint news</h2></div>
+    <p>At Unreal Fest Tokyo (November 2026), Epic announced that UE6 will move gameplay code to <strong>Verse</strong> (the language already used in Fortnite's editor, UEFN) and a new <strong>Scene Graph</strong>, and that Blueprints, Actors and the C++ Gameplay Framework will not be part of UE6. Coverage reports early access around the end of 2027.</p>
+    <p>What this means for you, right now:</p>
+    <ul class="hud-list">
+      <li><strong>UE5 is where the work is for years.</strong> Existing games, jobs and projects (including older ones you will be asked to open) are UE5 with Blueprints and C++.</li>
+      <li><strong>Most of your learning carries over.</strong> Materials, lighting, animation, level design, "server is boss" networking, packaging, CI/CD: none of that is tied to Blueprints.</li>
+      <li><strong>Learn Blueprints and C++ well anyway.</strong> Epic reportedly expects AI tools to help convert UE5 projects. Someone still has to understand the original to check the result.</li>
+    </ul>
+    <div class="warn">This section is based on news coverage of the announcement. Epic's own post, "An update on Blueprints and the path to UE6", is on <span data-nolink>unrealengine.com</span>; I could not load it from here to quote it, so read it yourself before acting on details. Coverage: <a href="https://gamefromscratch.com/the-future-of-unreal-engine-6/" target="_blank" rel="noopener">GameFromScratch, The Future of Unreal Engine 6</a>.</div>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>Opening an older project</h2></div>
+    <ol class="quest" id="old">
+      <li><strong>Find its version.</strong> Open the <code>.uproject</code> file in Notepad. The line <code>"EngineAssociation": "5.6"</code> tells you which engine it was made with.</li>
+      <li><strong>Copy the whole project folder first.</strong> Upgrading is one-way. Keep the original untouched.</li>
+      <li><strong>Either install the matching engine</strong> (Epic Games Launcher &gt; Unreal Engine &gt; Library &gt; the + next to Engine Versions), <strong>or open the copy in 5.8</strong>. Unreal offers to convert it: pick "Open a copy".</li>
+      <li><strong>C++ projects rebuild.</strong> Expect compile errors from engine changes. Read the first error only; later ones are usually caused by it.</li>
+      <li><strong>Check its plugins.</strong> Each third-party plugin needs a version built for your engine. A missing one stops the project from opening.</li>
+    </ol>
+    <div class="good"><p><strong>Upgrade in small hops on a copy, with source control.</strong> Commit before upgrading, upgrade, test, commit again. If something breaks, you can always go back.</p>
+      <p>On a team, upgrading is a planned task, not a one-person decision: see <a href="#upgrade-who">alone, joining or starting</a>.</p>
+      <span class="src">Source (Epic recommends converting a copy): <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/updating-projects-to-newer-versions-of-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Upgrading to a new version of Unreal Engine</a></span></div>
+  </section>
+
+  <section id="s05">
+    <div class="section-head"><span class="tag">05</span><h2>Watch</h2></div>
+    <div class="vids">
+      <div class="vid" data-yt="ExFF5gXVhDU">
+        <a class="thumb"><img alt="Video thumbnail: Unreal Engine 5.8 feature highlights" loading="lazy"></a>
+        <div class="meta"><span class="title">Unreal Engine 5.8 Feature Highlights</span>
+          <span class="facts"><span class="tag-official">Epic</span> &middot; <span class="ver">UE 5.8</span> &middot; Jun 2026 &middot; 3 min</span>
+          <p class="why">What the version you are learning can do.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s06">
+    <div class="section-head"><span class="tag">06</span><h2>Check yourself</h2></div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check 1 of 2</p>
+      <p class="q">You open a teammate's 5.6 project in 5.8 and save it. Can they still open it in 5.6?</p>
+      <div class="opts"><button type="button">Yes, Unreal is backwards compatible</button><button type="button" data-ok>No, saving in a newer version is one-way</button></div>
+      <p class="why" hidden>Newer versions write assets older versions cannot read. That is why you always work on a copy and use source control.</p>
+    </div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check 2 of 2</p>
+      <p class="q">Does UE 5.9 remove Blueprints?</p>
+      <div class="opts"><button type="button">Yes</button><button type="button" data-ok>No, that is UE6 (reported, years away)</button></div>
+      <p class="why" hidden>5.9 still has full Blueprint support and adds Blueprint scripting tools. The Blueprint change is a UE6 plan.</p>
+    </div>
+  </section>
+
+  <section id="s07">
+    <div class="section-head"><span class="tag">07</span><h2>Official sources</h2></div>
+    <ul class="links">
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8" target="_blank" rel="noopener">UE 5.8 release notes</a><span class="src">epic</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-9-release-notes" target="_blank" rel="noopener">UE 5.9 preview release notes</a><span class="src">epic</span></li>
+      <li><a href="https://forums.unrealengine.com/t/unreal-engine-5-8-released/2729274" target="_blank" rel="noopener">5.8 release forum thread (hotfix list)</a><span class="src">epic forums</span></li>
+    </ul>
+  </section>
+
+  <section id="s08">
+    <div class="section-head"><span class="tag">08</span><h2>On a team</h2></div>
+    <div class="topic" id="upgrade">
+      <p class="grade">TOPIC</p>
+      <h3>Upgrade a project to a new engine version</h3>
+      <p class="rule">Upgrade on a branch, on a copy, as one planned task. Never on the original, never by surprise.</p>
+      <div class="qpanel" id="upgrade-what" data-tab="What?">
+        <p>Moving a project made in one engine version (say 5.7) to a newer one (5.8). Unreal rewrites your assets in the new format as you save them. A <strong>branch</strong> is a separate line of saved work in Git, so the main line stays untouched (<a href="../team/source-control.html#branches-what">more on branches</a>).</p>
+      </div>
+      <div class="qpanel" id="upgrade-why" data-tab="Why?">
+        <p>Epic: "you will not be able to open it in an older Unreal Engine version." The change is one-way, so a mistake cannot be undone from inside Unreal.</p>
+        <p>Epic's page also says "we always recommend converting a copy of the project." Converting in place "can cause irreversible data corruption and data loss if the conversion fails".</p>
+        <p>C++ projects add a second risk. The Unreal dialog warns that new features "sometimes cause API changes", so your code may stop compiling until you fix it.</p>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/updating-projects-to-newer-versions-of-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, updating projects</a> &middot; dialog text read in the 5.8.4 source (<code>SProjectBrowser.cpp</code>)</span>
+      </div>
+      <div class="qpanel" id="upgrade-how" data-tab="How?">
+        <ol>
+          <li><strong>Save a point you can return to.</strong> Commit and push everything on the old version (<a href="../team/source-control.html#commit-how">how</a>).</li>
+          <li><strong>Make a branch</strong> for the upgrade, for example <code>upgrade-5-8</code> (<a href="../team/source-control.html#branches-how">how</a>).</li>
+          <li><strong>Open the project with the new engine.</strong> Unreal shows a <strong>Convert Project</strong> box. Pick <strong>Open a copy</strong>. <strong>More Options...</strong> adds "Convert in-place" and "Skip conversion"; leave them alone.</li>
+          <li><strong>C++ project:</strong> it rebuilds. Read the first compile error only and fix it, as in <a href="#s04">section 04</a>.</li>
+          <li><strong>Test before you keep it.</strong> Open every level, press Play, package once. Then commit on the branch.</li>
+        </ol>
+        <span class="src">Source: Convert Project dialog and its buttons read in the 5.8.4 source (<code>SProjectBrowser.cpp</code>: "Open a copy", "More Options...", "Convert in-place", "Skip conversion") &middot; <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/updating-projects-to-newer-versions-of-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, updating projects</a></span>
+      </div>
+      <div class="qpanel" id="upgrade-who" data-tab="Alone / joining / starting">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Upgrade when a release you need arrives, not before. Same steps: commit, branch, open a copy, test.</td></tr>
+          <tr><th>JOINING</th><td>Not your call. The studio picks the version and the moment, and gives the upgrade to someone as a planned task on a branch. If Unreal shows the Convert box on a project you did not plan to upgrade, press Cancel and ask.</td></tr>
+          <tr><th>STARTING</th><td>
+            <p>Pin the version on day one. <code>STANDARDS.md</code> is a plain text file in the repository's top folder where you write the team's rules. Put this in it:</p>
+<pre><code>## Engine
+Unreal Engine 5.8.4 (Epic Games Launcher install).
+Upgrades: one planned task, on a branch, build and
+playtest first. Nobody upgrades on main.</code></pre>
+            <p>Commit the <code>.uproject</code> file too: its <code>"EngineAssociation"</code> line is the version everyone opens it with. Tell every new person to install exactly that version first (<a href="02-install.html">page 02</a>).</p>
+          </td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+
+  <div class="remember"><ol>
+    <li>Learn and work on UE 5.8.4.</li>
+    <li>Never upgrade an original project. Copy, commit, then upgrade.</li>
+    <li>UE6 changes how gameplay is written, years from now. The fundamentals here still count.</li>
+  </ol></div>
+
+  <nav class="pager" aria-label="Previous and next page">
+    <a class="prev" href="../index.html"><span>&larr; back</span>Map</a>
+    <a class="next" href="02-install.html"><span>next &rarr;</span>02 Set up a fresh PC</a>
+  </nav>
+  </main>
+  <footer><span>Unreal caveman guide &middot; UE 5.8.4 &middot; checked 2026-11-28</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>

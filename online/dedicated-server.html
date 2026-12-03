@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build a Dedicated Server — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="online-dedicated-server">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / online / <span class="crumb-current">dedicated server</span></div>
+    <div class="topbar-right"><span class="page-prog"></span><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Online &middot; prerequisite for Edgegap, GameLift, PlayFab, community servers &middot; a weekend</p>
+    <h1>Build a dedicated server</h1>
+    <p class="lede">A dedicated server is your game with no screen and no player: it only runs the rules. Unreal can build one, but not from the Launcher version of the engine.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li><strong>The Launcher engine cannot build a Server target.</strong> You need Unreal built from source (GitHub) and a C++ project.</li>
+    <li>Add one file, <code>MyGameServer.Target.cs</code>, then package with the Server target.</li>
+    <li>Cloud hosts mostly run <strong>Linux</strong> servers (cheaper), which needs Epic's Linux cross-compile toolchain. Edgegap also offers a Docker route that skips building the engine yourself.</li>
+  </ul></div>
+
+  <main id="main">
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>Quest: get the engine source</h2></div>
+    <ol class="quest" id="src">
+      <li><strong>Make a <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a> account.</strong> In your Epic account settings, under Apps and Accounts, <strong>link GitHub</strong>.</li>
+      <li><strong>Accept the email invite to the @EpicGames GitHub organisation within 7 days</strong> (it expires).</li>
+      <li><strong>Clone the release branch</strong> of <code>EpicGames/UnrealEngine</code> into a short path like <code>D:\UE\5.8-src</code>. Pick the 5.8 tag or release branch, not <code>ue5-main</code>.</li>
+      <li data-local><strong>Run <code>Setup.bat</code></strong> (downloads dependencies, large) then <strong><code>GenerateProjectFiles.bat</code></strong>.</li>
+      <li><strong>Open <code>UE5.sln</code>, build <code>UnrealEditor</code></strong> in Development Editor / Win64. Expect hours the first time and a big chunk of disk.</li>
+      <li><strong>Right-click your <code>.uproject</code> &gt; Switch Unreal Engine version</strong> and pick the source build.</li>
+    </ol>
+    <div class="avoid"><p><strong>Building from <code>ue5-main</code></strong> (Epic's live development branch). It compiles, sometimes. Use a release tag that matches the version your team uses.</p></div>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>Quest: add the Server target</h2></div>
+    <ol class="quest" id="tgt">
+      <li><strong>Blueprint-only project?</strong> Add one C++ class first (Tools &gt; New C++ Class &gt; None). That creates the <code>Source</code> folder.</li>
+      <li><strong>Copy <code>Source\MyGame.Target.cs</code> to <code>Source\MyGameServer.Target.cs</code></strong> and edit it as below.</li>
+      <li><strong>Regenerate project files</strong> and build the <code>Development Server</code> configuration once from the IDE.</li>
+      <li><strong>Package:</strong> Platforms &gt; Windows &gt; your project's <code>MyGameServer</code> target (or the Project Launcher with a server profile). Output contains <code>MyGameServer.exe</code>.</li>
+      <li><strong>Run it:</strong> <code>MyGameServer.exe -log</code>. A log window, no game window. Clients connect with <code>open 127.0.0.1</code> (or the server's IP). Default port UDP 7777.</li>
+    </ol>
+<pre><code>// Source/MyGameServer.Target.cs
+using UnrealBuildTool;
+using System.Collections.Generic;
+
+public class MyGameServerTarget : TargetRules
+{
+    public MyGameServerTarget(TargetInfo Target) : base(Target)
+    {
+        Type = TargetType.Server;
+        DefaultBuildSettings = BuildSettingsVersion.Latest;
+        IncludeOrderVersion = EngineIncludeOrderVersion.Latest;
+        ExtraModuleNames.Add("MyGame");
+    }
+}</code></pre>
+    <div class="good"><p><strong>Write gameplay so it never needs a screen.</strong> Server-side code must not touch widgets, the HUD or local player input. Guard visual-only code with "Is Dedicated Server" or put it in places that only exist on clients (HUD, widgets, PlayerController on the owning client).</p>
+      <span class="src">See also: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/setting-up-dedicated-servers-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Setting up dedicated servers</a></span></div>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>Linux servers</h2></div>
+    <p>Cloud machines running Linux usually cost less than Windows ones. To build a Linux server from Windows, install Epic's <strong>Linux cross-compile toolchain</strong> for your engine version (it sets <code>LINUX_MULTIARCH_ROOT</code>), restart, and Linux appears as a target platform.</p>
+    <ul class="links"><li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/linux-development-requirements-for-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Linux development requirements (toolchain version per engine)</a><span class="src">epic</span></li></ul>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>Community servers (players host your server)</h2></div>
+    <p>Once you have a server build, you can also <strong>ship it to players</strong>: they run it at home or rent it from game-server hosting companies. You pay nothing for hosting. Add a server list (Steam's server browser or EOS sessions), admin commands and a config file for server owners.</p>
+  </section>
+
+  <section id="s05">
+    <div class="section-head"><span class="tag">05</span><h2>Watch</h2></div>
+    <div class="vids">
+      <div class="vid" data-yt="7GHebNQFw4k">
+        <a class="thumb"><img alt="Video thumbnail: build Unreal from source in 5 minutes" loading="lazy"></a>
+        <div class="meta"><span class="title">How to Build Unreal Engine From Source in 5 Minutes</span>
+          <span class="facts">Pobato &middot; <span class="ver">UE 5.5 era</span> &middot; Apr 2025 &middot; 5 min</span>
+          <p class="why">Quest 01, quick version.</p></div>
+      </div>
+      <div class="vid" data-yt="wYDe0_A0dK4">
+        <a class="thumb"><img alt="Video thumbnail: building UE 5.6 from GitHub source" loading="lazy"></a>
+        <div class="meta"><span class="title">Building Unreal Engine 5.6 From the GitHub Source Code</span>
+          <span class="facts">Mamadou Babaei &middot; <span class="ver">UE 5.6</span> &middot; May 2025 &middot; 1 h 3 min</span>
+          <p class="why">Quest 01, careful version with error fixes. Same steps for 5.8.</p></div>
+      </div>
+      <div class="vid" data-yt="q7ljcr9rAWE">
+        <a class="thumb"><img alt="Video thumbnail: dedicated servers without building from source" loading="lazy"></a>
+        <div class="meta"><span class="title">Dedicated Servers without Building from Source</span>
+          <span class="facts">Edgegap &middot; <span class="ver">UE5</span> &middot; Nov 2025 &middot; 9 min</span>
+          <p class="why">The Docker shortcut. Still needs the GitHub link from quest 01, step 1.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s06">
+    <div class="section-head"><span class="tag">06</span><h2>Official sources</h2></div>
+    <ul class="links">
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/downloading-source-code-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Downloading the source code</a> &middot; <a href="https://www.unrealengine.com/ue-on-github" target="_blank" rel="noopener">Unreal on GitHub</a><span class="src">epic</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/setting-up-dedicated-servers-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Setting up dedicated servers</a><span class="src">epic</span></li>
+    </ul>
+  </section>
+
+  <section id="s07">
+    <div class="section-head"><span class="tag">07</span><h2>On a team</h2></div>
+    <div class="topic" id="source-engine-team">
+      <p class="grade">TOPIC</p>
+      <h3>Engine built from source on a team</h3>
+      <p class="rule">Everyone, and the build machine, uses the same engine build. Build it once and share it.</p>
+      <div class="qpanel" id="source-engine-team-what" data-tab="What?">
+        <p>A source-built engine (<a href="#s01">quest 01</a>) is a copy of Unreal you compiled yourself, from one exact version of the code. On a team, "the engine" means one such build, shared. It is not a thing each person makes alone.</p>
+      </div>
+      <div class="qpanel" id="source-engine-team-why" data-tab="Why?">
+        <p>Your game, your server and your assets are built against a specific engine. Two people who each cloned the source on different days may hold different code even with the same branch name. That is the "works on my PC" bug, one level lower. A shared build also saves hours: the first build of the editor takes hours and a lot of disk (<a href="#s01">quest 01</a>), and Epic's page points out that some team members may lack the software or the knowledge to build from source.</p>
+        <p>The pitfall is the live branch: <a href="#s01">quest 01</a> already says to use a release tag, not <code>ue5-main</code>.</p>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/create-an-installed-build-of-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Create an Installed Build</a> (the page says teammates can use the editor without building from source; the "same code on different days" point is this guide's reasoning)</span>
+      </div>
+      <div class="qpanel" id="source-engine-team-how" data-tab="How?">
+        <ol>
+          <li><strong>Pick one release tag</strong> and write down the tag and its commit.</li>
+          <li><strong>Build once, share the result.</strong> Epic's <strong>Installed Build</strong> is "pre-packaged binaries for Unreal Editor that you can distribute to your team". It is made by running BuildGraph with the target <code>Make Installed Build Win64</code> (defined in <code>Engine/Build/InstalledEngineBuild.xml</code> in the source tree). Epic says it creates "a package similar to what is deployed by the Epic Games Launcher". Teammates unpack it and work like Launcher users. Read Epic's page for the options, and check that the result can package your Server target before you share it.</li>
+          <li><strong>If the team uses Perforce:</strong> <strong>Unreal Game Sync</strong> (UGS) "provides a graphical front-end to sync UE projects from Perforce". Creatives can get a "compressed Editor build" compiled by the build server, so artists and designers need no Visual Studio.</li>
+          <li><strong>Every PC (and the build machine) then points its project at that engine</strong>: right-click the <code>.uproject</code> and choose Switch Unreal Engine version, as in <a href="#s01">quest 01</a>.</li>
+        </ol>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/create-an-installed-build-of-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Create an Installed Build</a> &middot; <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-game-sync-ugs-for-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Unreal Game Sync</a></span>
+      </div>
+      <div class="qpanel" id="source-engine-team-who" data-tab="Alone / joining / starting">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Build it once from a release tag and do not update it casually. Note the tag and commit. Updating the engine is an upgrade (<a href="../learn/01-version.html#upgrade-who">page 01</a>).</td></tr>
+          <tr><th>JOINING</th><td>Do not clone and build your own copy. Ask for the team's engine build (or the Perforce depot path) and the exact version. Use that one, even if a newer tag exists.</td></tr>
+          <tr><th>STARTING</th><td>
+            <p>Decide early, before the first server: <strong>Launcher engine</strong> (nothing to build, but no Server target) or a <strong>source build</strong> (needed for dedicated servers, costs hours and disk, and someone must own it). If the game will have dedicated servers, choose source from the start. Moving a project later is an upgrade.</p>
+            <p>Pin it in <code>STANDARDS.md</code> (<a href="../learn/01-version.html#upgrade-who">page 01</a>):</p>
+<pre><code>## Engine
+Unreal Engine 5.8 built from source.
+Tag / commit: ______  (nobody builds from ue5-main)
+Shared build: ______ (drive or depot path), made by ______
+The build machine uses the same build.
+Upgrades: planned task, on a branch.</code></pre>
+          </td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+
+  <div class="remember"><ol>
+    <li>Source-built engine + C++ project + a Server.Target.cs.</li>
+    <li>Run with -log, connect with open IP, port 7777.</li>
+    <li>Linux servers need Epic's cross-compile toolchain.</li>
+  </ol></div>
+
+  <nav class="pager" aria-label="Previous and next page">
+    <a class="prev" href="photon.html"><span>&larr; previous</span>Photon</a>
+    <a class="next" href="edgegap.html"><span>next &rarr;</span>Edgegap</a>
+  </nav>
+  </main>
+  <footer><span>Unreal caveman guide &middot; UE 5.8.4 &middot; checked 2026-11-28</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>

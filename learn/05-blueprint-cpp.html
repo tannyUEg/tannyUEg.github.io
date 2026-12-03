@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>05 Blueprint and C++ — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="05-blueprint-cpp">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / learn / <span class="crumb-current">05 blueprint and c++</span></div>
+    <div class="topbar-right"><span class="page-prog"></span><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Learn &middot; 05 of 12 &middot; about 25 min</p>
+    <h1>Blueprint and C++</h1>
+    <p class="lede">Not a war. A team. Learn where each one is strong and the one pattern that joins them.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li><strong>Blueprint</strong> (node graphs): fast to try ideas, great for gameplay glue, level events, UI, tuning.</li>
+    <li><strong>C++</strong>: heavy systems, anything run thousands of times a frame, engine features Blueprint cannot reach, and some plugins and server setups.</li>
+    <li><strong>The pattern:</strong> a C++ parent class holds the logic; a Blueprint child sets the values and assets. Designers tune without touching code.</li>
+  </ul></div>
+
+  <div class="team"><p><strong>Three words an Unreal studio will say to you on day one: coding standard, check out, redirector.</strong> What they mean, and the rules teams write down for Blueprint and C++, are on the <a href="../team/05-blueprint-cpp.html">team side of this chapter</a> (15 min, right after this page).</p></div>
+
+  <main id="main">
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>Which one for what</h2></div>
+    <div class="table-wrap"><table class="hud">
+      <thead><tr><th>Job</th><th>Use</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Door opens, pickup glows, level events</td><td>Blueprint</td><td>Fast to make and change, visual</td></tr>
+        <tr><td>UI screens</td><td>Blueprint (UMG)</td><td>Built for it</td></tr>
+        <tr><td>Inventory, save system, ability system core</td><td>C++</td><td>Big, shared, needs structure and speed</td></tr>
+        <tr><td>Loops over many things every frame</td><td>C++</td><td>Blueprint has a per-node cost that adds up</td></tr>
+        <tr><td>Tuning numbers, picking meshes and sounds</td><td>Blueprint child of a C++ class</td><td>Designers change data, not code</td></tr>
+        <tr><td>Dedicated server, GameLift, some plugins</td><td>C++ needed in the project</td><td>See the <a href="../online/dedicated-server.html">server page</a></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>C# to C++: the survival kit</h2></div>
+    <p>Same door, both languages. Read them side by side.</p>
+<pre><code>// Unity C#
+public class Door : MonoBehaviour {
+    [SerializeField] float openAngle = 90f;
+    public void Open() { /* rotate */ }
+    void Start() { }
+}</code></pre>
+<pre><code>// Unreal C++  (Door.h)
+UCLASS()
+class MYGAME_API ADoor : public AActor
+{
+    GENERATED_BODY()
+public:
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Door")
+    float OpenAngle = 90.f;
+
+    UFUNCTION(BlueprintCallable, Category = "Door")
+    void Open();
+
+protected:
+    virtual void BeginPlay() override;
+};</code></pre>
+    <ul class="hud-list">
+      <li><strong>The capital macros</strong> (<code>UCLASS</code>, <code>UPROPERTY</code>, <code>UFUNCTION</code>) are Unreal's "reflection". They let the editor, Blueprints, saving and networking see your code. <code>UPROPERTY(EditAnywhere)</code> is your <code>[SerializeField]</code>.</li>
+      <li><strong>Prefixes:</strong> <code>A</code> = Actor, <code>U</code> = other Unreal objects, <code>F</code> = plain structs, <code>I</code> = interfaces.</li>
+      <li><strong>Two files per class:</strong> <code>.h</code> declares what exists, <code>.cpp</code> holds the code.</li>
+      <li><strong>No <code>new</code> for Unreal objects.</strong> Use <code>SpawnActor</code>, <code>NewObject</code>, or <code>CreateDefaultSubobject</code> (for components, in the constructor).</li>
+    </ul>
+    <div class="warn"><strong>The garbage collector only protects what it can see.</strong> A pointer to an Unreal object stored in a plain C++ variable can be deleted under you. Mark it <code>UPROPERTY()</code> (and prefer <code>TObjectPtr&lt;&gt;</code> for members) so the collector knows it is in use.</div>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>Quest: C++ parent, Blueprint child</h2></div>
+    <ol class="quest" id="pc">
+      <li><strong>Tools &gt; New C++ Class</strong> &gt; Actor &gt; name it <code>Door</code>. Unreal creates the files and compiles.</li>
+      <li><strong>Paste the header above</strong>, write <code>Open()</code> in <code>Door.cpp</code>, build.</li>
+      <li><strong>In the Content Browser, right-click the C++ class &gt; Create Blueprint class based on Door</strong>. Name it <code>BP_Door</code>.</li>
+      <li><strong>In BP_Door, set the mesh and change OpenAngle</strong> in Details. No code touched.</li>
+      <li><strong>Place BP_Door in the level</strong>, call <code>Open</code> from a trigger. Logic in C++, look and numbers in Blueprint.</li>
+    </ol>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>Good habits that stop pain later</h2></div>
+    <p>Four habits, each with its reason and the steps. Open the tabs.</p>
+
+    <div class="topic" id="interfaces">
+      <p class="grade">HABIT</p>
+      <h3>Talk through interfaces, not cast chains</h3>
+      <p class="rule">Let any Actor answer the same call, instead of checking "is it a door? a chest? a lever?".</p>
+      <div class="qtabs" role="tablist" aria-label="Interfaces">
+        <button type="button" role="tab" id="interfaces-what-tab" aria-controls="interfaces-what">What?</button>
+        <button type="button" role="tab" id="interfaces-why-tab" aria-controls="interfaces-why">Why?</button>
+        <button type="button" role="tab" id="interfaces-how-tab" aria-controls="interfaces-how">How?</button>
+      </div>
+      <div class="qpanel" role="tabpanel" id="interfaces-what" aria-labelledby="interfaces-what-tab">
+        <p>A <strong>Blueprint Interface</strong> is a list of function names, like <code>Interact</code>, with no code. Any Actor can sign up to it and fill in its own version. You call <code>Interact</code> on whatever you hit, and each Actor does its own thing.</p>
+      </div>
+      <div class="qpanel" role="tabpanel" id="interfaces-why" aria-labelledby="interfaces-why-tab">
+        <p>"Cast to BP_Door, else cast to BP_Chest, else..." grows every time you add something usable, and you must edit the caller each time. Casting itself is cheap; the real cost is that every class you cast to is loaded into memory along with yours. An interface adds neither problem.</p>
+        <span class="src">See also: Epic's Myth-Busting talk in <a href="#s05">section 05</a> (myth 4)</span>
+      </div>
+      <div class="qpanel" role="tabpanel" id="interfaces-how" aria-labelledby="interfaces-how-tab">
+        <ul class="hud-list">
+          <li><strong>Make it:</strong> in the Content Browser, add a Blueprint Interface (name it <code>BPI_Interactable</code>) with one function, <code>Interact</code>.</li>
+          <li><strong>Sign up:</strong> open the door Blueprint, Class Settings &gt; Interfaces, add <code>BPI_Interactable</code>, then fill in its <code>Interact</code> event.</li>
+          <li><strong>Call it:</strong> on whatever your line trace hit, call <code>Interact</code>. Actors without the interface simply ignore it.</li>
+        </ul>
+        <p>You build exactly this in the co-op door quest on <a href="09-multiplayer.html#s05">page 09</a>.</p>
+        <span class="src">See also: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/blueprint-interface-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Blueprint Interface</a></span>
+      </div>
+    </div>
+
+    <div class="topic" id="tick">
+      <p class="grade">HABIT</p>
+      <h3>Tick is fine; heavy work every frame is not</h3>
+      <p class="rule">React to events and timers when something does not need checking 60 times a second.</p>
+      <div class="qtabs" role="tablist" aria-label="Tick">
+        <button type="button" role="tab" id="tick-what-tab" aria-controls="tick-what">What?</button>
+        <button type="button" role="tab" id="tick-why-tab" aria-controls="tick-why">Why?</button>
+        <button type="button" role="tab" id="tick-how-tab" aria-controls="tick-how">How?</button>
+      </div>
+      <div class="qpanel" role="tabpanel" id="tick-what" aria-labelledby="tick-what-tab">
+        <p><strong>Tick</strong> runs once every frame. An <strong>event</strong> runs only when something happens (overlap, damage, a key press). A <strong>timer</strong> runs after a delay, once or repeating.</p>
+      </div>
+      <div class="qpanel" role="tabpanel" id="tick-why" aria-labelledby="tick-why-tab">
+        <p>Work on Tick costs you every frame, for every copy of the Actor. A check like "is the player near?" done 60 times a second on 200 pickups adds up, especially in Blueprint. The same check as an overlap event costs nothing until someone walks in.</p>
+        <span class="src">Source (heavy per-tick work belongs in C++; Blueprints suit event-driven logic): <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/blueprint-best-practices-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Blueprint best practices</a></span>
+      </div>
+      <div class="qpanel" role="tabpanel" id="tick-how" aria-labelledby="tick-how-tab">
+        <ul class="hud-list">
+          <li><strong>"Is something near?"</strong> Use a collision volume's overlap event instead of measuring distance on Tick.</li>
+          <li><strong>"Every few seconds"</strong> (regenerate health, spawn a wave): a <strong>Set Timer by Event</strong> node.</li>
+          <li><strong>"When a value changes"</strong>: call an event from the place that changes it, or use RepNotify in multiplayer (<a href="09-multiplayer.html#s03">page 09</a>).</li>
+          <li><strong>Actors that do nothing per frame:</strong> untick <strong>Start with Tick Enabled</strong> in Class Defaults.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="topic" id="data">
+      <p class="grade">HABIT</p>
+      <h3>Keep data out of code</h3>
+      <p class="rule">Weapon damage, enemy speed and item lists live in Data Assets or Data Tables, not inside graphs.</p>
+      <div class="qtabs" role="tablist" aria-label="Data out of code">
+        <button type="button" role="tab" id="data-what-tab" aria-controls="data-what">What?</button>
+        <button type="button" role="tab" id="data-why-tab" aria-controls="data-why">Why?</button>
+        <button type="button" role="tab" id="data-how-tab" aria-controls="data-how">How?</button>
+      </div>
+      <div class="qpanel" role="tabpanel" id="data-what" aria-labelledby="data-what-tab">
+        <p>A <strong>Data Asset</strong> is an asset that only holds values: one per weapon, say, with its damage, fire rate and sound. A <strong>Data Table</strong> is a spreadsheet-like list of rows that all share the same columns.</p>
+      </div>
+      <div class="qpanel" role="tabpanel" id="data-why" aria-labelledby="data-why-tab">
+        <p>Numbers typed into a graph are hidden: to balance the game you hunt through Blueprints and risk breaking logic. Numbers in data assets can be tuned by a designer, compared side by side, and changed without touching (or locking) the code.</p>
+      </div>
+      <div class="qpanel" role="tabpanel" id="data-how" aria-labelledby="data-how-tab">
+        <ul class="hud-list">
+          <li><strong>Data Asset:</strong> make a class that lists the fields (a C++ class or Blueprint based on <code>PrimaryDataAsset</code>), then create one Data Asset per weapon from it.</li>
+          <li><strong>Data Table:</strong> define a struct for one row, then create a Data Table from it. Good for long lists like items or dialogue.</li>
+          <li>Your weapon then reads its numbers from the asset you plug into it, instead of holding them itself.</li>
+        </ul>
+        <span class="src">See also: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/data-assets-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Data Assets</a></span>
+      </div>
+    </div>
+
+    <div class="topic" id="naming">
+      <p class="grade">HABIT</p>
+      <h3>Name assets with prefixes</h3>
+      <p class="rule"><code>BP_</code> Blueprint, <code>M_</code> material, <code>MI_</code> material instance, <code>SM_</code> static mesh, <code>T_</code> texture, <code>WBP_</code> widget.</p>
+      <div class="qtabs" role="tablist" aria-label="Asset naming">
+        <button type="button" role="tab" id="naming-what-tab" aria-controls="naming-what">What?</button>
+        <button type="button" role="tab" id="naming-why-tab" aria-controls="naming-why">Why?</button>
+        <button type="button" role="tab" id="naming-how-tab" aria-controls="naming-how">How?</button>
+      </div>
+      <div class="qpanel" role="tabpanel" id="naming-what" aria-labelledby="naming-what-tab">
+        <p>A short prefix at the start of every asset name says what kind of asset it is: <code>BP_Door</code>, <code>SM_Door</code>, <code>M_Door</code>, <code>T_Door_Diffuse</code>.</p>
+      </div>
+      <div class="qpanel" role="tabpanel" id="naming-why" aria-labelledby="naming-why-tab">
+        <p>Four assets can all be called "Door". With prefixes you find the right one by typing it, see the type in any list or log, and teammates name things the same way you do.</p>
+      </div>
+      <div class="qpanel" role="tabpanel" id="naming-how" aria-labelledby="naming-how-tab">
+        <p>Use Epic's recommended prefixes from the first asset. Allar's style guide has the long table and folder rules many teams start from. On a team, a <a href="../team/05-blueprint-cpp.html#s04">Data Validation</a> rule can check names automatically.</p>
+        <span class="src">See also: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/recommended-asset-naming-conventions-in-unreal-engine-projects?application_version=5.8" target="_blank" rel="noopener">Epic, Recommended asset naming</a> &middot; <a href="https://github.com/Allar/ue5-style-guide" target="_blank" rel="noopener">Allar's UE5 style guide</a></span>
+      </div>
+    </div>
+    <div class="avoid"><p><strong>Game logic in the Level Blueprint</strong>, <strong>one giant Character Blueprint that does everything</strong>, and <strong>hot reload</strong> (the old pre-Live-Coding recompile). All three still work, all three are how projects become unmaintainable.</p></div>
+    <div class="note"><strong>Reading someone else's old project?</strong> Ctrl+Shift+F searches every Blueprint. Right-click any asset &gt; Reference Viewer shows what uses it and what it drags into memory.</div>
+  </section>
+
+  <section id="s05">
+    <div class="section-head"><span class="tag">05</span><h2>Watch</h2></div>
+    <div class="vids">
+      <div class="vid" data-yt="IhdobKXv_vY">
+        <a class="thumb"><img alt="Video thumbnail: Blueprint versus C++" loading="lazy"></a>
+        <div class="meta"><span class="title">Switching to Unreal: Blueprint versus C++</span>
+          <span class="facts"><span class="tag-official">Epic</span> &middot; <span class="ver">UE 5.5 era</span> &middot; Apr 2025 &middot; 7 min</span>
+          <p class="why"><a href="#s01">Section 01</a>, from Epic.</p></div>
+      </div>
+      <div class="vid" data-yt="IJSq2lCwCQg">
+        <a class="thumb"><img alt="Video thumbnail: C# to C++" loading="lazy"></a>
+        <div class="meta"><span class="title">Switching to Unreal: C# to C++</span>
+          <span class="facts"><span class="tag-official">Epic</span> &middot; <span class="ver">UE 5.5 era</span> &middot; Apr 2025 &middot; 10 min</span>
+          <p class="why">Reflection, interfaces, delegates, timers, subsystems.</p></div>
+      </div>
+      <div class="vid" data-yt="Pjad5TVfWrU">
+        <a class="thumb"><img alt="Video thumbnail: garbage collection" loading="lazy"></a>
+        <div class="meta"><span class="title">Switching to Unreal: Garbage Collection</span>
+          <span class="facts"><span class="tag-official">Epic</span> &middot; <span class="ver">UE 5.5 era</span> &middot; Apr 2025 &middot; 12 min</span>
+          <p class="why">The warning in <a href="#s02">section 02</a>, explained properly.</p></div>
+      </div>
+      <div class="vid" data-yt="S2olUc9zcB8">
+        <a class="thumb"><img alt="Video thumbnail: myth-busting best practices" loading="lazy"></a>
+        <div class="meta"><span class="title">Myth-Busting "Best Practices" in Unreal Engine</span>
+          <span class="facts"><span class="tag-official">Epic</span> &middot; <span class="ver">UE 5.4 era</span> &middot; Unreal Fest 2024 &middot; 50 min</span>
+          <p class="why">Which forum "rules" are true. Use the notes page; watch myths 1, 3, 4.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s06">
+    <div class="section-head"><span class="tag">06</span><h2>Check yourself</h2></div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check 1 of 2</p>
+      <p class="q">Your C++ class keeps a pointer to a spawned enemy in a plain variable. Sometimes it crashes (<a href="../team/crashes.html#read-crash">how to read a crash</a>). Most likely fix?</p>
+      <div class="opts"><button type="button">Use new instead of SpawnActor</button><button type="button" data-ok>Mark the pointer UPROPERTY()</button><button type="button">Turn off garbage collection</button></div>
+      <p class="why" hidden>The collector does not see plain pointers, so it may destroy the enemy while you still point at it.</p>
+    </div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check 2 of 2</p>
+      <p class="q">A designer wants to try 10 different jump heights. Where should the number live?</p>
+      <div class="opts"><button type="button">Hard-coded in C++</button><button type="button" data-ok>An editable property on a Blueprint child (or a Data Asset)</button><button type="button">The Level Blueprint</button></div>
+      <p class="why" hidden>Data in editable properties or Data Assets. Code stays the same; numbers change freely.</p>
+    </div>
+  </section>
+
+  <div class="career"><p>Unreal programming roles expect C++ <em>and</em> clean Blueprints. A small public repo with a C++ base class, a Blueprint child and an interface shows both in five minutes of reading.</p></div>
+
+  <div class="remember"><ol>
+    <li>C++ parent for logic, Blueprint child for data and assets.</li>
+    <li>Unreal object pointers in C++ get UPROPERTY().</li>
+    <li>Interfaces over cast chains. Data in Data Assets. Names with prefixes.</li>
+  </ol></div>
+
+  <nav class="pager" aria-label="Previous and next page">
+    <a class="prev" href="04-unity-to-unreal.html"><span>&larr; previous</span>04 Unity to Unreal</a>
+    <a class="skip" href="06-character.html"><span>skip for now &rarr;</span>06 Walk around</a>
+    <a class="next to-team" href="../team/05-blueprint-cpp.html"><span>next: team side of 05 &middot; 15 min &rarr;</span>Blueprint and C++ on a team</a>
+  </nav>
+  </main>
+  <footer><span>Unreal caveman guide &middot; UE 5.8.4 &middot; checked 2026-11-28</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>

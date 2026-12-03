@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Why Your Unreal Engine Multiplayer Game Works in PIE but Bre — Video notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="video-nO71Dgako4o">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / <a href="index.html">videos</a> / <span class="crumb-current">Netcade</span></div>
+    <div class="topbar-right"><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Video notes &middot; Netcade &middot; Jul 2026 &middot; 7 min</p>
+    <h1 class="vid-h1">Why Your Unreal Engine Multiplayer Game Works in PIE but Breaks on a Dedicated Server</h1>
+    <p class="lede">Why it works in the editor and breaks for real.</p>
+  </header>
+  <main id="main">
+    <div class="vid hero" data-yt="nO71Dgako4o">
+      <a class="thumb"><img alt="Video thumbnail" loading="lazy"></a>
+      <div class="meta"><span class="facts">Netcade &middot; <span class="ver">UE5 (Jul 2026)</span> &middot; uploaded 2026-07-14 &middot; 7 min</span></div>
+    </div>
+    <div class="tldr"><ul><li>The editor&#x27;s &#x27;Run Under One Process&#x27; lets the client read server memory, hiding missing replication.</li><li>Untick it, or run a real dedicated server from a .bat file, to see the truth.</li><li>Then test with simulated lag and packet loss (Epic&#x27;s harsh settings are shown).</li></ul></div>
+    <section>
+      <div class="section-head"><span class="tag">GO</span><h2>Skip to the good part</h2></div>
+      <p>Click a time to jump there. <strong>Starred rows are the gist</strong>: watch those if you watch nothing else. Times come from the creator&#39;s chapter list.</p><ol class="chapters"><li class=""><a href="https://www.youtube.com/watch?v=nO71Dgako4o&amp;t=0s" data-t="0" target="_blank" rel="noopener"><span class="t">0:00</span>Your game works in the editor</a></li><li class=""><a href="https://www.youtube.com/watch?v=nO71Dgako4o&amp;t=23s" data-t="23" target="_blank" rel="noopener"><span class="t">0:23</span>What actually happened</a></li><li class=""><a href="https://www.youtube.com/watch?v=nO71Dgako4o&amp;t=45s" data-t="45" target="_blank" rel="noopener"><span class="t">0:45</span>The notebook — one program vs two</a></li><li class=""><a href="https://www.youtube.com/watch?v=nO71Dgako4o&amp;t=85s" data-t="85" target="_blank" rel="noopener"><span class="t">1:25</span>One program, one copy</a></li><li class=""><a href="https://www.youtube.com/watch?v=nO71Dgako4o&amp;t=97s" data-t="97" target="_blank" rel="noopener"><span class="t">1:37</span>The setup: two keys, no replication</a></li><li class=""><a href="https://www.youtube.com/watch?v=nO71Dgako4o&amp;t=151s" data-t="151" target="_blank" rel="noopener"><span class="t">2:31</span>The server writes 300</a></li><li class=""><a href="https://www.youtube.com/watch?v=nO71Dgako4o&amp;t=163s" data-t="163" target="_blank" rel="noopener"><span class="t">2:43</span>The client reads 300 (it was never told)</a></li><li class="hot"><a href="https://www.youtube.com/watch?v=nO71Dgako4o&amp;t=182s" data-t="182" target="_blank" rel="noopener"><span class="t">3:02</span>Uncheck the box — and the client reads 0</a><span class="must">the gist</span></li><li class=""><a href="https://www.youtube.com/watch?v=nO71Dgako4o&amp;t=221s" data-t="221" target="_blank" rel="noopener"><span class="t">3:41</span>300 in the editor, 0 in the real build</a></li><li class=""><a href="https://www.youtube.com/watch?v=nO71Dgako4o&amp;t=251s" data-t="251" target="_blank" rel="noopener"><span class="t">4:11</span>Why unchecking isn&#x27;t enough</a></li><li class="hot"><a href="https://www.youtube.com/watch?v=nO71Dgako4o&amp;t=272s" data-t="272" target="_blank" rel="noopener"><span class="t">4:32</span>The bat file: a real dedicated server</a><span class="must">the gist</span></li><li class=""><a href="https://www.youtube.com/watch?v=nO71Dgako4o&amp;t=352s" data-t="352" target="_blank" rel="noopener"><span class="t">5:52</span>Two programs, zero latency — the other lie</a></li><li class="hot"><a href="https://www.youtube.com/watch?v=nO71Dgako4o&amp;t=368s" data-t="368" target="_blank" rel="noopener"><span class="t">6:08</span>Epic&#x27;s own test conditions (500ms, 10% loss)</a><span class="must">the gist</span></li><li class=""><a href="https://www.youtube.com/watch?v=nO71Dgako4o&amp;t=390s" data-t="390" target="_blank" rel="noopener"><span class="t">6:30</span>What it looks like at &quot;brutal&quot;</a></li><li class=""><a href="https://www.youtube.com/watch?v=nO71Dgako4o&amp;t=428s" data-t="428" target="_blank" rel="noopener"><span class="t">7:08</span>Files + Discord</a></li></ol>
+    </section>
+    <section>
+      <div class="section-head"><span class="tag">&lt;-</span><h2>Back to the lesson</h2></div>
+      <p>This video belongs to: <a href="../learn/09-multiplayer.html">09 Multiplayer basics</a>.</p>
+      <p class="page-prog">The summary is written from the video's own title, description and chapter list. Video facts checked 2026-11-28.</p>
+    </section>
+  </main>
+  <footer><span>Unreal caveman guide &middot; video notes</span><a href="index.html">all videos</a></footer>
+</div>
+</body>
+</html>

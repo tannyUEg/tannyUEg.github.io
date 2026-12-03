@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>09 Multiplayer Basics — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="09-multiplayer">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / learn / <span class="crumb-current">09 multiplayer basics</span></div>
+    <div class="topbar-right"><span class="page-prog"></span><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+
+  <header>
+    <p class="eyebrow">Learn &middot; 09 of 12 &middot; about 25 min</p>
+    <h1>Multiplayer: how Unreal thinks</h1>
+    <p class="lede">Before you pick Steam or Epic or a cloud host, learn the one model every option sits on. It is the same model no matter who carries the data.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li>Unreal is always <strong>server + clients</strong>. "Peer to peer" in Unreal just means one player's game <em>is</em> the server.</li>
+    <li>The <strong>server is the boss</strong>. Clients draw the picture and <em>ask</em> the server to do things.</li>
+    <li>Walking already works online. The Character's movement code predicts and corrects for you, for free.</li>
+  </ul></div>
+
+  <div class="team"><p><strong>Online bugs come from other people's PCs, so a good report matters more.</strong> What to write, and why the build number goes first, is on the <a href="../team/bug-reports.html#good-report">bug reports page</a>. A slow or laggy game is a different problem: see the <a href="../team/profiling.html">profiling page</a>.</p></div>
+
+  <main id="main">
+
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>The one rule: server is boss</h2></div>
+    <p>Every online Unreal game has exactly <strong>one server</strong>. It owns the truth: who has how much health, where the door is, who won. The other players are <strong>clients</strong>. They get copies of that truth and show it on screen.</p>
+    <p>There are three shapes this takes. Same rule in all three; only <em>where the server runs</em> changes.</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 760 250" role="img" aria-labelledby="topo-t">
+        <title id="topo-t">Three network shapes: listen server, relay, dedicated server</title>
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-arrow"/></marker>
+          <marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-arrow-cool"/></marker>
+        </defs>
+        <!-- panel 1: listen server -->
+        <rect x="8" y="8" width="236" height="234" class="d-zone"/>
+        <text x="20" y="30" class="d-h">A. LISTEN SERVER</text>
+        <rect x="68" y="48" width="118" height="54" class="d-box-hot"/>
+        <text x="127" y="70" text-anchor="middle" class="d-t">HOST PLAYER</text>
+        <text x="127" y="88" text-anchor="middle" class="d-s">server + plays</text>
+        <rect x="24" y="168" width="90" height="44" class="d-box"/><text x="69" y="195" text-anchor="middle" class="d-t">friend 1</text>
+        <rect x="140" y="168" width="90" height="44" class="d-box"/><text x="185" y="195" text-anchor="middle" class="d-t">friend 2</text>
+        <path d="M100 104 L72 166" class="d-line" marker-start="url(#ah)" marker-end="url(#ah)"/>
+        <path d="M154 104 L182 166" class="d-line" marker-start="url(#ah)" marker-end="url(#ah)"/>
+        <text x="127" y="234" text-anchor="middle" class="d-s">free &middot; host leaves = game over</text>
+
+        <!-- panel 2: relay -->
+        <rect x="262" y="8" width="236" height="234" class="d-zone"/>
+        <text x="274" y="30" class="d-h">B. LISTEN + RELAY</text>
+        <rect x="322" y="96" width="118" height="44" class="d-box-cool"/>
+        <text x="381" y="115" text-anchor="middle" class="d-c">STEAM / EOS</text>
+        <text x="381" y="131" text-anchor="middle" class="d-s">relay (middleman)</text>
+        <rect x="290" y="44" width="90" height="40" class="d-box-hot"/><text x="335" y="69" text-anchor="middle" class="d-t">host</text>
+        <rect x="282" y="176" width="80" height="40" class="d-box"/><text x="322" y="201" text-anchor="middle" class="d-t">friend</text>
+        <rect x="400" y="176" width="80" height="40" class="d-box"/><text x="440" y="201" text-anchor="middle" class="d-t">friend</text>
+        <path d="M345 86 L368 94" class="d-line-cool" marker-end="url(#ahc)"/>
+        <path d="M362 142 L330 174" class="d-line-cool" marker-start="url(#ahc)" marker-end="url(#ahc)"/>
+        <path d="M400 142 L432 174" class="d-line-cool" marker-start="url(#ahc)" marker-end="url(#ahc)"/>
+        <text x="381" y="234" text-anchor="middle" class="d-s">gets through home routers</text>
+
+        <!-- panel 3: dedicated -->
+        <rect x="516" y="8" width="236" height="234" class="d-zone"/>
+        <text x="528" y="30" class="d-h">C. DEDICATED SERVER</text>
+        <rect x="560" y="48" width="150" height="54" class="d-box-hot"/>
+        <text x="635" y="70" text-anchor="middle" class="d-t">CLOUD SERVER</text>
+        <text x="635" y="88" text-anchor="middle" class="d-s">no player, no screen</text>
+        <rect x="528" y="168" width="64" height="44" class="d-box"/><text x="560" y="195" text-anchor="middle" class="d-t">p1</text>
+        <rect x="603" y="168" width="64" height="44" class="d-box"/><text x="635" y="195" text-anchor="middle" class="d-t">p2</text>
+        <rect x="678" y="168" width="64" height="44" class="d-box"/><text x="710" y="195" text-anchor="middle" class="d-t">p3</text>
+        <path d="M605 104 L566 166" class="d-line" marker-start="url(#ah)" marker-end="url(#ah)"/>
+        <path d="M635 104 L635 166" class="d-line" marker-start="url(#ah)" marker-end="url(#ah)"/>
+        <path d="M665 104 L704 166" class="d-line" marker-start="url(#ah)" marker-end="url(#ah)"/>
+        <text x="635" y="234" text-anchor="middle" class="d-s">costs money &middot; fair &middot; always on</text>
+      </svg>
+      <figcaption>A and B are what people call "peer to peer" or "hosting". C is what big competitive games use. Start with A.</figcaption>
+    </figure>
+
+    <div class="note">A <strong>relay</strong> is a middleman server run by Steam or Epic for free. Home internet routers block strangers from connecting in (that blocking is called <abbr title="Network Address Translation">NAT</abbr>). The relay sits in the middle so both sides only ever connect <em>out</em>, which routers allow.</div>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>Who lives where</h2></div>
+    <p>Unreal's game classes (you meet them on the <a href="04-unity-to-unreal.html">Unity to Unreal</a> page) do not exist on every machine. This is the part that trips up everyone. Click each mode:</p>
+
+    <div class="lab" id="netsim">
+      <p class="lab-label">which objects exist on this machine?</p>
+      <div class="modes" role="group" aria-label="Net mode">
+        <button type="button" data-mode="standalone">Standalone</button>
+        <button type="button" data-mode="listen">Listen server</button>
+        <button type="button" data-mode="dedicated">Dedicated server</button>
+        <button type="button" data-mode="client">Client</button>
+      </div>
+      <div class="table-wrap"><table class="hud"><thead><tr><th>Thing</th><th>Exists here?</th></tr></thead><tbody></tbody></table></div>
+      <p class="ns-say"></p>
+    </div>
+
+    <div class="warn">Code you put in the <strong>GameMode</strong> never runs on a client. If a client-side Blueprint asks for "Get Game Mode", it gets nothing back. Put shared info (score, timer) in <strong>GameState</strong> instead.</div>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>Your three tools</h2></div>
+    <p>Everything multiplayer is built from three things. That is the whole toolbox.</p>
+    <div class="table-wrap"><table class="hud">
+      <thead><tr><th>Tool</th><th>What it does (plain words)</th><th>Unity Netcode cousin</th></tr></thead>
+      <tbody>
+        <tr><td>Replicated variable</td><td>Server changes a value, every client's copy updates. Tick <code>Replicates</code> on the Actor, set the variable to <code>Replicated</code>.</td><td class="mono">NetworkVariable</td></tr>
+        <tr><td>RepNotify</td><td>Same, plus "run this function when the new value arrives" (play the door-open sound, update the health bar).</td><td class="mono">OnValueChanged</td></tr>
+        <tr><td>Run on Server (RPC)</td><td>A client <em>asks</em> the server to do something: "I pressed use on this door". <abbr title="Remote Procedure Call">RPC</abbr> = a function call that runs on another machine.</td><td class="mono">[ServerRpc] / [Rpc(SendTo.Server)]</td></tr>
+        <tr><td>Multicast (RPC)</td><td>Server tells <em>everyone</em> to play a one-off effect: explosion, sound.</td><td class="mono">[ClientRpc]</td></tr>
+        <tr><td>Run on owning Client (RPC)</td><td>Server tells <em>one</em> player something: "you got a key".</td><td class="mono">ClientRpc + target</td></tr>
+      </tbody>
+    </table></div>
+    <div class="unity">In Unity Netcode you think "NetworkObject". In Unreal the switch is just a tick box on the Actor: <code>Replicates</code>. Movement sync is another tick box: <code>Replicate Movement</code>. Characters have both on already.</div>
+    <div class="topic" id="state-vs-multicast">
+      <p class="grade">HABIT</p>
+      <h3>State in variables, one-off effects in Multicast</h3>
+      <p class="rule">If it is still true a minute later (door open, health, score), put it in a replicated variable. Use Multicast only for a moment.</p>
+      <div class="qpanel" id="state-vs-multicast-what" data-tab="What?">
+        <p><strong>State</strong> is something that stays true: a door that is open, a player's health, a score. <strong>An effect</strong> is a moment: a muzzle flash, an explosion sound. State goes in a <strong>replicated variable</strong> or <strong>RepNotify</strong> (a variable that also runs a function on the client when it changes). A one-off effect can go in a <strong>Multicast</strong> RPC.</p>
+      </div>
+      <div class="qpanel" id="state-vs-multicast-why" data-tab="Why?">
+        <p>Epic says a Multicast is "executed on the server and all currently connected clients the actor is relevant for". Anyone who joins later was not connected when it ran, so a late joiner never sees it. A door opened by Multicast looks shut to them. A replicated variable is sent with its current value, so the late joiner gets the right state. (The late-joiner part is this guide's reading of Epic's "currently connected".)</p>
+        <p>Epic also describes RPCs as for "unreliable gameplay events that are transient or cosmetic in nature", and says they "supplement replicated properties".</p>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/remote-procedure-calls-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, RPCs</a> (the quotes above) &middot; See also: <a href="https://cedric-neukirchen.net/docs/category/multiplayer-network-compendium" target="_blank" rel="noopener">Multiplayer Network Compendium</a></span>
+      </div>
+      <div class="qpanel" id="state-vs-multicast-how" data-tab="How?">
+        <ol>
+          <li><strong>Ask:</strong> "If someone joins in a minute, must they see this?" Yes: variable. No: Multicast is fine.</li>
+          <li><strong>For state:</strong> on the Actor tick <code>Replicates</code>. Make the variable <code>Replicated</code>, or <code>RepNotify</code> if something must react (sound, mesh, health bar). Change it <em>on the server only</em>.</li>
+          <li><strong>The reaction goes in the RepNotify function</strong> (<code>OnRep_IsOpen</code>, as in the <a href="#s05">door quest</a>). In Blueprint, Epic's page says a Set node on a replicated property "automatically calls that property's RepNotify".</li>
+          <li><strong>For an effect:</strong> make a custom event, set <strong>Replicates</strong> to <strong>Multicast</strong>, and call it from the server. A Multicast called from a client "only executes locally" (Epic).</li>
+          <li><strong>Test it:</strong> open the door, then join with a third window. If it is shut for the newcomer, you used Multicast for state.</li>
+        </ol>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/remote-procedure-calls-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, RPCs</a> ("only executes locally") &middot; <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/replicate-actor-properties-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Replicate Actor Properties</a> (RepNotify; the Set-node quote) &middot; the "Replicates" dropdown with "Multicast" read in the 5.8.4 source (<code>BlueprintDetailsCustomization.cpp</code>)</span>
+      </div>
+    </div>
+    <div class="topic" id="reliable-rpc">
+      <p class="grade">HABIT</p>
+      <h3>Reliable only for must-arrive; Unreliable for the rest</h3>
+      <p class="rule">Never send a Reliable RPC every frame. It can disconnect the player.</p>
+      <div class="qpanel" id="reliable-rpc-what" data-tab="What?">
+        <p>A <strong>Reliable</strong> RPC is "re-sent until it is acknowledged by the receiver" (Epic). An <strong>Unreliable</strong> one is "not executed if the packet is dropped". Unreliable is the default.</p>
+      </div>
+      <div class="qpanel" id="reliable-rpc-why" data-tab="Why?">
+        <p>Epic: "Reliable RPCs require additional bandwidth, as such, use them sparingly." Each unacknowledged reliable message waits in a queue of fixed size (512 in the engine source). When the queue overflows, the engine cannot recover: its code sends "Outgoing reliable buffer overflow" and <strong>closes the connection</strong>. Send Reliable every frame and a bad connection fills the queue fast.</p>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/remote-procedure-calls-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, RPCs: reliability</a> (the quotes above) &middot; <code>NetConnection.h</code> (<code>RELIABLE_BUFFER = 512</code>) and <code>DataChannel.cpp</code> (<code>ReliableBufferOverflow</code>) in the 5.8.4 install</span>
+      </div>
+      <div class="qpanel" id="reliable-rpc-how" data-tab="How?">
+        <div class="table-wrap"><table class="hud">
+          <thead><tr><th>The message</th><th>Use</th></tr></thead>
+          <tbody>
+            <tr><td>"I pressed use", "you got the key", "round over"</td><td>Reliable</td></tr>
+            <tr><td>Aim direction, a footstep sound, a muzzle flash</td><td>Unreliable (the next one replaces it)</td></tr>
+            <tr><td>Anything sent on Tick</td><td>Unreliable, or a replicated variable</td></tr>
+          </tbody>
+        </table></div>
+        <p>In Blueprint: select the custom event, set <strong>Replicates</strong> (<em>Run on Server</em>, <em>Multicast</em> or <em>Run on owning Client</em>), and tick or untick <strong>Reliable</strong>. In C++ it is the <code>Reliable</code> or <code>Unreliable</code> keyword in <code>UFUNCTION</code>.</p>
+        <span class="src">Source: labels read in the 5.8.4 source (<code>BlueprintDetailsCustomization.cpp</code>: "Run on Server", "Multicast", "Run on owning Client", "Reliable") &middot; <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/remote-procedure-calls-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, RPCs</a></span>
+      </div>
+    </div>
+    <div class="topic" id="ownership">
+      <p class="grade">HABIT</p>
+      <h3>Ownership: who may call "Run on Server"</h3>
+      <p class="rule">A client can only ask the server about things it owns. Send the request through your own Character or PlayerController.</p>
+      <div class="qpanel" id="ownership-what" data-tab="What?">
+        <p><strong>Ownership</strong> says which player an Actor belongs to. A player owns its PlayerController, its Character, and things the server gave it. Epic's rule for a server RPC: "Must be called from the client that owns this actor."</p>
+      </div>
+      <div class="qpanel" id="ownership-why" data-tab="Why?">
+        <p>The server must know who is asking, and a random door belongs to nobody. In Epic's table of server RPC cases, a client calling an Actor owned by a different client is marked "Dropped": it never runs. There is no error on screen, so the bug looks like "the button does nothing".</p>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/remote-procedure-calls-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, RPCs</a> (the quote above; the "Dropped" row of the server RPC table)</span>
+      </div>
+      <div class="qpanel" id="ownership-how" data-tab="How?">
+        <ol>
+          <li><strong>Put the Run on Server event in something the player owns:</strong> its Character or PlayerController. Not on the door.</li>
+          <li><strong>Pass the thing you mean as an input,</strong> like the hit Actor. The server then acts on the door itself.</li>
+          <li><strong>Check on the server</strong> that the request is allowed (<a href="#server-checks">the next card</a>).</li>
+          <li><strong>If a button "does nothing" online,</strong> ask first: does the client own the Actor this event lives on?</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>Test with one PC</h2></div>
+    <p>You do not need a second computer. <abbr title="Play In Editor">PIE</abbr> (Play In Editor, the green Play button) can fake several players.</p>
+    <ol class="quest" id="pie">
+      <li><strong>Open the Play options.</strong> Click the three dots next to the green Play button in the toolbar.</li>
+      <li><strong>Set Number of Players to 2.</strong> Two game windows will open.</li>
+      <li><strong>Set Net Mode to "Play As Listen Server".</strong> Window 1 is the host, window 2 is a client.</li>
+      <li><strong>Press Play.</strong> Walk around in both windows. You see each other move. You wrote zero code for that.</li>
+      <li><strong>Now try "Play As Client".</strong> Unreal starts a hidden dedicated server in the background and both windows are clients. Bugs that hide in listen mode show up here.</li>
+    </ol>
+    <div class="good"><p><strong>Untick "Run Under One Process"</strong> (same Play options menu) once your first test works. With it on, every window shares one memory space, so a value you forgot to replicate can still look correct. Off, each window is a real separate game. Then turn on <strong>Network Emulation</strong> (Editor Preferences &gt; Level Editor &gt; Play &gt; Multiplayer Options) with the "Bad" profile, to feel real lag. More on the <a href="../online/testing.html">testing page</a>.</p>
+      <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/using-network-emulation-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Using Network Emulation</a> &middot; Netcade video below</span></div>
+    <div class="warn">PIE is a friendly liar. It runs everything on one machine with zero lag. Always test a <a href="08-build-exe.html">packaged build</a> on two real machines before you believe it works.</div>
+  </section>
+
+  <section id="s05">
+    <div class="section-head"><span class="tag">05</span><h2>Quest: make the template co-op</h2></div>
+    <p>Small first win. Two players, one door, both see it open and close.</p>
+    <ol class="quest" id="coop">
+      <li><strong>Start from the First Person or Third Person template</strong> (Blueprint is fine; the door works the same in both). See <a href="06-character.html">Character</a>.</li>
+      <li><strong>Make a door Blueprint</strong> (Actor). In Class Defaults tick <code>Replicates</code>.</li>
+      <li><strong>Add a boolean <code>IsOpen</code></strong>, set Replication to <code>RepNotify</code>. In the generated <code>OnRep_IsOpen</code> function, rotate the door mesh.</li>
+      <li><strong>Make a Blueprint Interface</strong> called <code>BPI_Interactable</code> with one function, <code>Interact</code>. Add it to the door (Class Settings &gt; Interfaces &gt; Add), and in the door's <code>Interact</code> event set <code>IsOpen = NOT IsOpen</code>, so each use opens or closes it. Now anything (doors, chests, levers) can be "used" the same way, with no casting to each type.</li>
+      <li><strong>In your Character</strong>, add an input for "Use": an Input Action <code>IA_Use</code>, mapped to <kbd>E</kbd> in the template's Input Mapping Context. Wire its <strong>Started</strong> pin (once per press). <strong>Triggered</strong> keeps firing every frame while the key is held, so one long press would open and close the door many times. It does a line trace from the camera, 300 cm long, then calls a custom event <code>Server_Use</code> set to <code>Run on Server</code>, passing the hit Actor.</li>
+      <li><strong>On the server, check before you act.</strong> In <code>Server_Use</code>, check the Actor is within reach of this Character, then call <code>Interact</code> on it through the interface. Never trust the client's word blindly. <strong>Get Distance To</strong> measures to the Actor's centre point, not the part you looked at, so use the trace length (300 cm) as the limit, or a little more, never less.</li>
+      <li><strong>Never fail silently.</strong> When the trace hits nothing, or the check says too far, print why (<code>Print String</code> "Nothing to use" / "Too far"). In testing, about 1 press in 4 did nothing when standing at an angle, and without the message it looked like replication was broken.</li>
+      <li><strong>PIE with 2 players, Listen Server.</strong> Open the door from the client window, then press again to close it. Both windows see it swing both ways.</li>
+      <li><strong>Break it on purpose:</strong> untick <code>Replicates</code> on the door and try again. Only the host sees it now. That is replication in one lesson.</li>
+    </ol>
+    <span class="src">Source: this quest was built and run on UE 5.8.4 on 2026-12-03 (First Person template, host and client): the client's press ran on the server and both saw the door; with Replicates off, the client saw nothing. Started vs Triggered: <code>InputTriggers.h</code> in the Enhanced Input plugin ("When no triggers are bound Down ... is the default behavior").</span>
+    <div class="shortcut"><p>The trace and Server_Use live straight in the Character here so you can see everything in one graph. Real projects put them in an <strong>Interaction component</strong> (an Actor Component added to the Character), so any pawn can interact and the Character graph stays small.</p></div>
+    <div class="avoid"><p><strong>"Get All Actors of Class" to find the door</strong>, or <strong>a Multicast to open it</strong>. Both work in a two-player test. The first searches the whole level every time; the second means anyone who joins after the door opened sees it shut.</p></div>
+  </section>
+
+  <section id="s06">
+    <div class="section-head"><span class="tag">06</span><h2>Watch</h2></div>
+    <div class="vids">
+      <div class="vid" data-yt="QAxMezeGykY">
+        <a class="thumb"><img alt="Video thumbnail: replicated variables" loading="lazy"></a>
+        <div class="meta"><span class="title">Multiplayer Replication Part 1: Replicated Variables</span>
+          <span class="facts">Ryan Laley &middot; <span class="ver">UE5</span> &middot; Sep 2026 &middot; 16 min</span>
+          <p class="why">Short, Blueprint-only. Matches <a href="#s03">section 03</a>.</p></div>
+      </div>
+      <div class="vid" data-yt="_woYArcO8xQ">
+        <a class="thumb"><img alt="Video thumbnail: RPCs" loading="lazy"></a>
+        <div class="meta"><span class="title">Multiplayer Replication Part 3: RPCs</span>
+          <span class="facts">Ryan Laley &middot; <span class="ver">UE5</span> &middot; Oct 2026 &middot; 11 min</span>
+          <p class="why">Run on Server, Multicast, Owning Client, shown live.</p></div>
+      </div>
+      <div class="vid" data-yt="vbh6LhUXsQM">
+        <a class="thumb"><img alt="Video thumbnail: play as listen server" loading="lazy"></a>
+        <div class="meta"><span class="title">UE5 Multiplayer Testing Made Easy: Play as Listen Server</span>
+          <span class="facts">Dev-initely Mario &middot; <span class="ver">UE5</span> &middot; Aug 2026 &middot; 5 min</span>
+          <p class="why"><a href="#s04">Section 04</a> as a five-minute video.</p></div>
+      </div>
+      <div class="vid" data-yt="nO71Dgako4o">
+        <a class="thumb"><img alt="Video thumbnail: works in PIE but breaks on dedicated server" loading="lazy"></a>
+        <div class="meta"><span class="title">Works in PIE but breaks on a dedicated server</span>
+          <span class="facts">Netcade &middot; <span class="ver">UE5</span> &middot; Jul 2026 &middot; 8 min</span>
+          <p class="why">The classic traps, explained. Watch after your first co-op test.</p></div>
+      </div>
+      <div class="vid hero" data-yt="mO4xP-gZwZA">
+        <a class="thumb"><img alt="Video thumbnail: full multiplayer beginner course" loading="lazy"></a>
+        <div class="meta"><span class="title">Unreal Engine Multiplayer Tutorial: Full Beginner Course</span>
+          <span class="facts">Zero2GameDev &middot; <span class="ver">UE5</span> &middot; Jul 2026 &middot; 5 h</span>
+          <p class="why">The long one. Do it in chunks, one chapter a day. Tick off the quests above first.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s07">
+    <div class="section-head"><span class="tag">07</span><h2>Check yourself</h2></div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check 1 of 3</p>
+      <p class="q">A client player shoots another player. Who decides if the hit counts?</p>
+      <div class="opts"><button type="button">The shooter's game</button><button type="button" data-ok>The server</button><button type="button">Whoever has the better internet</button></div>
+      <p class="why" hidden>The server is the boss. The shooter's game asks (Run on Server); the server checks and applies damage. This is what stops most cheating.</p>
+    </div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check 2 of 3</p>
+      <p class="q">You put the match timer in the GameMode. Clients show 00:00. Why?</p>
+      <div class="opts"><button type="button">Timers do not replicate</button><button type="button" data-ok>Clients do not have a GameMode</button><button type="button">You forgot Live Coding</button></div>
+      <p class="why" hidden>GameMode only exists on the server. Put shared match info in GameState, which every machine has.</p>
+    </div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check 3 of 3</p>
+      <p class="q">What does "peer to peer" usually mean in Unreal?</p>
+      <div class="opts"><button type="button">Every player is equal, no server</button><button type="button" data-ok>One player hosts as a listen server</button><button type="button">You pay for a cloud server</button></div>
+      <p class="why" hidden>Unreal has no true no-server mode. "P2P" = one player's game is the server, often reached through a Steam or Epic relay.</p>
+    </div>
+  </section>
+
+  <section id="s08">
+    <div class="section-head"><span class="tag">08</span><h2>Official docs (UE 5.8)</h2></div>
+    <ul class="links">
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/networking-overview-for-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Networking overview</a><span class="src">epic</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/replicate-actor-properties-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Replicate Actor properties</a> &middot; <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/actor-owner-and-owning-connection-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Actor owner and owning connection</a><span class="src">epic</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/remote-procedure-calls-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Remote procedure calls (RPCs)</a><span class="src">epic</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/testing-multiplayer-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Testing multiplayer</a><span class="src">epic</span></li>
+    </ul>
+    <details class="deeper"><summary>RepNotify: Blueprint and C++ behave differently</summary><div>
+      <p>In <strong>Blueprint</strong>, setting a RepNotify variable on the server also runs the <code>OnRep</code> function on the server. In <strong>C++</strong>, <code>OnRep_</code> functions run only on clients, so the server must call it itself if it needs the same effect. This trips up everyone who moves door logic from Blueprint to C++.</p>
+    </div></details>
+    <details class="deeper"><summary>What is Iris? (skip for now)</summary><div>
+      <p><strong>Iris</strong> is Epic's newer replication system, built to handle many more objects. In UE 5.8 its plugin is marked <strong>Beta</strong>. Everything on this page works without it, and most tutorials do not use it. Learn the classic system first; Iris uses the same ideas. <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/iris-replication-system-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Iris docs</a>.</p>
+    </div></details>
+  </section>
+
+  <section id="s09">
+    <div class="section-head"><span class="tag">09</span><h2>On a team</h2></div>
+    <div class="topic" id="server-checks">
+      <p class="grade">TOPIC</p>
+      <h3>Check every client request on the server</h3>
+      <p class="rule">A "Run on Server" event is a request. The server checks it and may say no.</p>
+      <div class="qpanel" id="server-checks-what" data-tab="What?">
+        <p>When a client calls a Run on Server event, the server receives the inputs the client chose. The server checks them (is the door close enough? is the ability off cooldown? does the player own it?) before it does anything.</p>
+      </div>
+      <div class="qpanel" id="server-checks-why" data-tab="Why?">
+        <p><strong>Cheating.</strong> A cheater edits their own copy of the game and sends any value they like. Whatever the server accepts without checking, the cheater controls: open any door in the level, fire with no cooldown, claim any item. The client is the one machine the server cannot trust. The server is the only copy of the game you control, so the check belongs there.</p>
+        <p>Unreal builds the idea in. Epic says that in C++, if a server RPC "fails validation, the calling client is disconnected."</p>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/remote-procedure-calls-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, RPCs</a> ("If a server RPC fails validation, the calling client is disconnected.")</span>
+      </div>
+      <div class="qpanel" id="server-checks-how" data-tab="How?">
+        <p><strong>Blueprint.</strong> At the top of your <code>Server_Use</code> event, before it does anything, add Branches that stop the event if a check fails:</p>
+        <ul class="hud-list">
+          <li><strong>Is it real?</strong> Is the Actor input valid (the <code>Is Valid</code> node)?</li>
+          <li><strong>Distance.</strong> <strong>Get Distance To</strong> the target is under your reach (say 300 cm, the trace length, as in the <a href="#s05">door quest</a>). Allow a little extra: honest players have lag, and the distance is measured to the target's centre, not the spot they looked at.</li>
+          <li><strong>Cooldown.</strong> Keep a <code>LastUseTime</code> variable on the server. Compare it with <strong>Get Time Seconds</strong>. Too soon: stop.</li>
+          <li><strong>Permission.</strong> Does this player have the key, the ammo, the right team?</li>
+        </ul>
+        <p><strong>C++</strong> adds a second layer, the validation function:</p>
+<pre><code>UFUNCTION(Server, Reliable, WithValidation)
+void Server_Use(AActor* Target);
+
+// Obviously bad input: the client is disconnected.
+bool AMyChar::Server_Use_Validate(AActor* Target)
+{
+  return Target != nullptr;
+}
+
+// Plausible input that is not allowed: just ignore it.
+void AMyChar::Server_Use_Implementation(AActor* Target)
+{
+  if (GetDistanceTo(Target) &gt; 300.f) { return; }
+  // ... do the use
+}</code></pre>
+        <p>Use <code>_Validate</code> for input that can never be honest (a null pointer, a negative amount). Use a plain <code>return</code> for "too far" and "too soon": lag can make an honest player fail those, and a disconnect would be unfair.</p>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/remote-procedure-calls-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, RPCs</a> ("mark a server RPC with the WithValidation", "_Validate appended to the end of the function name") &middot; <code>WithValidationSpecifier</code> in <code>UhtFunctionSpecifiers.cs</code>, <code>GetDistanceTo</code> in <code>Actor.h</code> and <code>GetTimeSeconds</code> in <code>GameplayStatics.h</code> read in the 5.8.4 source</span>
+      </div>
+      <div class="qpanel" id="server-checks-who" data-tab="Alone / joining / starting">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Do it anyway. It is one habit, it costs five minutes per RPC, and when you add a public server or a friend who tinkers, nothing needs rewriting.</td></tr>
+          <tr><th>JOINING</th><td>Expect the review rule "never trust the client". When you review a change, find each Run on Server event and ask: "What stops a client sending any value here?" Say so in the review if the answer is nothing.</td></tr>
+          <tr><th>STARTING</th><td>
+            <p>Make it a written rule. In <code>STANDARDS.md</code> (the team-rules file from <a href="01-version.html#upgrade-who">page 01</a>):</p>
+<pre><code>## Networking
+- Every Run on Server event checks its inputs first:
+  valid, distance, cooldown, permission.
+- Server RPCs in C++ use WithValidation.</code></pre>
+            <p>Then add the question to the pull request checklist. GitHub fills a new pull request with the text of <code>.github/pull_request_template.md</code>:</p>
+<pre><code>- [ ] Every new Run on Server event checks its inputs on the server.</code></pre>
+            <p>Pull requests are explained in <a href="../team/source-control.html#review">the source control page</a>.</p>
+          </td></tr>
+        </tbody></table>
+        <span class="src">Source: <a href="https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/creating-a-pull-request-template-for-your-repository" target="_blank" rel="noopener">GitHub Docs, pull request templates</a> ("project contributors will automatically see the template's contents")</span>
+      </div>
+    </div>
+
+    <div class="topic" id="team-test-pass">
+      <p class="grade">TOPIC</p>
+      <h3>Testing online as a team</h3>
+      <p class="rule">Before every playtest, run a written test pass on a packaged build on real machines. Do not trust the editor.</p>
+      <div class="qpanel" id="team-test-pass-what" data-tab="What?">
+        <p>A <strong>test pass</strong> is a short written list of things somebody does, in order, on the build you are about to hand to testers. It is the same list every time.</p>
+      </div>
+      <div class="qpanel" id="team-test-pass-why" data-tab="Why?">
+        <p>Play In Editor hides bugs. The engine's own comment on the "Run Under One Process" setting says the windows share one instance of Unreal and "will load much faster, but has potential to have more issues". It also has zero network lag (the <a href="#s04">warning in section 04</a>). So a value you forgot to replicate can look fine, and the bug appears when a teammate hits it.</p>
+        <p>Builds must match too. The engine builds its network version from the project name and the Project Version (<a href="08-build-exe.html#build-numbers-how">page 08</a>), so a tester on an old build may not connect, or may misbehave in confusing ways. Naming builds and checking the number takes seconds.</p>
+        <span class="src">Source: <code>LevelEditorPlaySettings.h</code> (the <code>RunUnderOneProcess</code> comment) and <code>NetworkVersion.cpp</code> in the 5.8.4 install</span>
+      </div>
+      <div class="qpanel" id="team-test-pass-how" data-tab="How?">
+        <ol>
+          <li><strong>Climb the ladder</strong> on <a href="../online/testing.html#s01">the testing page</a>: 2 players Listen Server, then untick Run Under One Process, then Play As Client, then Network Emulation on, then a packaged build run twice.</li>
+          <li><strong>Turn on lag:</strong> Editor Preferences &gt; Level Editor &gt; Play &gt; Multiplayer Options &gt; <strong>Enable Network Emulation</strong>, profile "Bad" (the label is in the engine source: "Enable Network Emulation").</li>
+          <li><strong>Then two real PCs:</strong> the <a href="../online/testing.html#s03">two-PC test quest</a>. Same build on both.</li>
+          <li><strong>Late join:</strong> join after a door is open and a pickup is taken. The newcomer must see both. This catches Multicast-for-state (<a href="#state-vs-multicast">card above</a>).</li>
+          <li><strong>Write down</strong> the build number and every "only I saw that".</li>
+        </ol>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/using-network-emulation-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Using Network Emulation</a> &middot; menu labels ("Play As Client", "Enable Network Emulation") read in the 5.8.4 source (<code>LevelEditorPlaySettings.h</code>, <code>LevelEditorPlayNetworkEmulationSettings.h</code>)</span>
+      </div>
+      <div class="qpanel" id="team-test-pass-who" data-tab="Alone / joining / starting">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Run the ladder (steps 1 to 4) before you send a build to a friend. Ask them for the build number they ran when they report a bug.</td></tr>
+          <tr><th>JOINING</th><td>Ask for the team's test pass and do it before you say a networked change is finished. In a <a href="../team/bug-reports.html#good-report">bug report</a>, give the build number and what you did.</td></tr>
+          <tr><th>STARTING</th><td>
+            <p>Write the pass into the repository, for example <code>docs/test-pass.md</code>, and agree: <strong>no playtest without the pass.</strong> Start from this:</p>
+<pre><code># Test pass (run on the packaged build, before every playtest)
+Build number: ______   Tester: ______
+[ ] Host starts, client joins (two real PCs, same build)
+[ ] Both players move, see each other
+[ ] Use the door / pick up an item: both see it
+[ ] Late joiner sees the door open and the item gone
+[ ] Network Emulation "Bad": nothing breaks, no rubber-banding
+[ ] Host quits: client returns to the menu
+Notes: ______</code></pre>
+            <p>Say who runs it (a named person, or whoever made the build) and that the build number goes in every <a href="../team/bug-reports.html#report-build-number">bug report</a>.</p>
+          </td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <div class="career"><p>Networking is the skill Unreal job posts ask about most for gameplay roles. Rung 2 of the <a href="12-ship-and-career.html">project ladder</a> (a working co-op game plus a write-up of one replication bug you fixed) is your proof.</p></div>
+
+  <div class="remember"><ol>
+    <li>One server, always. It decides; clients ask.</li>
+    <li>Tick <code>Replicates</code> to share an Actor. Use RepNotify to react, Run on Server to ask.</li>
+    <li>GameMode lives on the server only. Shared info goes in GameState.</li>
+  </ol></div>
+
+  <nav class="pager" aria-label="Previous and next page">
+    <a class="prev" href="08-build-exe.html"><span>&larr; previous</span>08 Build the .exe</a>
+    <a class="next" href="10-online-options.html"><span>next &rarr;</span>10 Pick an online service</a>
+  </nav>
+  </main>
+
+  <footer><span>Unreal caveman guide &middot; UE 5.8.4 &middot; checked 2026-11-28</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>

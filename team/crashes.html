@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>When it crashes — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="team-crashes" data-side="1">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / team / <span class="crumb-current">crashes</span></div>
+    <div class="topbar-right"><span class="page-prog"></span><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Topic page &middot; used by pages <a href="../learn/03-ide.html">03</a>, <a href="../learn/08-build-exe.html">08</a> and <a href="../online/after-launch.html">after launch</a> &middot; about 20 min</p>
+    <h1>When it crashes</h1>
+    <p class="lede">A <strong>crash</strong> is when the game or the editor closes because of an error it cannot recover from. It will happen, to you and to your players. This page is how to find out why, what to save so a crash from a player's PC can still be fixed, and what to set up on day one.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li><strong>A crash leaves evidence on disk:</strong> a log file and a folder with a crash snapshot. Look there first.</li>
+    <li><strong>Keep the symbol files (.pdb) of every build you hand out.</strong> Without them a crash report is only numbers.</li>
+    <li><strong>Turn the crash reporter on before outside people play,</strong> and decide where its reports go.</li>
+  </ul></div>
+
+  <main id="main">
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>Find out what happened</h2></div>
+
+    <div class="topic" id="read-crash">
+      <p class="grade">TOPIC</p>
+      <h3>Reading a crash</h3>
+      <p class="rule">Open the log and the newest crash folder before you guess.</p>
+      <div class="qpanel" id="read-crash-what" data-tab="What?">
+        <p>Every Unreal run writes a <strong>log</strong>, a text file of what the engine did. When it crashes, it also writes a <strong>crash folder</strong>. In your project that is:</p>
+        <ul class="hud-list">
+          <li><code>Saved/Logs/MyGame.log</code>: the log, named after your project. Older logs are kept as copies with <code>-backup-</code> and a date in the name.</li>
+          <li><code>Saved/Crashes/&lt;a long ID&gt;/</code>: one folder per crash. It holds <code>UEMinidump.dmp</code> (a <strong>minidump</strong>: a small snapshot of the program at the moment it crashed) and <code>CrashContext.runtime-xml</code>.</li>
+        </ul>
+        <p>If the crash reporter is not part of the build, Windows shows a message box: "The ... has crashed and will close", with the error text inside.</p>
+        <span class="src">Source: <code>GenericPlatformOutputDevices.cpp</code> (log named after the project), <code>OutputDeviceFile.cpp</code> (<code>-backup-</code> copies), <code>Paths.cpp</code> (<code>Saved/Logs/</code>), <code>GenericPlatformCrashContext.cpp</code> (<code>Saved/Crashes/&lt;ID&gt;</code>, <code>UEMinidump.dmp</code>, <code>CrashContext.runtime-xml</code>) and <code>WindowsPlatformCrashContext.cpp</code> (the message box, shown when the crash reporter did not run), UE 5.8.4 install &middot; Epic, <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/crash-reporting-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Crash Reporting</a> (reports are stored in the project's <code>Saved/Crashes</code> folder)</span>
+      </div>
+      <div class="qpanel" id="read-crash-why" data-tab="Why?">
+        <p>The end of the log says what the engine was doing and often names the error. Guessing instead means hours of "maybe it is the new weapon". The folder is also exactly what you attach when you ask someone else for help, or when a player sends you their crash.</p>
+      </div>
+      <div class="qpanel" id="read-crash-how" data-tab="How?">
+        <ol>
+          <li>Open <code>Saved/Logs/MyGame.log</code> in a text editor and go to the <strong>bottom</strong>. Search backwards for <code>Fatal error:</code> or <code>Assertion failed:</code>. These are the engine's own words for the error.</li>
+          <li>Copy those lines and the few before them. Search the exact text on the web, or paste it into your question.</li>
+          <li>Open the newest folder in <code>Saved/Crashes</code>. That is the one for the crash you just had. The stack of function calls is inside the <code>.dmp</code> (next card).</li>
+          <li>Write down the <a href="../learn/08-build-exe.html#build-numbers">build number</a> next to it. A crash with no build number cannot be matched to code later.</li>
+        </ol>
+        <p>On a player's PC the folder is <code>Saved\Crashes</code> under their local AppData folder (Epic's wording), so ask them to zip it.</p>
+        <span class="src">Source: the strings <code>Fatal error:</code> and <code>Assertion failed:</code> are in <code>LogMacros.cpp</code> and <code>AssertionMacros.cpp</code> (UE 5.8.4 install) &middot; Epic, <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/crash-reporting-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Crash Reporting</a> ("Saved\Crashes folder under the user's local AppData")</span>
+      </div>
+      <div class="qpanel" id="read-crash-who" data-tab="Alone / joining / starting">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>After every crash, spend two minutes on the bottom of the log before you change anything.</td></tr>
+          <tr><th>JOINING</th><td>Do not just say "it crashed". Attach the log and the newest <code>Saved/Crashes</code> folder (zipped), and the build number, to the ticket (<a href="bug-reports.html">bug reports</a>).</td></tr>
+          <tr><th>STARTING</th><td>Write the crash checklist into <code>STANDARDS.md</code>: "Crash report = build number + <code>Saved/Logs</code> log + zipped <code>Saved/Crashes</code> folder + what you were doing". Everyone follows it, so every crash arrives complete.</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <div class="topic" id="call-stack">
+      <p class="grade">TOPIC</p>
+      <h3>The call stack in Visual Studio or Rider</h3>
+      <p class="rule">The call stack is the list of functions that were running when it crashed. Read it from the top.</p>
+      <div class="qpanel" id="call-stack-what" data-tab="What?">
+        <p>A <strong>call stack</strong> lists the function calls that were active at one moment: the function that was running is on top, the one that called it is below, and so on. A <strong>debugger</strong> is the part of Visual Studio or Rider that stops your program and shows you this. A <strong>breakpoint</strong> is a line where you ask it to stop.</p>
+        <span class="src">Source: <a href="https://learn.microsoft.com/en-us/visualstudio/debugger/how-to-use-the-call-stack-window?view=vs-2022" target="_blank" rel="noopener">Microsoft, View the call stack in the debugger</a> (the window "shows the order in which methods and functions are getting called")</span>
+      </div>
+      <div class="qpanel" id="call-stack-why" data-tab="Why?">
+        <p>The top line is where it crashed. The lines below say <em>how it got there</em>, and that is usually where your bug is: the crash may be in an engine function that was given a bad pointer by your code three frames lower.</p>
+      </div>
+      <div class="qpanel" id="call-stack-how" data-tab="How?">
+        <p><strong>Case 1: it just crashed on your PC and you have the dump.</strong> In Visual Studio:</p>
+        <ol>
+          <li><strong>File &gt; Open &gt; File</strong>, pick <code>UEMinidump.dmp</code> from the crash folder.</li>
+          <li>In the <strong>Minidump File Summary</strong> window click <strong>Debug with Native Only</strong> (your game is C++, so "native").</li>
+          <li>Open the stack: <strong>Debug &gt; Windows &gt; Call Stack</strong> (Ctrl+Alt+C).</li>
+        </ol>
+        <p>For the stack to show real names, Visual Studio needs the exe and the <code>.pdb</code> files of <em>that exact build</em> (<a href="#symbols">symbols card</a>).</p>
+        <p><strong>Case 2: you can make it crash again.</strong> Run the editor from your IDE with F5 (<a href="../learn/03-ide.html">page 03</a>), or start the game and use <strong>Debug &gt; Attach to Process</strong> (Ctrl+Alt+P) and pick it. When it stops at an error or a breakpoint, open the Call Stack window. Double-click a line to jump to that frame's code and variables.</p>
+        <p><strong>Rider:</strong> most debugging happens in its Debug window (Alt+5). Attach to Process is on Ctrl+Alt+F5.</p>
+        <span class="src">Source: Microsoft, <a href="https://learn.microsoft.com/en-us/visualstudio/debugger/using-dump-files?view=vs-2022" target="_blank" rel="noopener">Use dump files in the debugger</a> ("File &gt; Open &gt; File", "Debug with Native Only", "exactly match the version and build"), <a href="https://learn.microsoft.com/en-us/visualstudio/debugger/how-to-use-the-call-stack-window?view=vs-2022" target="_blank" rel="noopener">View the call stack</a> ("Windows &gt; Call Stack" or ctrl+alt+C; double-click a frame to switch to it) and <a href="https://learn.microsoft.com/en-us/visualstudio/debugger/attach-to-running-processes-with-the-visual-studio-debugger?view=vs-2022" target="_blank" rel="noopener">Attach to running processes</a> (<strong>Debug &gt; Attach to Process</strong>, Ctrl+Alt+P) &middot; JetBrains, <a href="https://www.jetbrains.com/help/rider/Debugging_Code.html" target="_blank" rel="noopener">Rider debugging</a> (Debug window Alt+5; "Attach to Process" shortcut Ctrl+Alt+F5)</span>
+      </div>
+      <div class="qpanel" id="call-stack-who" data-tab="Alone / joining / starting">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Read the top five lines of the stack and look for a function that is yours. That is where to start.</td></tr>
+          <tr><th>JOINING</th><td>If the crash is in code you do not know, copy the top lines of the stack into the ticket and ask the owner of that code. Do not "fix" it by guessing.</td></tr>
+          <tr><th>STARTING</th><td>Check that every programmer's IDE can open a dump: Visual Studio with the C++ workload from <a href="../learn/02-install.html">page 02</a>, and a place to find symbols (next card). Do a drill once: crash a Development build on purpose (see the finish line) and have each person open the dump.</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>Plan for crashes you cannot see</h2></div>
+
+    <div class="topic" id="symbols">
+      <p class="grade">TOPIC</p>
+      <h3>Keep the debug symbols of every build</h3>
+      <p class="rule">Save the .pdb files of every build you give to anyone, named by build number.</p>
+      <div class="qpanel" id="symbols-what" data-tab="What?">
+        <p>A <strong>.pdb file</strong> (also called a <strong>symbol file</strong>) links the machine code in your exe to your source: function names, file names and line numbers. It is made when you build, and it is separate from the exe.</p>
+        <span class="src">Source: <a href="https://learn.microsoft.com/en-us/visualstudio/debugger/specify-symbol-dot-pdb-and-source-files-in-the-visual-studio-debugger?view=vs-2022" target="_blank" rel="noopener">Microsoft, Symbol / PDB files in the Visual Studio debugger</a> (".pdb" files "map identifiers and statements in your project's source code" to the compiled app)</span>
+      </div>
+      <div class="qpanel" id="symbols-why" data-tab="Why?">
+        <p>Without the matching <code>.pdb</code>, a crash stack is addresses and nothing else: Visual Studio shows "no symbols loaded" and warns that frames "may be incorrect and/or missing". And "matching" is strict: the debugger loads only the <code>.pdb</code> files that exactly match the ones made when the app was built. Rebuild tomorrow and today's <code>.pdb</code> no longer fits yesterday's exe.</p>
+        <p>So the symbols of build 0.3.147 must be kept <em>when 0.3.147 is made</em>. You cannot recreate them later.</p>
+        <span class="src">Source: Microsoft, <a href="https://learn.microsoft.com/en-us/visualstudio/debugger/specify-symbol-dot-pdb-and-source-files-in-the-visual-studio-debugger?view=vs-2022" target="_blank" rel="noopener">Symbol / PDB files</a> ("only loads .pdb files that exactly match") and <a href="https://learn.microsoft.com/en-us/visualstudio/debugger/how-to-use-the-call-stack-window?view=vs-2022" target="_blank" rel="noopener">View the call stack</a> ("Frames below may be incorrect and/or missing, no symbols loaded")</span>
+      </div>
+      <div class="qpanel" id="symbols-how" data-tab="How?">
+        <ol>
+          <li><strong>Make the packager copy the debug files.</strong> Project Settings &gt; Packaging: tick <strong>Include Debug Files in Shipping Builds</strong>. When it is off, packaging a Shipping build adds <code>-nodebuginfo</code>, which means "do not copy debug files to the stage".</li>
+          <li><strong>Package the build</strong> as on <a href="../learn/08-build-exe.html">page 08</a>.</li>
+          <li><strong>Copy the <code>.pdb</code> files</strong> out of the packaged folder (search it for <code>*.pdb</code>) into a folder named with the <a href="../learn/08-build-exe.html#build-numbers">build number</a>, for example <code>Symbols/0.3.147/</code>.</li>
+          <li><strong>Store that folder with the build</strong>, in the same place you keep the zip. It is not source code, so it does not go into Git.</li>
+        </ol>
+        <p>The copy of the game you give to players does not need the <code>.pdb</code> files. Yours does.</p>
+        <span class="src">Source: the label comes from <code>ProjectPackagingSettings.h</code> (<code>meta = (DisplayName = "Include Debug Files in Shipping Builds")</code>, "debug files will be included in staged shipping builds"); the <code>-nodebuginfo</code> rule from <code>TurnkeySupportModule.cpp</code> and its help text from <code>ProjectParams.cs</code> ("do not copy debug files to the stage"), UE 5.8.4 install. The folder name and the "does not need them" advice are this guide's, not Epic's.</span>
+      </div>
+      <div class="qpanel" id="symbols-who" data-tab="Alone / joining / starting">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Before you send a build to anyone, copy its <code>.pdb</code> files into <code>Symbols/&lt;build number&gt;/</code>. It takes a minute and saves a mystery later.</td></tr>
+          <tr><th>JOINING</th><td>Ask where the team keeps symbols and how to point your Visual Studio at them (Tools &gt; Options &gt; Debugging &gt; Symbols). Never delete an old symbols folder.</td></tr>
+          <tr><th>STARTING</th><td>
+            <p>Make symbol archiving a step of the build, not a thing people remember. Write it into <code>STANDARDS.md</code>:</p>
+<pre><code>## Symbols
+- Packaging setting "Include Debug Files in Shipping Builds" is ON on the build machine.
+- After each build the .pdb files are copied to Symbols/MAJOR.MINOR.BUILD/.
+- Symbols are kept for every build ever given to a tester or a player.
+- Nobody deletes a Symbols folder.</code></pre>
+            <p>The <a href="../learn/08-build-exe.html#build-numbers-who">build number card</a> says who makes official builds: this step belongs to them. If the build runs from a script (<a href="../learn/11-ci-cd.html">page 11</a>), add the copy as a step there.</p>
+          </td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <div class="topic" id="crash-reporting">
+      <p class="grade">TOPIC</p>
+      <h3>Crash reports from players</h3>
+      <p class="rule">Turn on Unreal's crash reporter and send its reports to a service that can read them.</p>
+      <div class="qpanel" id="crash-reporting-what" data-tab="What?">
+        <p>The <strong>Crash Report Client</strong> is a small program that starts when the game crashes. It asks the player for an optional comment and sends the crash report. A report holds a crash ID, the error and call stacks, system and build details, any comments the player wrote, and the log output at the moment of the crash.</p>
+        <p>Epic does not give you a place to receive these reports. You pick one.</p>
+        <span class="src">Source: Epic, <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/crash-reporting-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Crash Reporting</a> ("prompts users to provide optional comments and submit the crash report", "The log output at the moment of the crash")</span>
+      </div>
+      <div class="qpanel" id="crash-reporting-why" data-tab="Why?">
+        <p>Hunting for a log file on a stranger's PC is a lot to ask of a player. With a reporter, each crash arrives with the evidence attached, and a server that collects them lets you read them all in one place.</p>
+        <p>Epic's page says the engine does not include a crash report server: you must set one up, or use a service. It lists Backtrace, BugSplat and Sentry as services commonly used in the Unreal community.</p>
+        <span class="src">Source: Epic, <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/crash-reporting-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Crash Reporting</a> ("commonly used within the UE community"; the page says you must set up a server that receives reports and symbolicates them: reads the numbers back into function names)</span>
+      </div>
+      <div class="qpanel" id="crash-reporting-how" data-tab="How?">
+        <ol>
+          <li><strong>Include it in the game.</strong> Packaged games do not contain the Crash Report Client by default. Project Settings &gt; Packaging &gt; expand <strong>Advanced</strong> &gt; tick <strong>Include Crash Reporter</strong>. The same setting in <code>Config/DefaultGame.ini</code>:
+<pre><code>IncludeCrashReporter=True</code></pre></li>
+          <li><strong>Say where reports go.</strong> In <code>Config/DefaultEngine.ini</code>, section <code>[CrashReportClient]</code>, set <code>DataRouterUrl</code> to the address of your server or service (empty by default).</li>
+          <li><strong>Pick the receiving side.</strong> One example: Sentry's own page says its Unreal SDK "automatically captures crashes" on Windows (from UE 5.2), is "officially supported for the three latest UE versions", and has an "Upload debug symbols automatically" option, because it "requires debug information files to symbolicate crashes". That ties straight back to the <a href="#symbols">symbols card</a>. Backtrace and BugSplat are the other two Epic names.</li>
+          <li><strong>Test it</strong> once before anyone outside plays (finish line below).</li>
+        </ol>
+        <span class="src">Source: Epic, <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/crash-reporting-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Crash Reporting</a> (Project &gt; Packaging, Advanced, "Include Crash Reporter"; <code>IncludeCrashReporter=True</code>; "By default, the Crash Reporter Client is not included with packaged games"; <code>DataRouterUrl</code> in <code>DefaultEngine.ini</code> under <code>[CrashReportClient]</code>) &middot; Sentry, <a href="https://docs.sentry.io/platforms/unreal/" target="_blank" rel="noopener">Unreal Engine</a> &middot; the default <code>IncludeCrashReporter=False</code> read in <code>Engine/Config/BaseGame.ini</code>, 5.8.4 install</span>
+      </div>
+      <div class="qpanel" id="crash-reporting-who" data-tab="Alone / joining / starting">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Tick <strong>Include Crash Reporter</strong> before you send a build to friends. Even without a server, a crash leaves a <code>Saved\Crashes</code> folder on their PC that they can zip and send you.</td></tr>
+          <tr><th>JOINING</th><td>Never switch it off to "get rid of the popup". Ask where the reports go and who reads them.</td></tr>
+          <tr><th>STARTING</th><td>
+            <p>Decide the receiving service before your first outside playtest, and write it down:</p>
+<pre><code>## Crash reports
+- Include Crash Reporter: ON (DefaultGame.ini).
+- DataRouterUrl: [our service address] (DefaultEngine.ini).
+- Symbols for every build are uploaded or archived BEFORE the build goes out.
+- Owner of the crash inbox: [name]. Checked every [day].</code></pre>
+            <p>Keys and addresses for a service are secrets: keep them out of the repository, as in the <a href="../learn/11-ci-cd.html#ci-secrets">CI secrets card</a>.</p>
+          </td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>Starting the project yourself: day one</h2></div>
+    <p>If the project is yours, the rules are yours to set. Each line opens the card's "starting" tab.</p>
+    <ul class="hud-list">
+      <li><a href="#read-crash-who">Write the crash checklist</a>: build number, log, zipped crash folder.</li>
+      <li><a href="#call-stack-who">Check everyone can open a dump</a> in their IDE.</li>
+      <li><a href="#symbols-who">Make symbol archiving a build step</a>, by build number.</li>
+      <li><a href="#crash-reporting-who">Pick where crash reports go</a> before the first outside playtest.</li>
+    </ul>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>Check yourself</h2></div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check 1 of 2</p>
+      <p class="q">A player's crash report shows only long numbers where function names should be. What is missing?</p>
+      <div class="opts"><button type="button">A newer engine version</button><button type="button" data-ok>The .pdb files of that exact build</button><button type="button">A bigger log file</button></div>
+      <p class="why" hidden>The .pdb files map addresses to names. They must exactly match the build that crashed, so you keep them for every build you hand out.</p>
+    </div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check 2 of 2</p>
+      <p class="q">Your packaged game crashes on a friend's PC. Which folder do you ask them to send?</p>
+      <div class="opts"><button type="button">Content</button><button type="button" data-ok>Saved\Crashes (zipped)</button><button type="button">Intermediate</button></div>
+      <p class="why" hidden>Each crash gets its own folder under Saved\Crashes, with the minidump and the crash details. Ask for the log from Saved\Logs too, and tell them to include the build number.</p>
+    </div>
+  </section>
+
+  <section id="s05">
+    <div class="section-head"><span class="tag">05</span><h2>Finish line</h2></div>
+    <ol class="quest" id="finish">
+      <li><strong>Crash a Development build on purpose.</strong> Package one (<a href="../learn/08-build-exe.html#s02">page 08</a>), run it, press ` and type <code>debug crash</code>. Then open the newest folder in <code>Saved/Crashes</code> and find <code>UEMinidump.dmp</code>. Tick when you have the file in front of you.</li>
+    </ol>
+    <p>The command is in the engine source: <code>debug crash</code> logs "Crashing the gamethread at your request". Do it only in a test project, never in the editor with unsaved work. If the console says the command is unknown, the build has the console stripped: package in the Development configuration.</p>
+  </section>
+
+  <div class="career"><p>"Set up crash reporting with symbols archived per build number, so a player's crash could be traced to a line of code" shows you have thought about the game after launch. Most beginner projects stop at the Package button.</p></div>
+
+  <div class="remember"><ol>
+    <li>After a crash, read the bottom of the log and open the newest <code>Saved/Crashes</code> folder.</li>
+    <li>Keep the <code>.pdb</code> files of every build you hand out, in a folder named by build number.</li>
+    <li>Tick Include Crash Reporter, set <code>DataRouterUrl</code>, and know who reads the reports.</li>
+  </ol></div>
+
+  <nav class="pager" aria-label="Previous and next page">
+    <a class="prev" href="../learn/08-build-exe.html"><span>&larr; back to</span>08 Build the .exe</a>
+    <a class="next" href="../learn/09-multiplayer.html"><span>next &rarr;</span>09 Multiplayer basics</a>
+  </nav>
+  </main>
+  <footer><span>Unreal caveman guide &middot; UE 5.8.4 &middot; checked 2026-12-01</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>

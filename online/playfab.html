@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlayFab Multiplayer Servers — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="online-playfab">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / online / <span class="crumb-current">playfab</span></div>
+    <div class="topbar-right"><span class="page-prog"></span><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Online &middot; free evaluation, then per VM-hour &middot; difficulty 4 of 5 &middot; a weekend</p>
+    <h1>PlayFab Multiplayer Servers</h1>
+    <p class="lede">Microsoft's game backend on Azure. Servers, plus player login, lobbies, matchmaking and player data in one place.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li><strong>PlayFab account &gt; Studio &gt; Title.</strong> The <strong>Title ID</strong> is your game's address in PlayFab.</li>
+    <li>The <strong>GSDK</strong> plugin (Game Server SDK: Microsoft's kit for game servers) lets your Unreal server talk to PlayFab (Blueprint and C++ APIs). The PlayFab Marketplace plugin handles player login on clients.</li>
+    <li>Test locally with the <strong>Local Multiplayer Agent</strong>, upload the server build, request servers. Shut them down after testing.</li>
+  </ul></div>
+
+  <main id="main">
+  <div class="sw"><div class="plus"><h4>STRONG</h4><ul><li>Login, player data, lobbies, matchmaking and servers together</li><li>Free evaluation server hours</li><li>Standby servers and Dynamic Standby for traffic spikes</li><li>Windows or Linux servers</li></ul></div>
+    <div class="minus"><h4>WEAK</h4><ul><li>Source-built engine needed for servers</li><li>Many moving parts in one portal</li><li>One thorough current Unreal walkthrough exists; few others</li><li>Billing is per VM-hour even when quiet, unless you scale standby down</li></ul></div></div>
+
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>Quest: PlayFab servers end to end</h2></div>
+    <ol class="quest" id="pf">
+      <li><strong>Create a PlayFab account</strong> at <a href="https://developer.playfab.com/" target="_blank" rel="noopener">developer.playfab.com</a>, then a Studio and a Title. Note the <strong>Title ID</strong>. Make one Title for development and another for production.</li>
+      <li><strong>Prerequisites:</strong> source-built UE and a Server target (<a href="dedicated-server.html">dedicated server page</a>).</li>
+      <li><strong>Install the <a href="https://learn.microsoft.com/en-us/gaming/playfab/multiplayer/servers/server-sdks/unreal-gsdk" target="_blank" rel="noopener">PlayFab GSDK plugin</a></strong> into the project and call its "ready for players" step when the server starts.</li>
+      <li><strong>Package the server</strong> (Windows or Linux) and test it with the <strong>Local Multiplayer Agent</strong>, which pretends to be PlayFab on your PC.</li>
+      <li><strong>Upload the build</strong> in the <a href="https://developer.playfab.com/" target="_blank" rel="noopener">PlayFab portal</a>, pick a VM size and regions, set the number of standby servers.</li>
+      <li><strong>Client:</strong> install the <a href="https://learn.microsoft.com/en-us/gaming/playfab/sdks/unreal/quickstart" target="_blank" rel="noopener">PlayFab Marketplace plugin</a>, set the Title ID, log the player in, request a multiplayer server, connect to the IP and port returned.</li>
+      <li><strong>Set standby to zero / shut down</strong> after testing.</li>
+    </ol>
+    <div class="good"><p><strong>Standby servers</strong> are servers already running and waiting, so players do not wait for one to boot. <strong>Dynamic Standby</strong> (off by default) raises the number automatically when they get used up quickly. That is your answer to "what if many players show up at once".</p>
+      <span class="src">Source: <a href="https://learn.microsoft.com/en-us/gaming/playfab/multiplayer/servers/dynamic-standby" target="_blank" rel="noopener">Microsoft, Dynamic standby</a></span></div>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>Money</h2></div>
+    <p>Free evaluation capacity measured in core-hours (Microsoft's example: 750 hours on a single-core VM). After that, per VM-hour (a VM, virtual machine, is a rented cloud computer) by size and region; Microsoft's own example is about $0.25/hour for a D2v2 in US West.</p>
+    <div class="team"><p><strong>Standby servers are billed while they wait for players.</strong> The budget alert to set first, and who may spend, are on <a href="after-launch.html#cost-who">the cloud cost control card</a>.</p></div>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>Watch</h2></div>
+    <div class="vids">
+      <div class="vid hero" data-yt="0Wb86yi3Pgs">
+        <a class="thumb"><img alt="Video thumbnail: PlayFab dedicated server guide" loading="lazy"></a>
+        <div class="meta"><span class="title">Complete Step-By-Step Dedicated Server Guide: PlayFab and Unreal</span>
+          <span class="facts">TheMainStark &middot; <span class="ver">UE 5.7 source</span> &middot; Aug 2026 &middot; 1 h 20 min</span>
+          <p class="why">Every step of the quest, including packaging errors and shutting servers down.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>Official sources</h2></div>
+    <ul class="links">
+      <li><a href="https://learn.microsoft.com/en-us/gaming/playfab/multiplayer/servers/server-sdks/unreal-gsdk" target="_blank" rel="noopener">Unreal GSDK</a> &middot; <a href="https://learn.microsoft.com/en-us/gaming/playfab/sdks/unreal/quickstart" target="_blank" rel="noopener">PlayFab Unreal SDK quickstart</a><span class="src">microsoft</span></li>
+      <li><a href="https://learn.microsoft.com/en-us/gaming/playfab/multiplayer/servers/billing-for-thunderhead" target="_blank" rel="noopener">Billing for servers</a> &middot; <a href="https://developer.microsoft.com/en-us/games/products/playfab/pricing/" target="_blank" rel="noopener">pricing</a><span class="src">microsoft</span></li>
+      <li><a href="https://developer.playfab.com" target="_blank" rel="noopener">PlayFab Game Manager (sign in)</a><span class="src">microsoft</span></li>
+    </ul>
+  </section>
+
+  <div class="remember"><ol>
+    <li>Title ID = your game in PlayFab. Separate titles for dev and production.</li>
+    <li>GSDK on the server, Marketplace plugin on the client.</li>
+    <li>Local Multiplayer Agent before uploading; standby to zero after testing.</li>
+  </ol></div>
+
+  <nav class="pager" aria-label="Previous and next page">
+    <a class="prev" href="gamelift.html"><span>&larr; previous</span>GameLift</a>
+    <a class="next" href="environments.html"><span>next &rarr;</span>Dev, staging, production</a>
+  </nav>
+  </main>
+  <footer><span>Unreal caveman guide &middot; UE 5.8.4 &middot; checked 2026-11-28</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>

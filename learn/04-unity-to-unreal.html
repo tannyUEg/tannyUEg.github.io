@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>04 Unity to Unreal — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="04-unity-to-unreal">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / learn / <span class="crumb-current">04 unity to unreal</span></div>
+    <div class="topbar-right"><span class="page-prog"></span><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Learn &middot; 04 of 12 &middot; about 25 min</p>
+    <h1>Unity brain to Unreal brain</h1>
+    <p class="lede">Most of what you know still works. It just has new names, different units, and one big new idea: the Gameplay Framework.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li><strong>GameObject = Actor. Prefab = Blueprint Class. Scene = Level.</strong> Learn the flip cards below.</li>
+    <li><strong>1 unit = 1 centimetre</strong> (Unity: 1 metre), and <strong>Z is up</strong> (Unity: Y).</li>
+    <li>Unreal hands you ready-made classes for the rules, the player and the body. Use them instead of writing a GameManager.</li>
+  </ul></div>
+
+  <main id="main">
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>Flip the cards</h2></div>
+    <p>Guess the Unreal word, then click. Do it twice this week and the names stick.</p>
+    <div class="lab">
+      <p class="lab-label">unity word on front, unreal word on back</p>
+      <div class="flips">
+        <button class="flip" type="button"><span class="front">GameObject</span><span class="uw">GameObject</span><span class="hint">click to flip</span><span class="back"><b>Actor</b><small>Anything placed in a level.</small></span></button>
+        <button class="flip" type="button"><span class="front">Component</span><span class="uw">Component</span><span class="hint">click to flip</span><span class="back"><b>Actor Component</b><small>Scene Component if it has a position.</small></span></button>
+        <button class="flip" type="button"><span class="front">Prefab</span><span class="uw">Prefab</span><span class="hint">click to flip</span><span class="back"><b>Blueprint Class</b><small>A reusable Actor template that can also hold logic.</small></span></button>
+        <button class="flip" type="button"><span class="front">Scene</span><span class="uw">Scene</span><span class="hint">click to flip</span><span class="back"><b>Level (Map)</b><small>Saved as a .umap file.</small></span></button>
+        <button class="flip" type="button"><span class="front">MonoBehaviour</span><span class="uw">MonoBehaviour</span><span class="hint">click to flip</span><span class="back"><b>Actor or Component class</b><small>Written in C++ or Blueprint.</small></span></button>
+        <button class="flip" type="button"><span class="front">Update()</span><span class="uw">Update()</span><span class="hint">click to flip</span><span class="back"><b>Tick</b><small>Event Tick in Blueprint.</small></span></button>
+        <button class="flip" type="button"><span class="front">Start()</span><span class="uw">Start()</span><span class="hint">click to flip</span><span class="back"><b>BeginPlay</b><small>Event BeginPlay.</small></span></button>
+        <button class="flip" type="button"><span class="front">Inspector</span><span class="uw">Inspector</span><span class="hint">click to flip</span><span class="back"><b>Details panel</b></span></button>
+        <button class="flip" type="button"><span class="front">Hierarchy</span><span class="uw">Hierarchy</span><span class="hint">click to flip</span><span class="back"><b>Outliner</b></span></button>
+        <button class="flip" type="button"><span class="front">Project window</span><span class="uw">Project window</span><span class="hint">click to flip</span><span class="back"><b>Content Browser</b><small>Ctrl+Space opens the Content Drawer.</small></span></button>
+        <button class="flip" type="button"><span class="front">ScriptableObject</span><span class="uw">ScriptableObject</span><span class="hint">click to flip</span><span class="back"><b>Data Asset</b><small>Or a Data Table for spreadsheet-style rows.</small></span></button>
+        <button class="flip" type="button"><span class="front">Input System</span><span class="uw">Input System</span><span class="hint">click to flip</span><span class="back"><b>Enhanced Input</b><small>Input Actions + Mapping Contexts.</small></span></button>
+        <button class="flip" type="button"><span class="front">Animator Controller</span><span class="uw">Animator Controller</span><span class="hint">click to flip</span><span class="back"><b>Animation Blueprint</b><small>Blend Space = blend tree.</small></span></button>
+        <button class="flip" type="button"><span class="front">Shader Graph</span><span class="uw">Shader Graph</span><span class="hint">click to flip</span><span class="back"><b>Material Editor</b></span></button>
+        <button class="flip" type="button"><span class="front">VFX Graph</span><span class="uw">VFX Graph</span><span class="hint">click to flip</span><span class="back"><b>Niagara</b></span></button>
+        <button class="flip" type="button"><span class="front">Timeline</span><span class="uw">Timeline</span><span class="hint">click to flip</span><span class="back"><b>Sequencer</b><small>(Unreal also has a small "Timeline" node inside Blueprints.)</small></span></button>
+        <button class="flip" type="button"><span class="front">uGUI / UI Toolkit</span><span class="uw">uGUI / UI Toolkit</span><span class="hint">click to flip</span><span class="back"><b>UMG</b><small>Widget Blueprints.</small></span></button>
+        <button class="flip" type="button"><span class="front">Coroutine</span><span class="uw">Coroutine</span><span class="hint">click to flip</span><span class="back"><b>Timer / Delay node</b><small>Set Timer by Event; latent actions.</small></span></button>
+        <button class="flip" type="button"><span class="front">PlayerPrefs</span><span class="uw">PlayerPrefs</span><span class="hint">click to flip</span><span class="back"><b>SaveGame</b><small>A SaveGame object written to a slot.</small></span></button>
+        <button class="flip" type="button"><span class="front">Rigidbody</span><span class="uw">Rigidbody</span><span class="hint">click to flip</span><span class="back"><b>Simulate Physics</b><small>A tick box on a component (Chaos physics).</small></span></button>
+        <button class="flip" type="button"><span class="front">Layers (physics)</span><span class="uw">Layers (physics)</span><span class="hint">click to flip</span><span class="back"><b>Collision channels</b><small>Project Settings &gt; Collision.</small></span></button>
+        <button class="flip" type="button"><span class="front">Tags</span><span class="uw">Tags</span><span class="hint">click to flip</span><span class="back"><b>Gameplay Tags</b><small>Hierarchical, like Status.Stunned.</small></span></button>
+        <button class="flip" type="button"><span class="front">Asset Store</span><span class="uw">Asset Store</span><span class="hint">click to flip</span><span class="back"><b>Fab</b></span></button>
+        <button class="flip" type="button"><span class="front">Unity Hub</span><span class="uw">Unity Hub</span><span class="hint">click to flip</span><span class="back"><b>Epic Games Launcher</b></span></button>
+      </div>
+      <button class="mini flip-all" type="button">flip all</button>
+    </div>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>Units, axes, keys</h2></div>
+    <div class="table-wrap"><table class="hud">
+      <thead><tr><th></th><th>Unity</th><th>Unreal</th></tr></thead>
+      <tbody>
+        <tr><td>1 unit</td><td>1 metre</td><td><strong>1 centimetre</strong>. A 1.8 m person is 180 units tall.</td></tr>
+        <tr><td>Up axis</td><td>Y</td><td><strong>Z</strong></td></tr>
+        <tr><td>Forward</td><td>Z</td><td>X</td></tr>
+        <tr><td>Move / rotate / scale</td><td>W / E / R</td><td>W / E / R (same)</td></tr>
+        <tr><td>Focus selected</td><td>F</td><td>F (same)</td></tr>
+        <tr><td>Play</td><td>Ctrl+P</td><td>Alt+P (Play In Editor)</td></tr>
+        <tr><td>Get mouse back while playing</td><td>Esc</td><td>Shift+F1</td></tr>
+        <tr><td>Drop object to the floor</td><td>(none)</td><td>End</td></tr>
+        <tr><td>Console</td><td>(none)</td><td>` (the key under Esc)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="warn">Importing a model from Unity or Blender and it is tiny or huge? It is almost always the metre/centimetre difference. Fix the scale on import, not by scaling the Actor.</div>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>The Gameplay Framework</h2></div>
+    <p>Unity gives you an empty scene and you invent a GameManager. Unreal gives you a set of classes that already know their job. The key idea: <strong>the PlayerController is the player's will, the Pawn is the body it drives</strong>. "Possess" means the will takes over a body.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 760 300" role="img" aria-labelledby="gf-t">
+        <title id="gf-t">Gameplay Framework classes and who owns what</title>
+        <defs><marker id="ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-arrow-hot"/></marker></defs>
+        <rect x="10" y="10" width="740" height="44" class="d-box"/>
+        <text x="30" y="37" class="d-t">GameInstance</text><text x="190" y="37" class="d-s">lives the whole time the game runs, across levels. Good for settings, login.</text>
+        <rect x="10" y="70" width="360" height="100" class="d-zone"/>
+        <text x="24" y="90" class="d-h">THE MATCH</text>
+        <rect x="24" y="100" width="160" height="56" class="d-box-hot"/><text x="104" y="124" text-anchor="middle" class="d-t">GameMode</text><text x="104" y="142" text-anchor="middle" class="d-s">the rules (server only)</text>
+        <rect x="196" y="100" width="160" height="56" class="d-box"/><text x="276" y="124" text-anchor="middle" class="d-t">GameState</text><text x="276" y="142" text-anchor="middle" class="d-s">score, timer (everyone)</text>
+        <rect x="390" y="70" width="360" height="220" class="d-zone"/>
+        <text x="404" y="90" class="d-h">EACH PLAYER</text>
+        <rect x="404" y="100" width="160" height="56" class="d-box-hot"/><text x="484" y="124" text-anchor="middle" class="d-t">PlayerController</text><text x="484" y="142" text-anchor="middle" class="d-s">the will: input, camera</text>
+        <rect x="576" y="100" width="160" height="56" class="d-box"/><text x="656" y="124" text-anchor="middle" class="d-t">PlayerState</text><text x="656" y="142" text-anchor="middle" class="d-s">name, kills (public)</text>
+        <rect x="404" y="206" width="160" height="56" class="d-box-cool"/><text x="484" y="230" text-anchor="middle" class="d-t">Pawn / Character</text><text x="484" y="248" text-anchor="middle" class="d-s">the body in the world</text>
+        <rect x="576" y="206" width="160" height="56" class="d-box"/><text x="656" y="230" text-anchor="middle" class="d-t">HUD / Widgets</text><text x="656" y="248" text-anchor="middle" class="d-s">what this player sees</text>
+        <path d="M484 158 L484 202" class="d-line-hot" marker-end="url(#ga)"/><text x="494" y="186" class="d-c">possesses</text>
+        <text x="24" y="200" class="d-s">GameMode spawns each player's</text>
+        <text x="24" y="216" class="d-s">PlayerController and Pawn when</text>
+        <text x="24" y="232" class="d-s">they join, using the classes you</text>
+        <text x="24" y="248" class="d-s">set in World Settings / Project</text>
+        <text x="24" y="264" class="d-s">Settings &gt; Maps &amp; Modes.</text>
+      </svg>
+      <figcaption>Set your classes in Project Settings &gt; Maps &amp; Modes (default) or World Settings (per level).</figcaption>
+    </figure>
+    <div class="topic" id="where-code">
+      <p class="grade">HABIT</p>
+      <h3>Put each rule in the class that owns it</h3>
+      <p class="rule">Rules in GameMode, shared match info in GameState, per-player info in PlayerState, input in the PlayerController or Character, screen in widgets.</p>
+      <div class="qpanel" id="where-code-what" data-tab="What?">
+        <p>Each Gameplay Framework class has one job, so "where does this code go?" has one right answer. The picture above shows the classes. The table in the How tab is the quick lookup.</p>
+      </div>
+      <div class="qpanel" id="where-code-why" data-tab="Why?">
+        <p>These classes do not all exist on every machine in an online game. Epic: "The Game Mode is not replicated to any remote clients." So code in GameMode never runs on a client. GameState is the shared one: it "exists on the server and is replicated to all clients".</p>
+        <p>Put a score in the wrong class and the bug only shows when a second player joins. Fixing it later means moving the variable and everything that reads it. <a href="09-multiplayer.html#s02">Page 09, "Who lives where"</a>, lets you click through which machine has what.</p>
+        <p>The Level Blueprint is the odd one out: nothing else can reach it, and it does not carry to other levels. Keep game logic out of it.</p>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/game-mode-and-game-state-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Game Mode and Game State</a> (both quotes above)</span>
+      </div>
+      <div class="qpanel" id="where-code-how" data-tab="How?">
+        <div class="table-wrap"><table class="hud">
+          <thead><tr><th>Class</th><th>Put here</th><th>Do not put here</th></tr></thead>
+          <tbody>
+            <tr><td>GameMode</td><td>The rules: who wins, when a round starts</td><td>Anything a client must read (it never gets it)</td></tr>
+            <tr><td>GameState</td><td>Shared match info: team score, round timer</td><td>One player's own data</td></tr>
+            <tr><td>PlayerState</td><td>Per-player public info: name, kills</td><td>Rules</td></tr>
+            <tr><td>PlayerController</td><td>Input for bigger games, the camera, this player's UI</td><td>The body's own movement values</td></tr>
+            <tr><td>Pawn / Character</td><td>The body: movement, health. Simple input too (templates do this)</td><td>Info that must outlive the body (a respawn gives a new Pawn)</td></tr>
+            <tr><td>HUD / Widgets</td><td>What this player sees on screen</td><td>Game rules</td></tr>
+            <tr><td>GameInstance</td><td>Things that outlive every level: settings, login</td><td>Per-match data</td></tr>
+            <tr><td>Level Blueprint</td><td>One-off level scripting only</td><td>Game logic</td></tr>
+          </tbody>
+        </table></div>
+        <p>Set your classes in Project Settings &gt; Maps &amp; Modes (see the picture's caption). Ask each time: "Whose data is this, and who needs to read it?" The match: GameState. One player: PlayerState. The body: Character.</p>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/game-mode-and-game-state-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Game Mode and Game State</a> ("Game State is not the best place to keep track of player-specific things") &middot; <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/player-controllers-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Player Controllers</a> (input in the Pawn or the PlayerController) &middot; <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/gameplay-framework-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Gameplay Framework</a> ("Traveling between maps and menus maintain the same instance") &middot; Epic's "Switching to Unreal" video below</span>
+      </div>
+    </div>
+    <p>This split looks like overkill for single player. It pays off on <a href="09-multiplayer.html">page 09</a>, where each class lives on different machines.</p>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>Watch</h2></div>
+    <div class="vids">
+      <div class="vid" data-yt="nL4NmaHNaGc">
+        <a class="thumb"><img alt="Video thumbnail: Switching to Unreal, Gameplay Framework" loading="lazy"></a>
+        <div class="meta"><span class="title">Switching to Unreal: Understanding the Gameplay Framework</span>
+          <span class="facts"><span class="tag-official">Epic</span> &middot; <span class="ver">UE 5.5 era, ideas unchanged</span> &middot; Apr 2025 &middot; 9 min</span>
+          <p class="why">Made by Epic for Unity developers. Matches <a href="#s03">section 03</a>.</p></div>
+      </div>
+      <div class="vid" data-yt="57yLCKqC9m8">
+        <a class="thumb"><img alt="Video thumbnail: Unreal 5.8 beginner tutorial" loading="lazy"></a>
+        <div class="meta"><span class="title">Unreal Engine 5.8 Beginner Tutorial</span>
+          <span class="facts">Smart Poly &middot; <span class="ver">UE 5.8</span> &middot; Jun 2026 &middot; 1 h 37 min</span>
+          <p class="why">Jump to the Outliner, Details and Content Drawer chapters.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s05">
+    <div class="section-head"><span class="tag">05</span><h2>Check yourself</h2></div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check 1 of 2</p>
+      <p class="q">A wall in your Unity project was 3 units tall. How tall in Unreal units?</p>
+      <div class="opts"><button type="button">3</button><button type="button">30</button><button type="button" data-ok>300</button></div>
+      <p class="why" hidden>Unity 1 unit = 1 m. Unreal 1 unit = 1 cm. 3 m = 300 cm.</p>
+    </div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check 2 of 2</p>
+      <p class="q">Where does "the player pressed jump" get handled?</p>
+      <div class="opts"><button type="button">GameMode</button><button type="button" data-ok>PlayerController or Character</button><button type="button">Level Blueprint</button></div>
+      <p class="why" hidden>Input belongs to the player's will (PlayerController) or the body (Character). Templates put it on the Character.</p>
+    </div>
+  </section>
+
+  <section id="s06">
+    <div class="section-head"><span class="tag">06</span><h2>Official sources</h2></div>
+    <ul class="links">
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-for-unity-developers?application_version=5.8" target="_blank" rel="noopener">Unreal Engine for Unity developers</a><span class="src">epic</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engines-systems-and-workflows-overview-for-unity-developers?application_version=5.8" target="_blank" rel="noopener">Systems and workflows overview for Unity developers</a><span class="src">epic</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/gameplay-framework-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Gameplay Framework</a><span class="src">epic</span></li>
+    </ul>
+  </section>
+
+  <section id="s07">
+    <div class="section-head"><span class="tag">07</span><h2>Finish line</h2></div>
+    <ol class="quest" id="finish">
+      <li><strong>Flip every card in <a href="#s01">section 01</a></strong>, flip them back, then name the Unreal word for five Unity words before you turn them over. Tick when you got all five.</li>
+    </ol>
+  </section>
+
+  <section id="s08">
+    <div class="section-head"><span class="tag">08</span><h2>On a team</h2></div>
+    <div class="topic" id="folders">
+      <p class="grade">TOPIC</p>
+      <h3>Folder layout and asset names</h3>
+      <p class="rule">One folder named after the game, and a prefix on every asset name, so anyone finds anything.</p>
+      <div class="qpanel" id="folders-what" data-tab="What?">
+        <p>Two rules. <strong>Folders:</strong> all your game's assets live in one folder named after the project, inside <code>Content</code>. <strong>Names:</strong> each asset name starts with a short prefix for its type. Epic's pattern is <code>[AssetTypePrefix]_[AssetName]_[Descriptor]_[OptionalVariantLetterOrNumber]</code>.</p>
+      </div>
+      <div class="qpanel" id="folders-why" data-tab="Why?">
+        <p>Epic says naming conventions "make it easier for you and your team to locate files". A prefix tells you what an asset is before you open it, and sorts like things together.</p>
+        <p>The project folder protects you when you bring in outside assets. The common style guide says a migration "can accidentally wipe any changes to the existing assets" if they share a folder. And spaces in names "can cause various engineering tools and batch processes to fail".</p>
+        <p>Teams also collide less: when everyone knows where an asset lives, fewer people edit the same files by accident. (This last point is this guide's reasoning, not a quoted rule.)</p>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/recommended-asset-naming-conventions-in-unreal-engine-projects?application_version=5.8" target="_blank" rel="noopener">Epic, asset naming conventions</a> &middot; <a href="https://github.com/Allar/ue5-style-guide" target="_blank" rel="noopener">Allar's Unreal style guide</a> ("All of a project's assets should exist in a folder named after the project.")</span>
+      </div>
+      <div class="qpanel" id="folders-how" data-tab="How?">
+        <div class="table-wrap"><table class="hud">
+          <thead><tr><th>Asset</th><th>Prefix (Epic's list)</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td>Blueprint</td><td><code>BP_</code></td><td><code>BP_Door</code></td></tr>
+            <tr><td>Widget Blueprint</td><td><code>WBP_</code></td><td><code>WBP_MainMenu</code></td></tr>
+            <tr><td>Animation Blueprint</td><td><code>ABP_</code></td><td><code>ABP_Player</code></td></tr>
+            <tr><td>Static Mesh</td><td><code>SM_</code></td><td><code>SM_Crate</code></td></tr>
+            <tr><td>Skeletal Mesh</td><td><code>SK_</code></td><td><code>SK_Player</code></td></tr>
+            <tr><td>Material</td><td><code>M_</code></td><td><code>M_Brick</code></td></tr>
+            <tr><td>Material Instance</td><td><code>MI_</code></td><td><code>MI_Brick_Red</code></td></tr>
+            <tr><td>Texture</td><td><code>T_</code></td><td><code>T_Brick_D</code></td></tr>
+          </tbody>
+        </table></div>
+        <p>A layout that follows the rule (the sub-folders are one common choice, not Epic's):</p>
+<pre><code>Content/
+  MyGame/
+    Characters/Player/    BP_Player, SK_Player, ABP_Player
+    Props/                BP_Door, SM_Crate
+    UI/                   WBP_MainMenu
+    Maps/
+  Developers/YourName/    personal tests, not used by the game</code></pre>
+        <p>The style guide uses PascalCase (each word starts with a capital letter) and keeps a <code>Developers</code> folder for tests, "not for assets that your project relies on". When you move or rename assets, clean up the leftovers: <a href="../team/05-blueprint-cpp.html#redirectors">update redirector references</a>.</p>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/recommended-asset-naming-conventions-in-unreal-engine-projects?application_version=5.8" target="_blank" rel="noopener">Epic, asset naming conventions</a> (the prefixes in the table) &middot; <a href="https://github.com/Allar/ue5-style-guide" target="_blank" rel="noopener">Allar's Unreal style guide</a> (PascalCase, project folder, Developers folder)</span>
+      </div>
+      <div class="qpanel" id="folders-who" data-tab="Alone / joining / starting">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Pick Epic's prefixes and the project folder on day one and keep to them. Renaming 400 assets later is the chore you are avoiding.</td></tr>
+          <tr><th>JOINING</th><td>Follow the team's layout, even if you like another one better. Ask for their naming document. Do not rename or move existing assets "to tidy up": other people's work points at them.</td></tr>
+          <tr><th>STARTING</th><td>
+            <p>Write it down before the first asset exists. In <code>STANDARDS.md</code> (a plain text file of team rules in the repository's top folder; <a href="01-version.html#upgrade-who">page 01</a> puts the engine version in the same file):</p>
+<pre><code>## Content
+- Everything lives in Content/MyGame/.
+- Names: Epic's prefixes (BP_, SM_, SK_, M_, MI_, T_, WBP_, ABP_),
+  PascalCase, no spaces.
+- Personal tests: Content/Developers/YourName/.
+  Nothing the game uses.
+- Move or rename in the editor, then Update Redirector References.</code></pre>
+          </td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <div class="remember"><ol>
+    <li>Actor, Blueprint Class, Level. Centimetres. Z up.</li>
+    <li>PlayerController = will, Pawn = body, GameMode = rules, GameState = shared scoreboard.</li>
+    <li>No game logic in the Level Blueprint.</li>
+  </ol></div>
+
+  <nav class="pager" aria-label="Previous and next page">
+    <a class="prev" href="03b-claude.html"><span>&larr; previous</span>03b Set up Claude with Unreal</a>
+    <a class="next" href="05-blueprint-cpp.html"><span>next &rarr;</span>05 Blueprint and C++</a>
+  </nav>
+  </main>
+  <footer><span>Unreal caveman guide &middot; UE 5.8.4 &middot; checked 2026-11-28</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>

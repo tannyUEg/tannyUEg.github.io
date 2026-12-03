@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team side of 05: Blueprint and C++ — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="team-05-blueprint-cpp" data-side="1">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / team / <span class="crumb-current">05 blueprint and c++</span></div>
+    <div class="topbar-right"><span class="page-prog"></span><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Team side of chapter 05 &middot; about 15 min</p>
+    <h1>Blueprint and C++ on a team</h1>
+    <p class="lede"><a href="../learn/05-blueprint-cpp.html">Chapter 05</a> taught you how. This page is how several people do it in one project without stepping on each other, whether you join a team or start the project yourself. Each card opens into what, why, how, and what changes with other people.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li><strong>Teams write their rules down</strong> so everyone's code reads like one person's. Unreal's own rulebook is <strong>Epic's C++ coding standard</strong>.</li>
+    <li><strong>Give Blueprint dials, not the engine room.</strong> Expose only what designers need, with the narrowest setting that works.</li>
+    <li><strong>Blueprints are binary files.</strong> Two people cannot merge their edits, so you lock a file before you change it.</li>
+  </ul></div>
+
+  <main id="main">
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>The house rules</h2></div>
+
+    <div class="topic" id="standard">
+      <p class="grade">TOPIC</p>
+      <h3>Follow a coding standard</h3>
+      <p class="rule">Write names, files and code the way the written rules say, so anyone can read them.</p>
+      <div class="qtabs" role="tablist" aria-label="Coding standard">
+        <button type="button" role="tab" id="standard-what-tab" aria-controls="standard-what">What?</button>
+        <button type="button" role="tab" id="standard-why-tab" aria-controls="standard-why">Why?</button>
+        <button type="button" role="tab" id="standard-how-tab" aria-controls="standard-how">How?</button>
+        <button type="button" role="tab" id="standard-who-tab" aria-controls="standard-who">Alone / joining / starting</button>
+      </div>
+      <div class="qpanel" role="tabpanel" id="standard-what" aria-labelledby="standard-what-tab">
+        <p>A <strong>coding standard</strong> is a written list of how code must look: how things are named, how files are laid out, what to avoid. Unreal's is <strong>Epic's C++ coding standard</strong>, the rules the engine's own code follows.</p>
+      </div>
+      <div class="qpanel" role="tabpanel" id="standard-why" aria-labelledby="standard-why-tab">
+        <p>When everyone writes the same way, you can read any file without first decoding its author's habits. Reviews talk about the logic instead of the spacing. And because the engine code you will read all day follows Epic's standard, matching it makes your code look like it belongs.</p>
+      </div>
+      <div class="qpanel" role="tabpanel" id="standard-how" aria-labelledby="standard-how-tab">
+        <div class="table-wrap"><table class="hud">
+          <thead><tr><th>Rule</th><th>Example</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>True/false variables start with <code>b</code></td><td><code>bIsOpen</code>, <code>bStartsLocked</code></td><td>You see it is a yes/no without looking it up</td></tr>
+            <tr><td>Type names start with a letter for their kind</td><td><code>A</code> Actor, <code>U</code> other Unreal objects, <code>F</code> most other types, <code>E</code> enum, <code>T</code> template, <code>I</code> interface, <code>S</code> Slate (UI code) widget</td><td>The name tells you how the thing is created and cleaned up</td></tr>
+            <tr><td>Each word starts with a capital, no underscores between words</td><td><code>OpenAngle</code>, not <code>open_angle</code> or <code>openAngle</code></td><td>One style everywhere</td></tr>
+            <tr><td>Function names are verbs</td><td><code>OpenDoor()</code>, <code>GetHealth()</code></td><td>Reads like an instruction</td></tr>
+            <tr><td>Mark things <code>const</code> when they do not change anything</td><td><code>float GetHealth() const;</code></td><td>The compiler stops accidental changes</td></tr>
+            <tr><td>In headers, forward-declare instead of <code>#include</code> where you can</td><td><code>class UStaticMeshComponent;</code></td><td>Fewer files rebuild when one header changes</td></tr>
+          </tbody>
+        </table></div>
+        <span class="src">Source (read 2026-12-01: booleans "prefixed by b", the type prefixes, "Method names are verbs", "strive to be const-correct", "Forward declarations are preferred"): <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/epic-cplusplus-coding-standard-for-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic C++ coding standard (5.8)</a></span>
+      </div>
+      <div class="qpanel" role="tabpanel" id="standard-who" aria-labelledby="standard-who-tab">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Follow Epic's standard anyway. Your future teammates, and anyone reading your portfolio code, will read it faster.</td></tr>
+          <tr><th>JOINING</th><td>Ask for the studio's written standard before your first change. Theirs wins over Epic's. Where it says nothing, copy the files around you.</td></tr>
+          <tr><th>STARTING</th><td>
+            <p>Write a short <code>STANDARDS.md</code> at the top of the repository on day one. Point at Epic's rules instead of copying them, and add only your own house rules:</p>
+<pre><code># STANDARDS.md (MyGame)
+
+## Code and assets
+- C++: Epic's C++ coding standard.
+- Asset names: Epic's recommended prefixes (BP_, M_, MI_, SM_, T_, WBP_).
+- New UPROPERTY: EditDefaultsOnly + BlueprintReadOnly unless there is a reason.
+- Every UPROPERTY and Blueprint variable gets a Category.
+
+## Files
+- Lock before you edit any .uasset or .umap. Unlock after you push.
+- Never press "Make Writable" on a lockable file.
+- Moved assets: Update Redirector References before you push.
+
+## Before you push
+- It compiles, the editor opens, and you played your change.
+- Pull request, one reviewer, then merge.</code></pre>
+            <p>Every rule in it is explained on a card: <a href="#expose">exposing to Blueprint</a>, <a href="source-control.html#lock">locking</a>, <a href="#redirectors">redirectors</a>, <a href="source-control.html#review">review</a>.</p>
+          </td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>Give Blueprint dials, not the engine room</h2></div>
+
+    <div class="topic" id="expose">
+      <p class="grade">TOPIC</p>
+      <h3>Expose only what designers need</h3>
+      <p class="rule">Pick the narrowest UPROPERTY and UFUNCTION setting that does the job.</p>
+      <div class="qtabs" role="tablist" aria-label="Exposing to Blueprint">
+        <button type="button" role="tab" id="expose-what-tab" aria-controls="expose-what">What?</button>
+        <button type="button" role="tab" id="expose-why-tab" aria-controls="expose-why">Why?</button>
+        <button type="button" role="tab" id="expose-how-tab" aria-controls="expose-how">How?</button>
+        <button type="button" role="tab" id="expose-who-tab" aria-controls="expose-who">Alone / joining / starting</button>
+      </div>
+      <div class="qpanel" role="tabpanel" id="expose-what" aria-labelledby="expose-what-tab">
+        <p>The words inside <code>UPROPERTY( )</code> and <code>UFUNCTION( )</code> decide who can see or change a value or call a function: the Blueprint class, each placed copy in a level, Blueprint graphs, or nobody.</p>
+      </div>
+      <div class="qpanel" role="tabpanel" id="expose-why" aria-labelledby="expose-why-tab">
+        <p>A value anyone can change from anywhere is a value nobody can trust. When a door opens at the wrong angle, you want one place to look, not every placed door in every level. Narrow settings also tell designers which dials are theirs.</p>
+      </div>
+      <div class="qpanel" role="tabpanel" id="expose-how" aria-labelledby="expose-how-tab">
+        <p>The door from <a href="../learn/05-blueprint-cpp.html#s02">chapter 05</a>, written the way a team would:</p>
+<pre><code>// Door.h
+UCLASS()
+class MYGAME_API ADoor : public AActor
+{
+    GENERATED_BODY()
+public:
+    // Set once per door TYPE, on the Blueprint (BP_Door). Not on each placed door.
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Door")
+    float OpenAngle = 90.f;
+
+    // Level designers may change this on EACH placed door.
+    UPROPERTY(EditInstanceOnly, Category = "Door")
+    bool bStartsLocked = false;
+
+    // An action Blueprint may call.
+    UFUNCTION(BlueprintCallable, Category = "Door")
+    void Open();
+
+protected:
+    // A hook: C++ calls it, the Blueprint child fills it in (sound, dust).
+    UFUNCTION(BlueprintImplementableEvent, Category = "Door")
+    void OnOpened();
+
+private:
+    bool bIsOpen = false;   // nobody outside the door needs this
+};</code></pre>
+        <div class="table-wrap"><table class="hud">
+          <thead><tr><th>Setting</th><th>What it means</th><th>Use it for</th></tr></thead>
+          <tbody>
+            <tr><td><code>EditDefaultsOnly</code></td><td>Editable on the Blueprint class only</td><td>Values every copy shares: damage, speed, sounds</td></tr>
+            <tr><td><code>EditInstanceOnly</code></td><td>Editable on each placed copy only</td><td>Per-placement choices: this door starts locked</td></tr>
+            <tr><td><code>EditAnywhere</code></td><td>Editable in both places</td><td>Only when both really make sense</td></tr>
+            <tr><td><code>VisibleAnywhere</code></td><td>Shown but not editable</td><td>Components, so people can see them</td></tr>
+            <tr><td><code>BlueprintReadOnly</code> / <code>BlueprintReadWrite</code></td><td>Blueprint graphs may read it / read and change it</td><td>Read-only unless a graph truly must change it</td></tr>
+            <tr><td><code>BlueprintCallable</code></td><td>Blueprint may call this function</td><td>Actions: Open, Reload, Interact</td></tr>
+            <tr><td><code>BlueprintImplementableEvent</code></td><td>No C++ body; the Blueprint child fills it in</td><td>Hooks for look and sound</td></tr>
+            <tr><td><code>BlueprintNativeEvent</code></td><td>C++ gives a default (<code>Open_Implementation</code>); Blueprint may replace it</td><td>Hooks that need a sensible default</td></tr>
+            <tr><td><code>Category</code></td><td>Groups it in the Details panel and node menus</td><td>Always. Uncategorised settings are a mess to find</td></tr>
+          </tbody>
+        </table></div>
+        <span class="src">Source: the meaning of each setting is from the comments in <code>ObjectMacros.h</code> in the UE 5.8.4 engine source (read 2026-12-01).</span>
+        <div class="shortcut"><p><strong>Tutorials (and <a href="../learn/05-blueprint-cpp.html#s02">chapter 05</a>) write <code>EditAnywhere, BlueprintReadWrite</code> on everything.</strong> It is the quickest way to make a value show up. On a team, start narrow and widen it when someone actually needs more.</p></div>
+      </div>
+      <div class="qpanel" role="tabpanel" id="expose-who" aria-labelledby="expose-who-tab">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Start narrow anyway. When something changes a value it should not, the setting tells you who could have.</td></tr>
+          <tr><th>JOINING</th><td>Match what the existing classes do. To widen a setting (say, make something editable per placed copy), say why in your pull request.</td></tr>
+          <tr><th>STARTING</th><td>Put the default in <code>STANDARDS.md</code> ("EditDefaultsOnly + BlueprintReadOnly unless there is a reason", in the <a href="#standard-who">template above</a>) and make "is every new UPROPERTY as narrow as it can be?" a question every review asks.</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>Blueprints other people can read</h2></div>
+
+    <div class="topic" id="readable">
+      <p class="grade">TOPIC</p>
+      <h3>Keep Blueprints readable</h3>
+      <p class="rule">Comment each idea, turn repeats into functions, and fill in every variable's details.</p>
+      <div class="qtabs" role="tablist" aria-label="Readable Blueprints">
+        <button type="button" role="tab" id="readable-what-tab" aria-controls="readable-what">What?</button>
+        <button type="button" role="tab" id="readable-why-tab" aria-controls="readable-why">Why?</button>
+        <button type="button" role="tab" id="readable-how-tab" aria-controls="readable-how">How?</button>
+      </div>
+      <div class="qpanel" role="tabpanel" id="readable-what" aria-labelledby="readable-what-tab">
+        <p>A readable Blueprint says what each group of nodes is for, has no copy-pasted chunks, and has variables with names, groups and tooltips.</p>
+      </div>
+      <div class="qpanel" role="tabpanel" id="readable-why" aria-labelledby="readable-why-tab">
+        <p>Blueprint files cannot be compared line by line the way code can, so the graph itself is the only explanation anyone gets. One huge Event Graph with wires crossing everywhere runs fine; nobody else can change it safely, and in three months neither can you.</p>
+      </div>
+      <div class="qpanel" role="tabpanel" id="readable-how" aria-labelledby="readable-how-tab">
+        <ul class="hud-list">
+          <li><strong>Comment boxes:</strong> select a group of nodes, press C, write what it does.</li>
+          <li><strong>Repeated nodes become a function</strong> (or a macro) that you call.</li>
+          <li><strong>Each variable's Details:</strong> set its <strong>Category</strong> and <strong>Description</strong> (the tooltip teammates see). Tick <strong>Private</strong> for anything only this Blueprint uses, and <strong>Instance Editable</strong> only for values level designers set per placed copy.</li>
+        </ul>
+        <span class="src">Source ("Use comments often!", "consider making it a function or a macro so you can reuse it"): <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/blueprint-best-practices-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Blueprint best practices</a> &middot; the four variable fields checked in the UE 5.8.4 source</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>Patterns you will meet on day one</h2></div>
+    <div class="table-wrap"><table class="hud">
+      <thead><tr><th>Name</th><th>Plain words</th><th>Instead of</th></tr></thead>
+      <tbody>
+        <tr><td>Subsystem</td><td>A helper class Unreal creates and destroys for you, tied to the game, a level, a player or the engine</td><td>Piling every manager into the Game Instance</td></tr>
+        <tr><td>Soft reference</td><td>Points at an asset by its path; you load it when you need it</td><td>Hard references that pull every linked asset into memory at once</td></tr>
+        <tr><td>Gameplay Tags</td><td>Dotted labels, like <code>Status.Stunned</code> or <code>Weapon.Rifle</code>, set up in Project Settings</td><td>Loose true/false flags and typed-in strings</td></tr>
+        <tr><td>Gameplay Ability System (GAS)</td><td>Epic's framework for abilities, character stats and effects. A plugin, off by default</td><td>Writing your own ability system. Learn it later; know the name now</td></tr>
+        <tr><td>Data Validation</td><td>Rules that check assets (every weapon has an icon). Runs when you save, from Tools &gt; Validate Data, or on the build server</td><td>Finding broken assets when the game crashes</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="links">
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/programming-subsystems-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Subsystems</a> ("help you avoid adding more API on an already busy class")<span class="src">epic</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/referencing-assets-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Referencing assets: hard vs soft</a><span class="src">epic</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/using-gameplay-tags-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Gameplay Tags</a><span class="src">epic</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/gameplay-ability-system-for-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Gameplay Ability System</a><span class="src">epic</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/data-validation-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Data Validation</a> (and running it on the build server: <a href="../learn/11-ci-cd.html">page 11</a>)<span class="src">epic</span></li>
+    </ul>
+  </section>
+
+  <section id="s05">
+    <div class="section-head"><span class="tag">05</span><h2>Working in the same project</h2></div>
+    <div class="warn"><strong>Blueprints, levels and other <code>.uasset</code> files are binary.</strong> If two people change the same one at the same time, one of them redoes the work by hand. The fix is <a href="source-control.html#lock">locking the file</a>: its what, why, how and day-one setup are on the <a href="source-control.html">Source control page</a>, with GitHub Desktop, Sourcetree, Fork and Perforce examples.</div>
+
+    <div class="topic" id="redirectors">
+      <p class="grade">TOPIC</p>
+      <h3>Update redirector references</h3>
+      <p class="rule">After you move or rename assets, clean up the forwarding notes they leave behind before you push.</p>
+      <div class="qtabs" role="tablist" aria-label="Redirectors">
+        <button type="button" role="tab" id="redirectors-what-tab" aria-controls="redirectors-what">What?</button>
+        <button type="button" role="tab" id="redirectors-why-tab" aria-controls="redirectors-why">Why?</button>
+        <button type="button" role="tab" id="redirectors-how-tab" aria-controls="redirectors-how">How?</button>
+        <button type="button" role="tab" id="redirectors-who-tab" aria-controls="redirectors-who">Alone / joining / starting</button>
+      </div>
+      <div class="qpanel" role="tabpanel" id="redirectors-what" aria-labelledby="redirectors-what-tab">
+        <p>When you move or rename an asset, Unreal leaves a small <strong>redirector</strong> at the old path that points to the new one, so nothing breaks right away.</p>
+      </div>
+      <div class="qpanel" role="tabpanel" id="redirectors-why" aria-labelledby="redirectors-why-tab">
+        <p>Every asset that pointed at the old path still goes through the redirector. Leave them and the project fills with invisible forwarding notes; delete the old folder by hand and references break. Updating them makes every asset point straight at the new path.</p>
+      </div>
+      <div class="qpanel" role="tabpanel" id="redirectors-how" aria-labelledby="redirectors-how-tab">
+        <p>Right-click the folder in the Content Browser &gt; <strong>Update Redirector References</strong>. Older versions and most tutorials call it "Fix Up Redirectors". It re-saves the assets that pointed at the old path: submit those too.</p>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/asset-redirectors-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Asset Redirectors</a> (redirectors, submitting the fixed-up files) &middot; the 5.8 menu name read in the UE 5.8.4 source</span>
+      </div>
+      <div class="qpanel" role="tabpanel" id="redirectors-who" aria-labelledby="redirectors-who-tab">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Tidy them now and then, and always before deleting an old folder.</td></tr>
+          <tr><th>JOINING</th><td>Before every push that moved or renamed something. With locking on, the re-saved assets need locking too.</td></tr>
+          <tr><th>STARTING</th><td>Put "moved assets: Update Redirector References before you push" in the before-you-push list of <code>STANDARDS.md</code> (it is in the <a href="#standard-who">template</a>).</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="s06">
+    <div class="section-head"><span class="tag">06</span><h2>Words you will hear</h2></div>
+    <div class="lab">
+      <p class="lab-label">guess what it means, then click</p>
+      <div class="flips words">
+        <button class="flip" type="button"><span class="front">coding standard</span><span class="uw">Coding standard</span><span class="hint">click to flip</span><span class="back"><b>The written rules</b><small>How names, files and code must look in this project.</small></span></button>
+        <button class="flip" type="button"><span class="front">check out</span><span class="uw">Check out</span><span class="hint">click to flip</span><span class="back"><b>Claim a file</b><small>Lock it so nobody else edits it until you submit.</small></span></button>
+        <button class="flip" type="button"><span class="front">submit</span><span class="uw">Submit</span><span class="hint">click to flip</span><span class="back"><b>Perforce's word for commit + push</b><small>Your change goes to the shared server.</small></span></button>
+        <button class="flip" type="button"><span class="front">redirector</span><span class="uw">Redirector</span><span class="hint">click to flip</span><span class="back"><b>A forwarding note</b><small>Left at an asset's old path after a move.</small></span></button>
+        <button class="flip" type="button"><span class="front">code review</span><span class="uw">Code review</span><span class="hint">click to flip</span><span class="back"><b>A second pair of eyes</b><small>A teammate reads your change before it goes in. On GitHub: a pull request.</small></span></button>
+        <button class="flip" type="button"><span class="front">soft reference</span><span class="uw">Soft reference</span><span class="hint">click to flip</span><span class="back"><b>Load it later</b><small>Points at an asset by path, not loaded until asked.</small></span></button>
+        <button class="flip" type="button"><span class="front">subsystem</span><span class="uw">Subsystem</span><span class="hint">click to flip</span><span class="back"><b>A managed helper</b><small>Created and destroyed by Unreal with the game, level or player.</small></span></button>
+        <button class="flip" type="button"><span class="front">GAS</span><span class="uw">GAS</span><span class="hint">click to flip</span><span class="back"><b>Gameplay Ability System</b><small>Epic's plugin for abilities, stats and effects.</small></span></button>
+      </div>
+      <button class="mini flip-all" type="button">flip all</button>
+    </div>
+  </section>
+
+  <section id="s07">
+    <div class="section-head"><span class="tag">07</span><h2>Starting the project yourself: day one</h2></div>
+    <p>If you are the first person in the project, the rules are yours to set. Each line opens the card's "starting" tab.</p>
+    <ul class="hud-list">
+      <li><a href="source-control.html#commit-who">Create the repository</a> with <a href="source-control.html#ignore-who">ignore rules</a> in the first commit.</li>
+      <li><a href="source-control.html#lock-who">Make Blueprints and levels lockable</a> and check your host supports locking.</li>
+      <li><a href="#standard-who">Write STANDARDS.md</a>, including the <a href="#expose-who">UPROPERTY default</a> and the <a href="#redirectors-who">redirector rule</a>.</li>
+      <li><a href="source-control.html#review-who">Protect main</a> so changes arrive through reviewed pull requests.</li>
+    </ul>
+  </section>
+
+  <section id="s08">
+    <div class="section-head"><span class="tag">08</span><h2>Check yourself</h2></div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check 1 of 2</p>
+      <p class="q">Designers set a door's open angle once per door type. Level designers must not change it on single doors. Which setting?</p>
+      <div class="opts"><button type="button">EditAnywhere</button><button type="button" data-ok>EditDefaultsOnly</button><button type="button">EditInstanceOnly</button></div>
+      <p class="why" hidden>EditDefaultsOnly: editable on the Blueprint class only, so every placed door shares the value.</p>
+    </div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check 2 of 2</p>
+      <p class="q">You and a teammate both want to change BP_Player today. What stops one of you losing a day's work?</p>
+      <div class="opts"><button type="button">Commit more often</button><button type="button" data-ok>Lock (check out) the file before editing</button><button type="button">Rename your copy</button></div>
+      <p class="why" hidden>Blueprints are binary, so two versions cannot be combined. Whoever locks first edits; the other waits.</p>
+    </div>
+  </section>
+
+  <section id="s09">
+    <div class="section-head"><span class="tag">09</span><h2>Finish line</h2></div>
+    <ol class="quest" id="finish">
+      <li><strong>Open <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/epic-cplusplus-coding-standard-for-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic's coding standard</a></strong> and find two rules: how booleans are named, and what to use in headers instead of <code>#include</code>. Tick when you could explain both to a teammate.</li>
+    </ol>
+  </section>
+
+  <div class="career"><p>Being able to say <em>why</em> you picked a <code>UPROPERTY</code> setting shows you have thought about other people using your code. "EditDefaultsOnly, because every copy shares it" says more than "EditAnywhere, so it shows up".</p></div>
+
+  <div class="remember"><ol>
+    <li>Follow the written standard; Epic's is the starting point, your studio's wins.</li>
+    <li>Expose the narrowest setting: EditDefaultsOnly, BlueprintReadOnly, a Category on everything.</li>
+    <li>Lock binary files before editing; update redirector references before submitting.</li>
+  </ol></div>
+
+  <nav class="pager" aria-label="Previous and next page">
+    <a class="prev" href="../learn/05-blueprint-cpp.html"><span>&larr; back to</span>05 Blueprint and C++</a>
+    <a class="next" href="../learn/06-character.html"><span>next &rarr;</span>06 Walk around</a>
+  </nav>
+  </main>
+  <footer><span>Unreal caveman guide &middot; UE 5.8.4 &middot; checked 2026-12-01</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>

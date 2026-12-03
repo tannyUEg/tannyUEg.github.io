@@ -1,0 +1,534 @@
+/* ============================================================
+   guide.css — components for the Unreal caveman guide.
+   Sits on top of style.css (copied from the portfolio, untouched).
+   Built for a short-attention reader: one idea per block,
+   a 30-second summary on top, a recap at the bottom.
+   ============================================================ */
+
+/* ---- reading rhythm ---- */
+main p, main li{ font-size: 1rem; }
+main p{ max-width: 66ch; }
+h3{
+  font-family: var(--display); font-size: 1rem; text-transform: uppercase;
+  letter-spacing: 0.05em; color: var(--cyan); margin: 1.6rem 0 0.5rem;
+}
+section{ margin: 2.6rem 0; }
+strong{ color: var(--ink); font-weight: 600; }
+/* footer links are framed buttons (style.css); the intro under the title (.lede) sits outside <main> */
+main a, .tldr a, .remember a, .lede a, .team a, .eyebrow a{
+  color: var(--accent); text-decoration: underline; text-decoration-color: var(--accent-dim);
+  text-underline-offset: 3px;
+}
+/* hover: the underline gets thicker, not just a different colour. Every hover look in this file sits inside
+   @media (hover: hover), so a phone tap never leaves anything stuck orange (2026-11-29) */
+@media (hover: hover){
+  main a:hover, .tldr a:hover, .remember a:hover, .lede a:hover, .team a:hover, .eyebrow a:hover{ text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+}
+
+/* ---- pressed fill for every control (2026-11-29). Edges and hover fills come from style.css:
+   --edge (outline of anything clickable, 3:1+) and --bg-hover (now differs from --bg-3) ---- */
+:root{ --g-press-bg: #0E1116; }
+:root[data-theme="light"]{ --g-press-bg: #F6DEC8; }
+/* "on a team" blue (2026-12-01): its own hue, apart from cyan notes and purple career boxes */
+:root{ --team: #7AAEFF; }
+:root[data-theme="light"]{ --team: #2456B0; }
+
+/* ---- inline code + code blocks ---- */
+code, pre{ font-family: var(--mono); font-size: 0.84rem; }
+code{ background: var(--bg-3); border: 1px solid var(--line); padding: 0.05rem 0.35rem; color: var(--cyan); }
+/* long inline code (paths, naming patterns) may break anywhere, or it pushes a phone page sideways (2026-12-01) */
+:not(pre) > code{ overflow-wrap: anywhere; }
+pre{
+  background: var(--bg-2); border: 1px solid var(--line-2); border-left: 3px solid var(--accent-dim);
+  padding: 0.9rem 1.1rem; overflow-x: auto; color: var(--ink-soft); line-height: 1.55;
+}
+pre code{ background: none; border: 0; padding: 0; color: inherit; }
+kbd{
+  font-family: var(--mono); font-size: 0.78rem; color: var(--ink);
+  background: var(--bg-3); border: 1px solid var(--line-2); border-bottom-width: 2px;
+  padding: 0.05rem 0.4rem;
+}
+abbr[title]{ text-decoration: underline dotted var(--ink-dim); cursor: help; }
+
+/* ---- 30-second summary at the top of every page ---- */
+.tldr{
+  position: relative; margin: 1.6rem 0 2.2rem; padding: 1.1rem 1.4rem 1.2rem;
+  background: var(--bg-2); border: 1px solid var(--line-2); border-left: 4px solid var(--accent);
+}
+.tldr::before{
+  content: "30-SECOND VERSION"; display: block; margin-bottom: 0.55rem;
+  font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.16em; color: var(--accent);
+}
+.tldr ul{ margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.45rem; }
+.tldr li{ position: relative; padding-left: 1.4rem; color: var(--ink); font-size: 1.02rem; }
+.tldr li::before{ content: ">"; position: absolute; left: 0; color: var(--accent); font-family: var(--mono); }
+
+/* ---- recap at the bottom ---- */
+.remember{
+  margin: 3rem 0 1.5rem; padding: 1.1rem 1.4rem;
+  border: 1px dashed var(--cyan); background: var(--bg-2);
+}
+.remember::before{
+  content: "REMEMBER THIS (IF YOU FORGET EVERYTHING ELSE)"; display: block; margin-bottom: 0.55rem;
+  font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.14em; color: var(--cyan);
+}
+.remember ol{ margin: 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.remember li{ color: var(--ink); }
+
+/* ---- best-practice callout: green, cites where the habit comes from ---- */
+:root{ --good: #6CC07A; }
+:root[data-theme="light"]{ --good: #276B32; }  /* was #2F7D3B: 4.40:1 as small text (2026-11-29) */
+.good{
+  margin: 1.1rem 0; padding: 0.8rem 1.1rem; font-size: 0.95rem; color: var(--ink-soft);
+  border: 1px dashed var(--line-2); border-left: 3px solid var(--good);
+}
+.good::before{ content: "GOOD HABIT //"; display: block; margin-bottom: 0.3rem; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.12em; color: var(--good); }
+.good p{ margin: 0.3rem 0 0; }
+.good .src{ display: block; margin-top: 0.35rem; font-family: var(--mono); font-size: 0.68rem; color: var(--ink-dim); }
+.good .src a{ color: var(--ink-dim); }
+
+/* ---- "fine for learning, not how teams do it" + "works, but don't" ---- */
+.shortcut, .avoid{
+  margin: 1.1rem 0; padding: 0.8rem 1.1rem; font-size: 0.95rem; color: var(--ink-soft);
+  border: 1px dashed var(--line-2);
+}
+.shortcut{ border-left: 3px solid #C9A227; }
+.shortcut::before{ content: "TUTORIAL SHORTCUT // in real projects we do this differently"; display: block; margin-bottom: 0.3rem; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.1em; color: #C9A227; }
+:root[data-theme="light"] .shortcut{ border-left-color: #8A6A00; }
+:root[data-theme="light"] .shortcut::before{ color: #7A5E00; }
+.avoid{ border-left: 3px solid #D9534F; background: repeating-linear-gradient(-45deg, var(--hatch) 0 6px, transparent 6px 12px); }
+.avoid::before{ content: "DOABLE, BUT DON'T //"; display: block; margin-bottom: 0.3rem; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.12em; color: #E2706C; }
+:root[data-theme="light"] .avoid::before{ color: #B02A25; }
+.shortcut p, .avoid p{ margin: 0.3rem 0 0; }
+
+/* ---- career ladder callout ---- */
+.career{ margin: 1.1rem 0; padding: 0.8rem 1.1rem; font-size: 0.95rem; color: var(--ink-soft); border: 1px dashed var(--line-2); border-left: 3px solid #9B7BEA; }
+.career::before{ content: "CAREER //"; display: block; margin-bottom: 0.3rem; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.12em; color: #9B7BEA; }
+:root[data-theme="light"] .career{ border-left-color: #6A4BC4; }
+:root[data-theme="light"] .career::before{ color: #6A4BC4; }
+.career p{ margin: 0.3rem 0 0; }
+
+/* ---- strong / weak two-column ---- */
+.sw{ display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin: 0.8rem 0; }
+.sw > div{ background: var(--bg-2); border: 1px solid var(--line); padding: 0.7rem 0.9rem; }
+.sw h4{ margin: 0 0 0.35rem; font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.14em; font-weight: 500; }
+.sw .plus h4{ color: var(--good); } .sw .minus h4{ color: var(--accent); }
+.sw ul{ margin: 0; padding-left: 1.1rem; color: var(--ink-soft); font-size: 0.92rem; display: flex; flex-direction: column; gap: 0.25rem; }
+@media (max-width: 560px){ .sw{ grid-template-columns: 1fr; } }
+
+/* ---- video chapter lists ---- */
+h1.vid-h1{ font-size: clamp(1.6rem, 4.4vw, 2.4rem); }
+ol.chapters{ list-style: none; padding: 0; margin: 0.8rem 0; border: 1px solid var(--line); }
+ol.chapters li{ display: flex; align-items: baseline; gap: 0.6rem; border-bottom: 1px solid var(--line); background: var(--bg-2); }
+ol.chapters li:last-child{ border-bottom: 0; }
+/* chapter rows are links (they jump the video): underlined, so they never read as plain text (2026-11-29) */
+ol.chapters a{ flex: 1; display: flex; gap: 0.9rem; padding: 0.5rem 0.8rem; color: var(--ink-soft); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+@media (hover: hover){
+  ol.chapters a:hover{ text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+  ol.chapters a:hover{ background: var(--bg-hover); color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+}
+ol.chapters a:active{ background: var(--g-press-bg); }
+ol.chapters .t{ font-family: var(--mono); font-size: 0.8rem; color: var(--cyan); min-width: 4.2rem; }
+ol.chapters li.hot{ border-left: 3px solid var(--accent); }
+ol.chapters li.hot a{ color: var(--ink); font-weight: 600; }
+/* "the gist" marks a must-watch row: a tinted badge in text colour, not orange text that reads like a link */
+ol.chapters .must{ font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); background: var(--accent-glow); padding: 0 0.3rem; margin-right: 0.8rem; align-self: center; }
+.vid .notes-link{ font-family: var(--mono); font-size: 0.7rem; color: var(--accent); display: inline-flex; align-items: center; min-height: 1.75rem; align-self: flex-start; }
+.vid .snap{ border-top: 1px dashed var(--line); margin-top: 0.4rem; padding-top: 0.45rem; }
+.vid .snap ul{ margin: 0; padding-left: 1rem; display: flex; flex-direction: column; gap: 0.2rem; }
+.vid .snap li{ font-size: 0.82rem; color: var(--ink-soft); line-height: 1.4; }
+.vid .snap .jumps{ display: flex; flex-direction: column; gap: 0.2rem; margin-top: 0.45rem; }
+.vid .snap .jumps span{ font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-dim); }
+.vid .snap .jumps a{ font-size: 0.8rem; color: var(--ink); text-decoration: none; padding: 0.15rem 0.35rem; border-left: 2px solid var(--accent); background: var(--bg-3); }
+@media (hover: hover){
+  .vid .snap .jumps a:hover{ color: var(--accent); background: var(--bg-hover); box-shadow: inset 0 0 0 1px var(--accent); }
+}
+.vid .snap .jumps a:active{ background: var(--g-press-bg); }
+.vid .snap .jumps a b{ font-family: var(--mono); font-weight: 500; color: var(--cyan); margin-right: 0.3rem; }
+
+/* ---- callouts ---- */
+.note, .warn, .unity{
+  margin: 1.1rem 0; padding: 0.8rem 1.1rem; font-size: 0.95rem; color: var(--ink-soft);
+  border: 1px dashed var(--line-2);
+}
+.note::before, .warn::before, .unity::before{
+  display: block; margin-bottom: 0.3rem;
+  font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.12em;
+}
+.note{ border-left: 3px solid var(--cyan); }
+.note::before{ content: "CAVEMAN WISDOM //"; color: var(--cyan); }
+.warn{ border-left: 3px solid var(--accent); background: var(--accent-glow); }
+.warn::before{ content: "TRAP //"; color: var(--accent); }
+.unity{ border-left: 3px solid var(--ink-dim); }
+.unity::before{ content: "UNITY BRAIN SAYS //"; color: var(--ink-dim); }
+/* ON A TEAM: under each chapter's 30-second box, links to the chapter's team page */
+.team{
+  margin: 1.1rem 0; padding: 0.8rem 1.1rem; font-size: 0.95rem; color: var(--ink-soft);
+  border: 1px solid var(--line-2); border-left: 4px solid var(--team); background: var(--bg-2);
+}
+.team::before{ content: "ON A TEAM //"; display: block; margin-bottom: 0.3rem; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.12em; color: var(--team); }
+.team p{ margin: 0.3rem 0 0; }
+.team strong{ color: var(--ink); }
+.note p, .warn p, .unity p{ margin: 0.3rem 0 0; }
+.note ul, .warn ul, .unity ul{ margin: 0.3rem 0 0; padding-left: 1.2rem; }
+
+/* ---- quest steps: numbered, tickable, progress saved per browser ---- */
+ol.quest{ list-style: none; padding: 0; margin: 1rem 0; counter-reset: q; display: flex; flex-direction: column; gap: 0.6rem; }
+ol.quest > li{
+  counter-increment: q; position: relative; padding: 0.75rem 1rem 0.75rem 3.6rem;
+  background: var(--bg-2); border: 1px solid var(--line); color: var(--ink-soft);
+}
+ol.quest > li::before{
+  content: counter(q, decimal-leading-zero); position: absolute; left: 0.9rem; top: 0.7rem;
+  font-family: var(--display); font-weight: 700; font-size: 1.25rem; color: var(--accent);
+}
+ol.quest > li > strong:first-of-type{ color: var(--ink); }
+/* the tick box sits in a 40px square you can hit with a thumb (guide.js wraps it in the label) */
+.tick-hit{
+  position: absolute; right: 0.5rem; top: 0.5rem; width: 2.5rem; height: 2.5rem;
+  display: grid; place-items: center; cursor: pointer;
+  background: var(--bg-3); border: 1px solid var(--edge);
+}
+.tick-hit .tick{ width: 1.3rem; height: 1.3rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
+@media (hover: hover){
+  .tick-hit:hover{ border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--bg-hover); }
+}
+.tick-hit:active{ background: var(--g-press-bg); }
+/* done steps recede by colour, not opacity: opacity also fades the text below 4.5:1 */
+ol.quest > li.done{ border-style: dashed; color: var(--ink-dim); }
+ol.quest > li.done > strong:first-of-type{ color: var(--ink-soft); }
+ol.quest > li.done .tick-hit{ border-color: var(--cyan); }
+ol.quest > li.done::before{ content: "OK"; color: var(--cyan); font-size: 1rem; top: 0.85rem; }
+ol.quest > li:has(.tick){ padding-right: 3.6rem; min-height: 3.5rem; }
+
+/* ---- tables ---- */
+.table-wrap{ overflow-x: auto; margin: 1.1rem 0; border: 1px solid var(--line-2); }
+table.hud{ width: 100%; border-collapse: collapse; font-size: 0.92rem; min-width: 520px; }
+table.hud th{
+  text-align: left; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--ink-soft); background: var(--bg-3);
+  padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--line-2);
+}
+table.hud td{ padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--line); color: var(--ink-soft); vertical-align: top; }
+table.hud tr:last-child td{ border-bottom: 0; }
+table.hud td:first-child{ color: var(--ink); font-weight: 600; }
+/* no row hover: rows are not links, and a highlight says "click me" (removed 2026-11-29) */
+table.hud td.mono{ font-family: var(--mono); font-size: 0.82rem; }
+
+/* ---- rating meters: price + difficulty ---- */
+.meter{ display: inline-flex; gap: 3px; vertical-align: middle; }
+.meter i{ width: 12px; height: 12px; border: 1px solid var(--line-2); background: transparent; }
+.meter i.on{ background: var(--accent); border-color: var(--accent); }
+.meter.cost i.on{ background: var(--cyan); border-color: var(--cyan); }
+.meter-label{ font-family: var(--mono); font-size: 0.72rem; color: var(--ink-dim); margin-left: 0.4rem; }
+
+/* ---- video cards: thumbnail + facts; click plays inline when served, else opens YouTube ---- */
+.vids{ display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; margin: 1.2rem 0; }
+.vid{ background: var(--bg-2); border: 1px solid var(--line-2); display: flex; flex-direction: column; }
+.vid.hero{ grid-column: 1 / -1; }
+.vid .thumb{ position: relative; display: block; aspect-ratio: 16 / 9; background: var(--bg-3); overflow: hidden; }
+.vid .thumb img{ width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(0.85); transition: filter 0.2s ease; }
+/* the thumbnail is a play button: on hover it gets an orange frame and the play disc fills orange */
+@media (hover: hover){
+  .vid .thumb:hover img{ filter: saturate(1.05); }
+  .vid .thumb:hover{ box-shadow: inset 0 0 0 2px var(--accent); }
+  .vid .thumb:hover::after{ background: var(--accent); color: var(--bg); }
+}
+.vid .thumb::after{
+  content: "\25B6"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 3.2rem; height: 3.2rem; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: rgba(5, 6, 8, 0.78); color: var(--accent); font-size: 1.2rem; border: 1px solid var(--accent);
+}
+.vid iframe{ width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; }
+.vid .meta{ padding: 0.65rem 0.85rem 0.8rem; display: flex; flex-direction: column; gap: 0.3rem; }
+.vid .title{ font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; color: var(--ink); line-height: 1.2; }
+/* on lesson pages guide.js makes the title a link to the video's notes page (chosen 2026-11-29). Ink text with a
+   dim underline at rest, orange + thicker underline on hover, a pressed fill; the focus ring comes from the rule below. */
+.vid a.title{
+  align-self: flex-start; color: var(--ink);
+  text-decoration: underline; text-decoration-color: var(--accent-dim); text-decoration-thickness: 1px; text-underline-offset: 4px;
+}
+.vid a.title:active{ color: var(--accent); background: var(--g-press-bg); }
+/* hover only on devices that can hover, so a tapped title does not stay lit on a phone */
+@media (hover: hover){
+  .vid a.title:hover{ color: var(--accent); text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+}
+.vid .facts{ font-family: var(--mono); font-size: 0.68rem; color: var(--ink-dim); }
+.vid .facts .ver{ color: var(--cyan); }
+.vid .why{ font-size: 0.86rem; color: var(--ink-soft); margin: 0; }
+/* a label, not a link: a tinted badge in text colour, so it is never mistaken for an orange link */
+.vid .tag-official{ color: var(--ink); background: var(--accent-glow); padding: 0 0.3rem; }
+
+/* ---- figures + diagrams ---- */
+figure.pic{ margin: 1.2rem 0; border: 1px solid var(--line-2); background: var(--bg-2); }
+figure.pic img{ width: 100%; display: block; }
+figure.pic figcaption, figure.diagram figcaption{
+  font-family: var(--mono); font-size: 0.72rem; color: var(--ink-soft); padding: 0.6rem 0.9rem;
+  border-top: 1px solid var(--line); background: var(--bg-3);
+}
+.pics{ display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.pics figure.pic{ margin: 0; }
+figure.diagram{ margin: 1.4rem 0; border: 1px solid var(--line-2); background: var(--bg-2); }
+figure.diagram svg{ display: block; width: 100%; height: auto; padding: 0.6rem; }
+@media (max-width: 560px){ .pics{ grid-template-columns: 1fr; } }
+
+/* svg text + shapes follow the theme */
+.d-box{ fill: var(--bg-3); stroke: var(--line-2); stroke-width: 1.2; }
+.d-box-hot{ fill: var(--bg-3); stroke: var(--accent); stroke-width: 1.6; }
+.d-box-cool{ fill: var(--bg-3); stroke: var(--cyan); stroke-width: 1.6; }
+.d-zone{ fill: none; stroke: var(--line-2); stroke-dasharray: 5 4; }
+.d-t{ fill: var(--ink); font-family: var(--mono); font-size: 13px; }
+.d-s{ fill: var(--ink-soft); font-family: var(--mono); font-size: 11px; }
+.d-h{ fill: var(--accent); font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; }
+.d-c{ fill: var(--cyan); font-family: var(--mono); font-size: 12px; }
+.d-line{ stroke: var(--ink-dim); stroke-width: 1.4; fill: none; }
+.d-line-hot{ stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-line-cool{ stroke: var(--cyan); stroke-width: 1.6; fill: none; stroke-dasharray: 6 4; }
+.d-arrow{ fill: var(--ink-dim); }
+.d-arrow-hot{ fill: var(--accent); }
+.d-arrow-cool{ fill: var(--cyan); }
+
+/* ---- "go deeper" folds: extra detail stays out of the way ---- */
+details.deeper{ margin: 1rem 0; border: 1px solid var(--edge); background: var(--bg-2); }
+details.deeper summary{
+  cursor: pointer; padding: 0.65rem 1rem; font-family: var(--mono); font-size: 0.76rem;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); list-style: none;
+}
+details.deeper summary::-webkit-details-marker{ display: none; }
+details.deeper summary::before{ content: "+ "; color: var(--accent); }
+details.deeper[open] summary::before{ content: "- "; }
+@media (hover: hover){
+  details.deeper summary:hover{ color: var(--accent); background: var(--bg-hover); }
+  details.deeper:has(> summary:hover){ border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+}
+details.deeper summary:active{ background: var(--g-press-bg); }
+details.deeper > div{ padding: 0.2rem 1.1rem 1rem; border-top: 1px solid var(--line); }
+
+/* ---- link list (docs) ---- */
+ul.links{ list-style: none; padding: 0; margin: 0.8rem 0; display: flex; flex-direction: column; gap: 0.5rem; }
+ul.links li{ padding-left: 1.3rem; position: relative; color: var(--ink-soft); }
+ul.links li::before{ content: "\2192"; position: absolute; left: 0; color: var(--cyan); font-family: var(--mono); }
+ul.links .src{ font-family: var(--mono); font-size: 0.68rem; color: var(--ink-dim); margin-left: 0.35rem; }
+
+/* ---- map cards (index + hub lists) ---- */
+.map{ display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0.9rem; margin: 1rem 0; }
+a.card{
+  position: relative; display: flex; flex-direction: column; gap: 0.35rem; padding: 0.95rem 1.05rem 1rem;
+  background: var(--bg-2); border: 1px solid var(--edge); border-left: 3px solid var(--accent-dim);
+  text-decoration: none; color: inherit; transition: border-color 0.15s ease, background 0.15s ease;
+}
+@media (hover: hover){
+  a.card:hover{ background: var(--bg-hover); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+}
+a.card:active{ background: var(--g-press-bg); }
+/* small grey labels inside a control stay readable on its hover / pressed fill */
+a.card:active .time, .pager a:active span{ color: var(--ink-soft); }
+@media (hover: hover){
+  a.card:hover .time, .pager a:hover span{ color: var(--ink-soft); }
+}
+a.card .no{ font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.14em; color: var(--accent); }
+a.card .nm{ font-family: var(--display); font-weight: 700; font-size: 1.15rem; text-transform: uppercase; color: var(--ink); line-height: 1.15; }
+a.card .ds{ font-size: 0.88rem; color: var(--ink-soft); }
+a.card .prog{ font-family: var(--mono); font-size: 0.66rem; color: var(--cyan); margin-top: auto; }
+a.card .time{ position: absolute; right: 0.9rem; top: 0.85rem; font-family: var(--mono); font-size: 0.64rem; color: var(--ink-dim); }
+
+/* ---- prev / next pager ---- */
+.pager{ display: flex; justify-content: space-between; gap: 1rem; margin: 2.4rem 0 1.6rem; flex-wrap: wrap; }
+.pager a{
+  flex: 1 1 220px; display: block; padding: 0.8rem 1rem; border: 1px solid var(--edge); background: var(--bg-2);
+  text-decoration: none; color: var(--ink); font-family: var(--display); font-weight: 700; text-transform: uppercase;
+}
+.pager a span{ display: block; font-family: var(--mono); font-weight: 400; font-size: 0.66rem; letter-spacing: 0.12em; color: var(--ink-dim); }
+.pager a.next{ text-align: right; }
+@media (hover: hover){
+  .pager a:hover{ border-color: var(--accent); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--bg-hover); }
+}
+.pager a:active{ background: var(--g-press-bg); }
+/* side-door pager (2026-12-01): the team page is the big default "next"; skipping stays one smaller click */
+.pager a.next.to-team{ flex: 2 1 260px; border-left: 4px solid var(--team); }
+.pager a.next.to-team span{ color: var(--team); }
+.pager a.skip{ flex: 1 1 160px; border-style: dashed; font-size: 0.85rem; text-align: right; color: var(--ink-soft); }
+@media (hover: hover){
+  .pager a.next.to-team:hover span{ color: var(--ink-soft); }
+}
+.pager a.next.to-team:active span{ color: var(--ink-soft); }
+/* map card: second line saying whether the chapter's team page is done */
+a.card .team-prog{ font-family: var(--mono); font-size: 0.66rem; color: var(--team); }
+/* recall question at the top of the next chapter */
+.lab.recall .lab-label::before{ content: "RECALL // "; }
+.lab.recall .back-link{ margin: 0.5rem 0 0; font-size: 0.9rem; }
+
+/* ---- small page-progress strip under the header ---- */
+.page-prog{ font-family: var(--mono); font-size: 0.7rem; color: var(--ink-dim); letter-spacing: 0.08em; }
+.page-prog b{ color: var(--cyan); font-weight: 500; }
+
+/* ============ interactive widgets ============ */
+.lab{
+  position: relative; margin: 1.6rem 0; padding: 1.1rem 1.3rem 1.2rem;
+  border: 1px solid var(--line-2); background: var(--bg-2);
+}
+.lab::before, .lab::after{ content: ""; position: absolute; width: 10px; height: 10px; }
+.lab::before{ top: -1px; left: -1px; border-top: 2px solid var(--cyan); border-left: 2px solid var(--cyan); }
+.lab::after{ bottom: -1px; right: -1px; border-bottom: 2px solid var(--cyan); border-right: 2px solid var(--cyan); }
+.lab-label{ font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.14em; color: var(--cyan); margin: 0 0 0.6rem; }
+.lab-label::before{ content: "TRY IT // "; color: var(--ink-dim); }
+
+/* shared button look for quiz options, picker, mode switches */
+.opts{ display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0; }
+.opts button, .modes button, .qtabs button, .subtabs button, .lab .mini{
+  font-family: var(--sans); font-size: 0.92rem; color: var(--ink); background: var(--bg-3);
+  border: 1px solid var(--edge); padding: 0.5rem 0.85rem; cursor: pointer; text-align: left;
+  transition: border-color 0.12s ease, color 0.12s ease;
+}
+@media (hover: hover){
+  .opts button:hover:not(:disabled), .modes button:hover, .qtabs button:hover, .subtabs button:hover, .lab .mini:hover{ border-color: var(--accent); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--bg-hover); }
+}
+.opts button:active:not(:disabled), .modes button:active, .qtabs button:active, .subtabs button:active, .lab .mini:active{ background: var(--g-press-bg); }
+.opts button:disabled{ cursor: default; }
+.lab .mini{ font-family: var(--mono); font-size: 0.74rem; padding: 0.4rem 0.75rem; min-height: 2rem; }
+
+/* ---- human test board (test/human-06-09.html, 2026-12-03): one card per step, ticks, a verdict, a note ---- */
+ol.tboard{ list-style: none; margin: 0; padding: 0; }
+.tstep{ border: 1px solid var(--line-2); background: var(--bg-2); padding: 0.8rem 1rem 0.9rem; margin: 0 0 0.8rem; }
+.tstep.done{ border-left: 4px solid var(--good); }
+.tstep h3{ font-family: var(--display); text-transform: uppercase; font-size: 1.1rem; margin: 0 0 0.3rem; color: var(--ink); }
+.tstep .tn{ font-family: var(--mono); font-size: 0.75rem; color: var(--ink-dim); margin-right: 0.6rem; letter-spacing: 0.08em; }
+.tstep p{ margin: 0.35rem 0; color: var(--ink-soft); }
+.tstep .tpass{ color: var(--ink); }
+.tstep .thelp{ font-size: 0.9rem; }
+.tctl{ display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; align-items: center; margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px solid var(--line); }
+.tck{ display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.25rem; padding: 0.2rem 0.65rem; cursor: pointer; color: var(--ink); font-size: 0.93rem;
+  background: var(--bg-3); border: 1px solid var(--edge); }
+.tck:active{ background: var(--g-press-bg); }
+.tck input{ width: 1.2rem; height: 1.2rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.tverdict{ font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.15rem 0.5rem; border: 1px solid currentColor; margin-left: auto; }
+.tverdict.ok{ color: var(--good); } .tverdict.mid{ color: var(--accent); } .tverdict.no{ color: var(--ink-dim); }
+.tnote{ display: block; margin-top: 0.5rem; font-size: 0.85rem; color: var(--ink-soft); }
+.tnote textarea, .tfield textarea, .tfield input{ display: block; width: 100%; margin-top: 0.25rem; font: inherit; font-size: 0.95rem; color: var(--ink); background: var(--bg); border: 1px solid var(--edge); padding: 0.45rem 0.55rem; }
+.tfield input{ max-width: 9rem; }
+.tnote textarea:focus-visible, .tfield textarea:focus-visible, .tfield input:focus-visible{ outline: 2px solid var(--accent); outline-offset: 1px; }
+.tfield{ display: block; margin: 0 0 0.8rem; color: var(--ink); }
+.tsum{ font-family: var(--mono); font-size: 0.85rem; color: var(--ink); border-left: 3px solid var(--accent); padding: 0.4rem 0.7rem; background: var(--bg-2); }
+.tb-msg{ min-height: 1.4em; color: var(--ink); }
+@media (hover: hover){
+  .tck:hover{ border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--bg-hover); }
+  .tnote textarea:hover, .tfield textarea:hover, .tfield input:hover{ border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+}
+
+/* map: reset my progress (two steps; "keep" takes the first button's place so a double-click is safe) */
+.reset .opts button{ min-height: 2.5rem; }
+.reset .opts button:disabled{ color: var(--ink-dim); border-style: dashed; background: transparent; }
+.reset-status:focus{ outline: none; }
+.reset .opts button.wipe{ border-color: #D9534F; color: #E2706C; }
+:root[data-theme="light"] .reset .opts button.wipe{ color: #B02A25; border-color: #B02A25; }
+/* hover and pressed fill the button red, so the danger is obvious before the click */
+@media (hover: hover){
+  .reset .opts button.wipe:hover{ border-color: #D9534F; background: #D9534F; color: var(--bg); box-shadow: none; }
+  :root[data-theme="light"] .reset .opts button.wipe:hover{ border-color: #B02A25; background: #B02A25; color: var(--bg); }
+}
+.reset .opts button.wipe:active{ border-color: #D9534F; background: #D9534F; color: var(--bg); }
+:root[data-theme="light"] .reset .opts button.wipe:active{ border-color: #B02A25; background: #B02A25; color: var(--bg); }
+.reset-status{ font-family: var(--mono); font-size: 0.78rem; color: var(--ink-soft); margin: 0.4rem 0 0; min-height: 1.2em; }
+
+/* quiz */
+.quiz .q{ color: var(--ink); font-weight: 600; margin: 0; }
+.quiz button.right{ border-color: var(--cyan); color: var(--cyan); }
+.quiz button.right::after{ content: "  correct"; font-family: var(--mono); font-size: 0.7rem; }
+.quiz button.wrong{ border-color: var(--accent-dim); color: var(--ink-dim); text-decoration: line-through; }
+.quiz button.wrong::after{ content: "  nope, try again"; font-family: var(--mono); font-size: 0.7rem; text-decoration: none; display: inline-block; }
+.quiz .why{ margin: 0.4rem 0 0; color: var(--ink-soft); border-left: 2px solid var(--cyan); padding-left: 0.7rem; }
+.quiz + .quiz{ margin-top: -0.6rem; }
+
+/* flip cards */
+.flips{ display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0.6rem; margin: 0.8rem 0; }
+button.flip{
+  position: relative; min-height: 5.2rem; padding: 0.7rem 0.8rem; cursor: pointer; text-align: left;
+  background: var(--bg-3); border: 1px solid var(--edge); color: var(--ink);
+  display: flex; flex-direction: column; justify-content: center; gap: 0.2rem;
+}
+@media (hover: hover){
+  button.flip:hover{ border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--bg-hover); }
+}
+button.flip:active{ background: var(--g-press-bg); }
+button.flip .front{ font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.1em; color: var(--ink-soft); text-transform: uppercase; }
+button.flip .front{ font-size: 0; }
+button.flip .front::before{ content: "UNITY"; font-size: 0.66rem; }
+.flips.words button.flip .front::before{ content: "YOU WILL HEAR"; }
+button.flip .uw{ font-family: var(--display); font-weight: 700; font-size: 1.05rem; text-transform: uppercase; }
+button.flip .back{ display: none; }
+button.flip .hint{ font-family: var(--mono); font-size: 0.62rem; color: var(--accent); }
+button.flip.flipped{ border-color: var(--cyan); background: var(--bg-2); }
+button.flip.flipped .uw, button.flip.flipped .hint{ display: none; }
+button.flip.flipped .back{ display: block; }
+button.flip .back b{ display: block; font-family: var(--display); font-size: 1.1rem; text-transform: uppercase; color: var(--cyan); }
+button.flip .back small{ display: block; font-size: 0.8rem; color: var(--ink-soft); margin-top: 0.15rem; }
+
+/* jump lab */
+#jumplab .rows{ display: grid; gap: 0.6rem; margin: 0.6rem 0 0.8rem; }
+#jumplab label{ display: grid; grid-template-columns: 11.5rem 1fr 4rem; gap: 0.8rem; align-items: center; font-family: var(--mono); font-size: 0.76rem; color: var(--ink-soft); }
+#jumplab label output{ color: var(--accent); text-align: right; }
+#jumplab input[type=range]{ width: 100%; accent-color: var(--accent); cursor: pointer; }
+@media (hover: hover){
+  #jumplab input[type=range]:hover{ outline: 1px solid var(--accent); outline-offset: 3px; }
+}
+#jumplab input[type=range]:active{ outline-width: 2px; }
+#jumplab svg{ width: 100%; height: auto; background: var(--bg); border: 1px solid var(--line); }
+#jumplab .jl-out{ font-family: var(--mono); font-size: 0.82rem; color: var(--ink-soft); margin: 0.6rem 0 0; }
+#jumplab .jl-out b{ color: var(--ink); font-weight: 500; }
+@media (max-width: 560px){ #jumplab label{ grid-template-columns: 1fr 3.5rem; } #jumplab label span{ grid-column: 1 / -1; } }
+
+/* net-mode simulator */
+.modes{ display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0 0.8rem; }
+.modes button.on{ border-color: var(--accent); color: var(--bg); background: var(--accent); }
+
+/* ---- topic cards (2026-12-01): a rule you can open into What? / Why? / How? / Alone, joining, starting ---- */
+.topic{ border: 1px solid var(--line-2); border-left: 4px solid var(--team); background: var(--bg-2); padding: 0.9rem 1.1rem 1rem; margin: 1rem 0 1.3rem; scroll-margin-top: 1rem; }
+.topic > h3{ font-family: var(--display); text-transform: uppercase; font-size: 1.2rem; margin: 0; color: var(--ink); }
+.topic > .rule{ margin: 0.25rem 0 0.6rem; color: var(--ink-soft); }
+.topic > .grade{ font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.12em; color: var(--ink-dim); margin: 0 0 0.2rem; }
+.qtabs{ display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.3rem 0 0; padding-bottom: 0.7rem; border-bottom: 1px solid var(--line); }
+.qtabs button{ font-family: var(--mono); font-size: 0.76rem; min-height: 2.25rem; padding: 0.35rem 0.75rem; }
+.qtabs button.on{ border-color: var(--accent); color: var(--bg); background: var(--accent); }
+/* sub-tabs (2026-12-03): the Alone / joining / starting tab splits again into Alone | Joining | Starting.
+   Built by guide.js from every .topic table.who; without JS the table shows all three rows. Blue = the team colour. */
+.subtabs{ display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.75rem 0 0; }
+.subtabs button{ font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; min-height: 2.1rem; padding: 0.3rem 0.7rem; color: var(--team); }
+.subtabs button.on{ border-color: var(--team); color: var(--bg); background: var(--team); }
+.subpanel{ color: var(--ink-soft); margin-top: 0.6rem; font-size: 0.93rem; }
+.subpanel > :first-child{ margin-top: 0; }
+.subpanel pre{ max-width: 100%; overflow-x: auto; }
+/* the panel box itself stays plain: a hidden="until-found" panel keeps its box, so no padding or border on it */
+.qpanel{ color: var(--ink-soft); }
+.qpanel > :first-child{ margin-top: 0.7rem; }
+.qpanel > :last-child{ margin-bottom: 0; }
+.qpanel pre{ margin: 0.6rem 0; }
+.topic .who{ width: 100%; border-collapse: collapse; font-size: 0.93rem; margin-top: 0.7rem; }
+.topic .who th{ text-align: left; vertical-align: top; width: 6.5rem; padding: 0.5rem 0.6rem 0.5rem 0; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.08em; color: var(--team); font-weight: 500; }
+.topic .who td{ padding: 0.5rem 0; color: var(--ink-soft); border-top: 1px solid var(--line); }
+.topic .who tr:first-child td, .topic .who tr:first-child th{ border-top: 0; }
+.topic .who td > :first-child{ margin-top: 0; }
+.qpanel{ min-width: 0; }
+.qpanel pre, .topic .who pre{ max-width: 100%; overflow-x: auto; }
+/* phones: the Alone / Joining / Starting table stacks; the table itself must stop being a table too, or a wide
+   code block inside a cell stretches the whole page sideways (found at 375px, 2026-12-01) */
+@media (max-width: 560px){
+  .topic .who, .topic .who tbody, .topic .who tr{ display: block; width: 100%; }
+  .topic .who th, .topic .who td{ display: block; width: auto; padding: 0.3rem 0; }
+  .topic .who th{ padding-top: 0.6rem; }
+}
+#netsim td.ns-yes{ color: var(--cyan); font-family: var(--mono); font-size: 0.84rem; }
+#netsim td.ns-no{ color: var(--accent); font-family: var(--mono); font-size: 0.84rem; font-weight: 600; }
+#netsim .ns-say{ margin: 0.7rem 0 0; color: var(--ink); }
+
+/* provider picker */
+#picker .pk-q{ color: var(--ink); font-weight: 600; margin: 0.2rem 0; font-size: 1.05rem; }
+#picker .pk-res{ font-size: 1.1rem; color: var(--ink); margin: 0.2rem 0; }
+#picker .pk-res b{ color: var(--accent); }
+#picker .pk-nav{ display: flex; gap: 0.5rem; margin-top: 0.6rem; }
+
+/* keyboard focus stays visible on everything clickable */
+:is(a, button, summary, input, select):focus-visible{ outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce){
+  a.card, .pager a, .vid .thumb img, .opts button, .modes button{ transition: none; }
+}

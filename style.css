@@ -1,0 +1,679 @@
+/* ============================================================
+   Shared stylesheet — tactical HUD / data-terminal identity
+   Primary reference: The Division 1 (orange-on-dark, data readouts,
+   corner-bracket framing). One restrained Cyberpunk accent: a brief
+   glitch flicker on interactive hover — nothing more, no neon gradients.
+   ============================================================ */
+
+:root{
+  --bg: #050608;
+  --bg-2: #14171D;
+  --bg-3: #1C212A;
+  --line: #272C35;
+  --line-2: #434B57;
+  --grid: #131519;
+  --hatch: rgba(255, 255, 255, 0.035);
+  --shadow: rgba(0, 0, 0, 0.45);
+  --ink: #E7E9EC;
+  --ink-soft: #9198A1;
+  --ink-dim: #7E858F;   /* raised from #5C636B: WCAG AA — 2.95:1 on cards failed 4.5:1 */
+  --accent: #E8752E;
+  --accent-dim: #8C4A1E;
+  --accent-glow: rgba(232, 117, 46, 0.22);
+  --cyan: #4FD1D9;
+  --bg-hover: #262C37;  /* was #1C212A, the same as --bg-3: a hover onto it changed nothing (2026-11-29) */
+  --edge: #6E7681;      /* outline of things you can click: 3:1+ on every background (--line-2 is ~2:1) */
+  --max: 920px;
+  --mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+  --display: 'Rajdhani', 'Arial Narrow', sans-serif;
+  --sans: 'Public Sans', system-ui, -apple-system, sans-serif;
+}
+
+/* ---- light theme (toggle via [data-theme="light"] on <html>) ---- */
+:root[data-theme="light"]{
+  --bg: #F0EEE8;
+  --bg-2: #FFFFFF;
+  --bg-3: #E7E3D9;
+  --line: #D0CABA;
+  --line-2: #ABA48E;
+  --grid: #E0DBCF;
+  --hatch: rgba(0, 0, 0, 0.045);
+  --shadow: rgba(46, 40, 28, 0.14);
+  --ink: #17181A;
+  --ink-soft: #4D4F53;
+  --ink-dim: #6A6760;   /* darkened from #83807A: WCAG AA on the light paper bg */
+  --accent: #A24714;    /* darkened from #C85A1E: small orange text measured 3.67:1 (WCAG AA needs 4.5) */
+  --accent-dim: #E8752E;
+  --accent-glow: rgba(200, 90, 30, 0.14);
+  --cyan: #0B6E75;      /* darkened from #0D7A82: 4.39:1 as small text on the paper background */
+  --bg-hover: #FFF6ED;
+  --edge: #7F786A;
+}
+
+:root[data-theme="light"] body::before{ opacity: 0.3; }
+:root[data-theme="light"] .glitch-noise{ opacity: 0.02; }
+
+*{ box-sizing: border-box; }
+html{ scroll-behavior: smooth; }
+
+body{
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 42px 42px;
+  background-position: center top;
+}
+
+body::before{
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(120% 90% at 50% -10%, var(--accent-glow), transparent 60%);
+  opacity: 0.5;
+}
+
+::selection{ background: var(--accent); color: var(--bg); }
+
+a{ color: inherit; text-decoration: none; }
+
+a:focus-visible, button:focus-visible{
+  outline: 1px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* skip-to-content link: off-screen until focused (keyboard/SR users) */
+.skip-link{
+  position: absolute; left: 0.5rem; top: -3rem; z-index: 100;
+  font-family: var(--mono); font-size: 0.8rem;
+  background: var(--accent); color: var(--bg);
+  padding: 0.5rem 0.9rem; text-decoration: none;
+  transition: top 0.15s ease;
+}
+.skip-link:focus{ top: 0.5rem; }
+
+.wrap{
+  position: relative;
+  z-index: 1;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 3.5rem 1.5rem 6rem;
+}
+
+/* ---- eyebrow / HUD labels ---- */
+.eyebrow{
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.eyebrow::before{ content: "// "; color: var(--ink-dim); }
+
+/* ---- top bar / breadcrumb nav ---- */
+.topbar{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.9rem;
+  margin-bottom: 2.4rem;
+}
+
+/* the back link is a small framed button: plain grey text did not look clickable */
+.topbar a{
+  display: inline-flex; align-items: center; min-height: 1.75rem; padding: 0.25rem 0.65rem;
+  color: var(--ink-soft); border: 1px solid var(--edge); transition: color 0.15s ease, border-color 0.15s ease;
+}
+/* every hover look sits inside @media (hover: hover): only devices with a mouse get it, so a phone tap never
+   leaves a button stuck orange (2026-11-29) */
+@media (hover: hover){
+  .topbar a:hover{ color: var(--accent); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--bg-hover); }
+}
+.topbar a:active{ background: var(--bg-3); }
+.topbar .crumb-current{ color: var(--ink); }
+
+.topbar-right{ display: flex; align-items: center; gap: 1rem; }
+
+@media (max-width: 560px){
+  .topbar{ flex-wrap: wrap; row-gap: 0.6rem; }
+  .topbar .crumb-current{ display: none; }
+}
+
+.theme-toggle{
+  font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink-soft); background: transparent; border: 1px solid var(--edge);
+  padding: 0.3rem 0.65rem; cursor: pointer; transition: border-color 0.15s ease, color 0.15s ease;
+}
+@media (hover: hover){
+  .theme-toggle:hover{ border-color: var(--accent); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+}
+.theme-toggle:active{ background: var(--bg-3); }
+.theme-toggle::before{ content: "\2600  light"; }
+:root[data-theme="light"] .theme-toggle::before{ content: "\263D  dark"; }
+
+/* ---- headings ---- */
+h1, h2, h3{ font-family: var(--display); font-weight: 700; letter-spacing: 0.01em; margin: 0; }
+
+h1{
+  font-size: clamp(2.2rem, 6vw, 3.4rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+h2{ font-size: 1.15rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink); }
+
+p{ color: var(--ink-soft); }
+p.lede{ font-size: 1.05rem; max-width: 62ch; color: var(--ink-soft); text-wrap: pretty; }
+
+/* ---- HUD corner-bracket panel ---- */
+.panel{
+  position: relative;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  padding: 1.6rem 1.8rem;
+  margin: 1.6rem 0;
+}
+
+.panel::before, .panel::after,
+.panel .br-tl, .panel .br-br{ content: ""; position: absolute; width: 10px; height: 10px; }
+
+.panel::before{ top: -1px; left: -1px; border-top: 2px solid var(--accent); border-left: 2px solid var(--accent); }
+.panel::after{ bottom: -1px; right: -1px; border-bottom: 2px solid var(--accent); border-right: 2px solid var(--accent); }
+
+/* ---- stat / spec strip ---- */
+.specs{
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  margin: 2rem 0;
+}
+
+.spec{ background: var(--bg-2); padding: 1rem 1.1rem; }
+.spec .k{ font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-dim); }
+.spec .v{ font-family: var(--mono); font-size: 0.92rem; color: var(--ink); margin-top: 0.3rem; font-variant-numeric: tabular-nums; }
+
+/* ---- narrative intro inside a briefing panel ---- */
+.panel-label{
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.6rem;
+}
+.panel-label::before{ content: ">> "; color: var(--ink-dim); }
+.panel-intro{
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  max-width: 64ch;
+  text-wrap: pretty;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid var(--line);
+}
+.panel-intro + .specs{ margin-top: 1.4rem; }
+
+/* ---- section rhythm ---- */
+section{ margin: 3.2rem 0; }
+.section-head{ display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1.2rem; }
+.section-head::after{ content: ""; flex: 1 1 auto; height: 1px; background: linear-gradient(90deg, var(--line-2), transparent); }
+.section-head .tag{
+  font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em;
+  color: var(--bg); background: var(--accent); padding: 0.15rem 0.5rem; text-transform: uppercase;
+}
+
+ul.hud-list{ list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.7rem; }
+ul.hud-list li{ position: relative; padding-left: 1.3rem; color: var(--ink-soft); }
+ul.hud-list li::before{ content: ">"; position: absolute; left: 0; color: var(--accent); font-family: var(--mono); }
+ul.hud-list li strong{ color: var(--ink); font-weight: 600; }
+
+/* ---- hero media: the big featured shot/gif for a project ---- */
+.hero-media{
+  margin: 1.8rem 0 2.2rem; border: 1px solid var(--line-2); background: var(--bg-2);
+  position: relative; overflow: hidden;
+}
+.hero-media::before, .hero-media::after{ content: ""; position: absolute; width: 16px; height: 16px; z-index: 2; }
+.hero-media::before{ top: -1px; left: -1px; border-top: 2px solid var(--accent); border-left: 2px solid var(--accent); }
+.hero-media::after{ bottom: -1px; right: -1px; border-bottom: 2px solid var(--accent); border-right: 2px solid var(--accent); }
+.hero-media img{ width: 100%; display: block; max-height: 540px; object-fit: cover; }
+.hero-media figcaption{
+  font-family: var(--mono); font-size: 0.72rem; color: var(--ink-soft);
+  padding: 0.7rem 1rem; border-top: 1px solid var(--line); background: var(--bg-3);
+}
+
+/* ---- media grid: secondary/supporting shots ---- */
+/* masonry columns: mixed portrait/landscape shots pack without row-height gaps */
+.media-grid{ column-count: 2; column-gap: 1.1rem; margin: 1.4rem 0; }
+.media-grid figure, .media-grid .yt-wrap{ break-inside: avoid; margin: 0 0 1.1rem; }
+.media-grid img{ width: 100%; display: block; border: 1px solid var(--line); background: var(--bg-2); transition: border-color 0.2s ease; }
+@media (max-width: 560px){ .media-grid{ column-count: 1; } }
+/* no hover glow on pictures: they are not links, and a glow says "click me" (2026-11-29) */
+.media-grid figcaption{ font-family: var(--mono); font-size: 0.68rem; color: var(--ink-soft); margin-top: 0.4rem; }
+
+/* ---- icon row: app/store/software icons, kept proportionally smaller than screenshots ---- */
+.icon-row{ display: flex; align-items: center; flex-wrap: wrap; gap: 0.7rem; margin: 1.2rem 0; }
+.icon-row .icon-chip{
+  display: flex; align-items: center; justify-content: center;
+  padding: 0.7rem 1.1rem; background: var(--bg-3); border: 1px solid var(--line-2);
+}
+.icon-row .icon-chip img{ height: 40px; width: auto; max-width: 110px; object-fit: contain; }
+
+/* ---- links / stamps ---- */
+.stamps{ display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.6rem 0; }
+.stamp{
+  position: relative;
+  font-family: var(--mono); font-size: 0.76rem; color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--edge); padding: 0.45rem 0.85rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+@media (hover: hover){
+  .stamp:hover{ border-color: var(--accent); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+}
+.stamp:active{ transform: scale(0.96); }
+
+/* ---- click-to-copy tooltip (used on Email stamp) ---- */
+.copy-tooltip{
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: var(--bg-3);
+  border: 1px solid var(--line-2);
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
+  padding: 0.45rem 0.75rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  z-index: 10;
+}
+.copy-tooltip::after{
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--line-2);
+}
+@media (hover: hover){
+  .stamp:hover .copy-tooltip{ opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+/* after a click, theme.js adds .show, so the message shows on any device: on a phone it is the only sign the tap worked */
+.stamp:focus-visible .copy-tooltip,
+.copy-tooltip.show{
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.copy-tooltip.copied{ color: var(--accent); border-color: var(--accent); }
+.copy-tooltip.copied::after{ border-top-color: var(--accent); }
+
+/* ---- youtube embeds ---- */
+.yt-wrap{ max-width: 100%; }
+.yt-wrap.yt-hero{ margin-bottom: 1.6rem; }
+.yt-embed{ position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border: 1px solid var(--line-2); }
+.yt-embed iframe{ position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+.yt-label{ font-family: var(--mono); font-size: 0.7rem; color: var(--ink-dim); margin-top: 0.4rem; }
+
+/* ---- entry cards (index list use) ----
+   Structure: .entry > .entry-head (company / status / duration readout)
+   + .entry-main (title, dense summary, tech chips, optional thumb). */
+.entry{
+  position: relative;
+  margin: 0 0 1.2rem;
+  background: var(--bg-2);
+  border: 1px solid var(--line-2);
+  border-left: 3px solid var(--accent-dim);
+  box-shadow: 0 4px 18px var(--shadow);
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+/* corner brackets appear only when the card is targeted (hover / keyboard focus): at rest they looked like the
+   non-clickable spec panels' brackets and said nothing about the card (2026-11-29) */
+.entry::before, .entry::after{ content: ""; position: absolute; width: 12px; height: 12px; pointer-events: none; opacity: 0; transition: opacity 0.15s ease, top 0.15s ease, left 0.15s ease, bottom 0.15s ease, right 0.15s ease, width 0.15s ease, height 0.15s ease; }
+.entry::before{ top: -1px; left: -1px; border-top: 2px solid var(--accent); border-left: 2px solid var(--accent); }
+.entry::after{ bottom: -1px; right: -1px; border-bottom: 2px solid var(--accent); border-right: 2px solid var(--accent); }
+/* The whole card is one link (2026-11-29): the title's link is stretched over the card (.entry h3 a.glitch::after).
+   Hovering the card, or reaching it with Tab: it lifts 3px, its corner brackets snap outward, an orange line scans
+   under the header strip, and the title glows. No background glow. Hover effects only on devices that can hover,
+   so a phone tap never leaves a card stuck "hovered". */
+@media (hover: hover){
+  .entry:has(h3 a:hover){ transform: translateY(-3px); box-shadow: 0 12px 28px var(--shadow); }
+  .entry:has(h3 a:hover)::before{ top: -5px; left: -5px; width: 18px; height: 18px; opacity: 1; }
+  .entry:has(h3 a:hover)::after{ bottom: -5px; right: -5px; width: 18px; height: 18px; opacity: 1; }
+  .entry:has(h3 a:hover) .entry-head::after{ width: 100%; }
+  .entry:has(h3 a:hover) h3 a{ color: var(--accent); text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+}
+.entry:has(h3 a:focus-visible){ transform: translateY(-3px); box-shadow: 0 12px 28px var(--shadow); outline: 2px solid var(--accent); outline-offset: 4px; }
+.entry:has(h3 a:focus-visible)::before{ top: -5px; left: -5px; width: 18px; height: 18px; opacity: 1; }
+.entry:has(h3 a:focus-visible)::after{ bottom: -5px; right: -5px; width: 18px; height: 18px; opacity: 1; }
+.entry:has(h3 a:focus-visible) .entry-head::after{ width: 100%; }
+.entry:has(h3 a:focus-visible) h3 a{ color: var(--accent); text-decoration-color: var(--accent); text-decoration-thickness: 2px; animation: glitch 0.25s steps(2, jump-none); }
+.entry:has(h3 a:active){ transform: translateY(-1px); }
+
+.entry-head{
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 0.9rem;
+  padding: 0.6rem 1.2rem;
+  border-bottom: 1px solid var(--line-2);
+  font-family: var(--mono);
+  background: repeating-linear-gradient(-45deg, var(--hatch) 0 5px, transparent 5px 10px);
+  position: relative;
+}
+/* the scan line: runs across under the header strip when the card is hovered or focused */
+.entry-head::after{ content: ""; position: absolute; left: 0; bottom: -1px; height: 2px; width: 0; background: var(--accent); transition: width 0.35s ease; }
+.entry-co{ font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
+.entry-co::before{ content: "// "; color: var(--ink-dim); }
+.entry-head time{
+  margin-left: auto;
+  font-family: var(--display); font-size: 1.1rem; font-weight: 700;
+  letter-spacing: 0.05em; color: var(--ink);
+  font-variant-numeric: tabular-nums; line-height: 1;
+}
+/* year + duration stacked readout, right edge of the head strip */
+.entry-when{ margin-left: auto; text-align: right; display: flex; flex-direction: column; gap: 0.15rem; }
+.entry-when time{ margin-left: 0; }
+.entry-dur{
+  font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--cyan);
+}
+
+.entry-status{
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase;
+  padding: 0.14rem 0.55rem; border: 1px solid var(--line-2); color: var(--ink-soft);
+}
+.entry-status.st-live{ color: var(--accent); border-color: var(--accent-dim); }
+.entry-status.st-live::before{
+  content: ""; width: 6px; height: 6px; border-radius: 50%;
+  background: currentColor; animation: pulse 1.6s ease-in-out infinite;
+}
+.entry-status.st-shipped{ color: var(--cyan); }
+.entry-status.st-archive{ color: var(--ink-dim); }
+
+@keyframes pulse{ 0%, 100%{ opacity: 1; } 50%{ opacity: 0.25; } }
+
+.entry-main{ padding: 1.05rem 1.2rem 1.2rem; }
+.entry h3{ font-family: var(--display); font-size: 1.3rem; text-transform: uppercase; letter-spacing: 0.03em; margin: 0; line-height: 1.2; }
+/* the title is the card's one link: underlined so it reads as a link at rest; its invisible ::after layer
+   covers the whole card, so a click anywhere opens the project. A chip that is its own link sits above it. */
+.entry h3 a{ position: static; text-decoration: underline; text-decoration-color: var(--accent-dim); text-underline-offset: 5px; }
+.entry h3 a.glitch::after{ content: ""; position: absolute; inset: 0; z-index: 1; }
+.entry h3 a:focus-visible{ outline: none; }
+.entry .stack-chips a{ position: relative; z-index: 2; }
+@media (hover: hover){
+  .entry h3 a.glitch:hover{ animation: glitch 0.25s steps(2, jump-none); }
+}
+.entry p{ margin: 0; font-size: 0.95rem; }
+/* lead phrase: a notch above body copy, but must not compete with the title */
+.entry p strong{ color: var(--ink); font-weight: 400; }
+
+/* compact work-log bullets (index cards with multiple topics) */
+.entry-points{ list-style: none; padding: 0; margin: 0.15rem 0 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.entry-points li{ position: relative; padding-left: 1.05rem; color: var(--ink-soft); font-size: 0.92rem; line-height: 1.5; }
+.entry-points li::before{ content: ">"; position: absolute; left: 0; color: var(--accent); font-family: var(--mono); }
+.entry-points li strong{ color: var(--ink); font-weight: 400; }
+
+/* tiny data-field label above the contribution readout */
+.entry-label{
+  display: block; margin: 0.6rem 0 0.25rem;
+  font-family: var(--mono); font-size: 0.6rem;
+  letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-dim);
+}
+.entry-label::before{ content: ">> "; color: var(--accent); letter-spacing: 0; }
+
+/* tech tags as bordered chips */
+.stack-chips{ display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.75rem; }
+.stack-chips span, .stack-chips a{
+  display: inline-flex; align-items: center; min-height: 1.6rem;   /* a linked chip must be thumb-sized (24px+) */
+  font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.05em;
+  color: var(--cyan); background: var(--bg-3); border: 1px solid var(--line-2);
+  padding: 0.18rem 0.5rem;
+}
+/* a chip that IS a link gets the clickable edge; plain tag chips keep the faint one */
+.stack-chips a{ border-color: var(--edge); transition: border-color 0.15s ease, color 0.15s ease; }
+@media (hover: hover){
+  .stack-chips a:hover{ border-color: var(--accent); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+}
+.stack-chips a:active{ background: var(--bg-2); }
+
+.entry-body{ display: flex; gap: 1.2rem; align-items: flex-start; }
+.entry-thumb{
+  flex: 0 0 auto; width: 220px; height: 140px; object-fit: cover;
+  border: 1px solid var(--line-2); filter: saturate(0.85) contrast(1.02);
+  transition: filter 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.entry-text{ flex: 1 1 0; min-width: 0; }
+
+/* media-forward work entries: media column a touch larger than the text,
+   stacking up to two shots per entry */
+.entry-media{
+  flex: 1.15 1 0; min-width: 0;
+  display: flex; flex-direction: column; gap: 0.9rem;
+}
+.entry-media img{
+  width: 100%; max-height: 250px; object-fit: cover; display: block;
+  border: 1px solid var(--line-2); filter: saturate(0.85) contrast(1.02);
+  transition: filter 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+@media (max-width: 560px){
+  .entry-body{ flex-direction: column; }
+  .entry-thumb{ width: 100%; height: 150px; }
+  .entry-media{ width: 100%; }
+}
+
+@keyframes glitch{
+  0%{ text-shadow: 0 0 var(--accent); }
+  30%{ text-shadow: -2px 0 var(--accent), 2px 0 var(--cyan); }
+  60%{ text-shadow: 2px 0 var(--accent), -2px 0 var(--cyan); }
+  100%{ text-shadow: 0 0 var(--accent); }
+}
+
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior: auto; }
+  .entry h3 a.glitch:hover, .entry:has(h3 a:focus-visible) h3 a{ animation: none; }
+  .entry, .entry::before, .entry::after, .entry-head::after{ transition: none; }
+  .entry:has(h3 a:hover), .entry:has(h3 a:focus-visible), .entry:has(h3 a:active){ transform: none; }
+  .entry-status.st-live::before{ animation: none; }
+  .egg-term{ animation: none; }
+  .egg-term.shake{ animation: none; }
+  .stamp:active, .egg-btn:active{ transform: none; }
+  .skip-link{ transition: none; }
+}
+
+/* ---- index-only: register bar, avatar, role, about ---- */
+.card-no{
+  font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.12em; color: var(--ink-soft);
+  text-transform: uppercase; display: flex; justify-content: space-between;
+  border-bottom: 1px solid var(--line-2); padding-bottom: 0.6rem; margin-bottom: 2.2rem;
+}
+
+.avatar{
+  width: 88px; height: 88px; border-radius: 50%; object-fit: cover;
+  border: 1px solid var(--line-2);
+  box-shadow: 0 0 0 4px var(--accent-glow);
+  margin-bottom: 1.4rem; display: block;
+}
+
+.role{ font-family: var(--mono); font-size: 0.95rem; color: var(--cyan); margin: 0 0 2rem; }
+.role::before{ content: "// "; color: var(--ink-dim); }
+
+.software-icons{ display: flex; align-items: center; flex-wrap: wrap; gap: 0.7rem; margin: 0.8rem 0 0; }
+.software-icons .icon-chip{
+  display: flex; align-items: center; justify-content: center;
+  padding: 0.6rem 0.9rem; background: var(--bg-3); border: 1px solid var(--line-2);
+}
+/* no hover on these tiles or the skill chips below: they are labels, not links (2026-11-29) */
+.software-icons img{ height: 28px; width: auto; max-width: 80px; object-fit: contain; filter: grayscale(0.3); opacity: 0.9; }
+/* text-only software chip (no logo asset yet) */
+.software-icons .icon-chip--text{
+  font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.04em;
+  color: var(--ink-soft); min-height: 28px;
+}
+
+.about p{ color: var(--ink-soft); max-width: 62ch; margin: 0.8rem 0 0; }
+
+.about-grid{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin: 1.6rem 0; }
+.about-card{ margin: 0; }
+.about-card--wide{ grid-column: 1 / -1; }
+.about-card p{ margin: 0.8rem 0 0; max-width: none; }
+
+.chip-row{ display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
+.chip-row .chip{
+  font-family: var(--mono); font-size: 0.74rem; color: var(--ink);
+  border: 1px solid var(--line-2); background: var(--bg-3); padding: 0.35rem 0.75rem;
+}
+
+@media (max-width: 620px){
+  .about-grid{ grid-template-columns: 1fr; }
+}
+
+footer{
+  border-top: 1px solid var(--line);
+  padding-top: 1.4rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--ink-dim);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+/* a footer link (the project pages' "back") is a small framed button, like the one in the top bar */
+footer a{
+  display: inline-flex; align-items: center; min-height: 1.75rem; padding: 0.25rem 0.65rem;
+  color: var(--ink-soft); border: 1px solid var(--edge); transition: color 0.15s ease, border-color 0.15s ease;
+}
+@media (hover: hover){
+  footer a:hover{ color: var(--accent); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--bg-hover); }
+}
+footer a:active{ background: var(--bg-3); }
+
+/* ---- about: work-experience timeline rows ---- */
+.xp-list{ list-style: none; padding: 0; margin: 0.9rem 0 0; }
+.xp-list li{
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 1rem;
+  padding: 0.55rem 0; border-bottom: 1px dashed var(--line);
+}
+.xp-list li:first-child{ padding-top: 0; }
+.xp-list li:last-child{ border-bottom: 0; padding-bottom: 0; }
+.xp-list .xp-co{
+  flex: 0 0 13.5rem;
+  font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ink);
+}
+.xp-list .xp-role{ flex: 1 1 16rem; font-size: 0.9rem; color: var(--ink-soft); }
+.xp-list .xp-dur{
+  margin-left: auto; font-family: var(--mono); font-size: 0.68rem;
+  color: var(--ink-dim); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+@media (max-width: 620px){
+  .xp-list .xp-co{ flex-basis: 100%; }
+}
+
+/* ---- languages readout ---- */
+.lang-list{ list-style: none; padding: 0; margin: 0.9rem 0 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.lang-list li{ display: flex; gap: 0.8rem; align-items: baseline; font-size: 0.9rem; color: var(--ink-soft); }
+.lang-list .k{
+  font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--ink-dim); min-width: 5rem;
+}
+.lang-list .v strong{ color: var(--ink); font-weight: 500; }
+
+/* ---- hidden easter-egg access panel (revealed by 19 clicks on the name) ---- */
+#name-egg{ cursor: default; -webkit-user-select: none; user-select: none; }
+.egg-term{
+  position: relative;
+  margin: 1.6rem 0 0;
+  max-width: 300px;
+  border: 1px solid var(--line-2);
+  border-left: 3px solid var(--accent);
+  background: var(--bg-2);
+  padding: 1.15rem;
+  box-shadow: 0 0 0 1px var(--accent-glow), 0 6px 22px var(--shadow);
+  animation: egg-in 0.35s ease;
+}
+.egg-term::before, .egg-term::after{ content: ""; position: absolute; width: 10px; height: 10px; }
+.egg-term::before{ top: -1px; left: -1px; border-top: 2px solid var(--accent); border-left: 2px solid var(--accent); }
+.egg-term::after{ bottom: -1px; right: -1px; border-bottom: 2px solid var(--accent); border-right: 2px solid var(--accent); }
+.egg-label{ font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin: 0 0 0.9rem; }
+.egg-label::before{ content: ">> "; color: var(--ink-dim); }
+
+/* the ten code slots */
+.egg-slots{ display: flex; gap: 0.3rem; margin-bottom: 1.1rem; }
+.egg-slot{ flex: 1; aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+           border: 1px solid var(--line); background: var(--bg);
+           font-family: var(--mono); font-size: 0.8rem; color: var(--ink-dim); }
+.egg-slot.on{ color: var(--accent); border-color: var(--accent-dim); }
+
+/* the on-screen gamepad: D-pad left, A/B right */
+.egg-pad{ display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.egg-dpad{ display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 0.25rem; place-items: center; }
+.egg-dpad .egg-btn:nth-child(1){ grid-column: 2; grid-row: 1; }   /* up    */
+.egg-dpad .egg-btn:nth-child(2){ grid-column: 1; grid-row: 2; }   /* left  */
+.egg-dpad .egg-btn:nth-child(3){ grid-column: 3; grid-row: 2; }   /* right */
+.egg-dpad .egg-btn:nth-child(4){ grid-column: 2; grid-row: 3; }   /* down  */
+.egg-ab{ display: flex; gap: 0.5rem; }
+
+.egg-btn{ flex: 0 0 auto; width: 2.4rem; height: 2.4rem; display: flex; align-items: center; justify-content: center;
+          font-family: var(--mono); font-size: 1rem; color: var(--ink);
+          background: var(--bg-2); border: 1px solid var(--edge); cursor: pointer;
+          transition: background 0.1s, transform 0.05s; }
+/* hover: an orange ring as well as the fill. The fill alone was a 1.11:1 change, hard to see */
+@media (hover: hover){
+  .egg-btn:hover{ background: var(--bg-hover); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+}
+.egg-btn:active{ transform: scale(0.92); }
+.egg-b{ border-radius: 50%; border-color: var(--cyan); color: var(--cyan); }
+.egg-a{ border-radius: 50%; border-color: var(--accent-dim); color: var(--accent); }
+
+/* once solved, collapse the terminal to just the "access granted" message + links */
+.egg-term.solved > .egg-label,
+.egg-term.solved .egg-slots,
+.egg-term.solved .egg-pad{ display: none; }
+.egg-links{ display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.1rem; }
+.egg-term.solved .egg-links{ margin-top: 0; }   /* no gap now that it's the only thing left */
+.egg-links[hidden]{ display: none; }  /* author display:flex would otherwise beat the [hidden] attribute */
+.egg-ok{ color: var(--cyan); margin: 0 0 0.2rem; }
+
+@keyframes egg-in{ from{ opacity: 0; transform: translateY(-6px); } to{ opacity: 1; transform: none; } }
+@keyframes egg-shake{ 10%, 90%{ transform: translateX(-1px); } 20%, 80%{ transform: translateX(2px); }
+                      30%, 50%, 70%{ transform: translateX(-4px); } 40%, 60%{ transform: translateX(4px); } }
+.egg-term.shake{ animation: egg-shake 0.4s; }
+
+/* ---- back-to-top button (injected by theme.js on every page) ---- */
+.to-top{
+  position: fixed; right: 1.2rem; bottom: 1.2rem; z-index: 50;
+  font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink-soft); background: var(--bg-2); border: 1px solid var(--edge);
+  padding: 0.5rem 0.8rem; cursor: pointer;
+  opacity: 0; transform: translateY(8px); pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.to-top.show{ opacity: 1; transform: translateY(0); pointer-events: auto; }
+@media (hover: hover){
+  .to-top:hover{ border-color: var(--accent); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+}
+.to-top:active{ background: var(--bg-3); }

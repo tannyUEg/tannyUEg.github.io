@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>06b IK, Caveman Version — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="06b-ik">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / learn / <span class="crumb-current">06b ik</span></div>
+    <div class="topbar-right"><span class="page-prog"></span><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Learn &middot; 06b (bonus to 06) &middot; about 20 min</p>
+    <h1>IK, caveman version</h1>
+    <p class="lede">IK sounds scary. It is one simple idea, used in three places in shooters and third-person games.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li><strong>IK (inverse kinematics) = "put the hand here, figure out the elbow yourself."</strong> You move the end; the bones in between bend to reach it.</li>
+    <li>Shooters use it for three things: <strong>feet on uneven ground</strong>, <strong>left hand on the gun</strong>, <strong>head or aim looking at a target</strong>.</li>
+    <li>It runs <strong>after</strong> the normal animation, as a small correction on top. You do not animate with IK; you fix animations with it.</li>
+  </ul></div>
+
+  <main id="main">
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>The idea in one picture</h2></div>
+    <figure class="diagram">
+      <svg viewBox="0 0 760 200" role="img" aria-labelledby="ik-t">
+        <title id="ik-t">Forward kinematics versus inverse kinematics</title>
+        <text x="20" y="26" class="d-h">NORMAL (FORWARD KINEMATICS): TURN EACH JOINT</text>
+        <circle cx="70" cy="110" r="8" class="d-box"/><line x1="70" y1="110" x2="150" y2="70" class="d-line"/><circle cx="150" cy="70" r="8" class="d-box"/><line x1="150" y1="70" x2="240" y2="100" class="d-line"/><circle cx="240" cy="100" r="8" class="d-box-hot"/>
+        <text x="60" y="140" class="d-s">shoulder</text><text x="140" y="56" class="d-s">elbow</text><text x="230" y="128" class="d-s">hand ends up... wherever</text>
+        <text x="400" y="26" class="d-h">IK: YOU PLACE THE HAND</text>
+        <circle cx="440" cy="110" r="8" class="d-box"/><line x1="440" y1="110" x2="545" y2="150" class="d-line-hot"/><circle cx="545" cy="150" r="8" class="d-box-cool"/><line x1="545" y1="150" x2="660" y2="100" class="d-line-hot"/><circle cx="660" cy="100" r="11" class="d-box-hot"/>
+        <rect x="672" y="86" width="60" height="28" class="d-zone"/><text x="702" y="104" text-anchor="middle" class="d-c">grip</text>
+        <text x="430" y="140" class="d-s">shoulder</text><text x="520" y="178" class="d-c">elbow bends itself</text><text x="610" y="78" class="d-s">hand pinned to the grip</text>
+      </svg>
+      <figcaption>Two Bone IK = exactly this: shoulder, elbow, hand (or hip, knee, foot).</figcaption>
+    </figure>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>Do you need it? (FPS vs TPS)</h2></div>
+    <div class="table-wrap"><table class="hud">
+      <thead><tr><th>Job</th><th>First person</th><th>Third person</th><th>Unreal tool</th></tr></thead>
+      <tbody>
+        <tr><td>Feet planted on slopes and stairs</td><td>Rarely: you do not see your feet. Others see your full body, so yes in multiplayer.</td><td><strong>Yes.</strong> Floating feet are the first thing players notice.</td><td>Foot Placement node, or Control Rig traces</td></tr>
+        <tr><td>Left hand on the weapon grip</td><td><strong>Yes</strong>, the moment you have more than one weapon shape</td><td><strong>Yes</strong>, same reason</td><td>Two Bone IK (or Control Rig)</td></tr>
+        <tr><td>Head or aim follows a target</td><td>Mostly handled by the camera</td><td>Nice to have</td><td>Look At node</td></tr>
+        <tr><td>Use animations from another skeleton</td><td colspan="2">Whenever you buy or download animations made for a different character</td><td>IK Rig + IK Retargeter</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note">Everything in the "Unreal tool" column ships inside UE 5.8.4. Checked in the install: Two Bone IK, Leg IK and Look At nodes in the engine; Foot Placement in the Animation Warping plugin; IK Rig and Control Rig plugins.</div>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>Quest: left hand on the gun (Two Bone IK)</h2></div>
+    <ol class="quest" id="hand">
+      <li><strong>On the weapon mesh, add a socket</strong> where the left hand should grab. Name it <code>LHand</code>.</li>
+      <li><strong>In the Animation Blueprint's Event Graph</strong>, each frame read that socket's location from the weapon and store it in a variable <code>LeftHandTarget</code>.</li>
+      <li><strong>In the Anim Graph, after your normal locomotion</strong>, add a <strong>Two Bone IK</strong> node. IK Bone = <code>hand_l</code>, Effector Location = <code>LeftHandTarget</code>, Joint Target = a point out to the side, so the elbow bends outward, not into the chest.</li>
+      <li><strong>Turn the node's Alpha to 0 during reloads</strong>, so the reload animation can move the hand freely.</li>
+    </ol>
+    <div class="topic" id="ik-sockets">
+      <p class="grade">HABIT</p>
+      <h3>Drive IK targets from sockets, not typed numbers</h3>
+      <p class="rule">Put a named socket on each weapon where the hand should go, and read its position every frame.</p>
+      <div class="qpanel" id="ik-sockets-what" data-tab="What?">
+        <p>A <strong>socket</strong> is a named point attached to a bone or a mesh. Epic calls them "dedicated attach points within the hierarchy of your Skeleton". It moves with whatever it is attached to. The hand target in the quest above comes from the gun's <code>LHand</code> socket, not from numbers you typed.</p>
+      </div>
+      <div class="qpanel" id="ik-sockets-why" data-tab="Why?">
+        <p>Typed offsets fit one gun. Weapon number two sits differently in the hand, so you retype and retest. With a socket, each new gun carries its own grab point and the same IK code works for all of them. Epic notes you can move a socket relative to its bone, so you do not need to calculate offsets yourself.</p>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/skeletal-mesh-sockets-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Skeletal Mesh Sockets</a> ("dedicated attach points") &middot; See also: the left-hand IK chapter of the Zero2GameDev multiplayer course (notes page linked below)</span>
+      </div>
+      <div class="qpanel" id="ik-sockets-how" data-tab="How?">
+        <ol>
+          <li><strong>Add the socket.</strong> Skeletal Mesh gun: open it, right-click a bone in the <strong>Skeleton Tree</strong> and choose <strong>Add Socket</strong>. Static Mesh gun: use the <strong>Socket Manager</strong> in the Static Mesh editor. Name it the same on every gun (<code>LHand</code>).</li>
+          <li><strong>Read it each frame</strong> in the Animation Blueprint's Event Graph: call <strong>Get Socket Location</strong> on the weapon's mesh component with the socket name, and store it in <code>LeftHandTarget</code> (quest above, step 2).</li>
+          <li><strong>Check the name.</strong> The engine's comment says it returns the socket's world position "if socket is found. Otherwise it will return component's transform". A typo in the name does not error: the hand jumps to the gun's centre. If it does, check the spelling first.</li>
+          <li><strong>Add the next gun:</strong> place its <code>LHand</code> socket. No IK change.</li>
+        </ol>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/skeletal-mesh-sockets-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Skeletal Mesh Sockets</a> ("Sockets are created from the Skeleton Tree") &middot; "Add Socket" command, "Socket Manager" tab and the <code>GetSocketLocation</code> comment read in the 5.8.4 source (<code>SceneComponent.h</code>)</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>Quest: feet on stairs</h2></div>
+    <p>Two routes. Learn the first, know the second exists.</p>
+    <ol class="quest" id="feet">
+      <li><strong>Easy route: the Foot Placement node.</strong> Enable the Animation Warping plugin, add Foot Placement in the Anim Graph after locomotion, point it at your foot and leg bones and the pelvis. Start with its default settings and adjust while standing on a ramp.</li>
+      <li><strong>Hand-built route: Control Rig.</strong> Trace down from each foot, find the ground, lower the hips by the lower foot's gap, then pin each foot. The Samar Dev video below builds exactly this from scratch.</li>
+      <li><strong>Test on a ramp and a staircase</strong>, standing still and walking. Feet should touch, never sink, never float.</li>
+    </ol>
+    <div class="shortcut"><p>Tutorials usually show IK on the player only. Real games turn foot IK <strong>off for far-away characters</strong> (it costs traces every frame) and often skip it entirely on dedicated servers, where nobody sees feet.</p></div>
+  </section>
+
+  <section id="s05">
+    <div class="section-head"><span class="tag">05</span><h2>Retargeting: borrow animations</h2></div>
+    <p>Animations are tied to one skeleton. <strong>IK Rig</strong> describes a skeleton (which bones are legs, arms, spine); the <strong>IK Retargeter</strong> maps one IK Rig onto another, so a run made for character A plays on character B. This is how you use Fab or Mixamo animations on the template's mannequin.</p>
+    <div class="topic" id="retargeting">
+      <p class="grade">HABIT</p>
+      <h3>Retarget animations, do not hack skeletons</h3>
+      <p class="rule">Give each skeleton an IK Rig, then let an IK Retargeter copy animations from one to the other.</p>
+      <div class="qpanel" id="retargeting-what" data-tab="What?">
+        <p>Retargeting copies an animation made for one character onto another. Epic describes it as a way to "share and transfer animation between characters of any size". It works between skeletons with different numbers of bones. You need an <strong>IK Rig</strong> for each skeleton and a <strong>retarget chain</strong> for each limb on both. The Retargeter asset joins a source rig to a target rig.</p>
+      </div>
+      <div class="qpanel" id="retargeting-why" data-tab="Why?">
+        <p>An animation belongs to one skeleton. Epic says a Skeleton asset is shared by meshes with the same rig hierarchy: matching bone names and order. A downloaded animation made for another skeleton will not play on yours. Editing your skeleton to match breaks every animation already made for it. Retargeting leaves both skeletons alone.</p>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/ik-rig-animation-retargeting-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, IK Rig Animation Retargeting</a> ("Share and transfer animation between characters of any size") &middot; <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/skeletons-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Skeletons</a> ("a single Skeleton Asset can be used by multiple Skeletal Meshes")</span>
+      </div>
+      <div class="qpanel" id="retargeting-how" data-tab="How?">
+        <ol>
+          <li><strong>Make an IK Rig for the source and the target.</strong> Epic: it is created from a Skeletal Mesh in the Content Browser.</li>
+          <li><strong>Define the retarget chains</strong> (spine, arms, legs) on both rigs. The page says chains must be "defined on both the source and target IK rigs".</li>
+          <li><strong>Make an IK Retargeter asset.</strong> Set its source IK Rig and target IK Rig.</li>
+          <li><strong>Match the poses.</strong> If the two characters stand differently in their base pose (T-pose against A-pose, for example), edit the Retarget Pose until they match.</li>
+          <li><strong>Export.</strong> In the Asset Browser select the animations and click <strong>Export Selected Animations</strong>. They become normal animations for your skeleton.</li>
+        </ol>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/ik-rig-animation-retargeting-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, IK Rig Animation Retargeting</a> &middot; <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/ik-rig-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, IK Rig</a></span>
+      </div>
+    </div>
+    <div class="avoid"><p><strong>Editing the engine's mannequin skeleton to match a downloaded animation</strong>, or importing the same animation again onto every new skeleton. Both work once and turn into a mess. Retarget instead.</p></div>
+  </section>
+
+  <section id="s06">
+    <div class="section-head"><span class="tag">06</span><h2>Watch</h2></div>
+    <div class="vids">
+      <div class="vid" data-yt="-Rl6ecndCHA">
+        <a class="thumb"><img alt="Video thumbnail: foot placement IK" loading="lazy"></a>
+        <div class="meta"><span class="title">How to Add Foot Placement IK (Complete Guide)</span>
+          <span class="facts">Samar Dev &middot; <span class="ver">UE5</span> &middot; Aug 2026 &middot; 21 min</span>
+          <p class="why">Quest 04, the Control Rig route, step by step.</p></div>
+      </div>
+      <div class="vid" data-yt="N4T76dEDc7Q">
+        <a class="thumb"><img alt="Video thumbnail: retarget animations" loading="lazy"></a>
+        <div class="meta"><span class="title">How To Retarget Animations in Unreal Engine 5</span>
+          <span class="facts">Smart Poly &middot; <span class="ver">UE5</span> &middot; Feb 2026 &middot; 10 min</span>
+          <p class="why"><a href="#s05">Section 05</a>, including fixing hand positions with IK goals.</p></div>
+      </div>
+      <div class="vid" data-yt="mO4xP-gZwZA">
+        <a class="thumb"><img alt="Video thumbnail: multiplayer course with left hand IK chapter" loading="lazy"></a>
+        <div class="meta"><span class="title">Multiplayer Full Course: chapter "weapon system (advanced), left hand IK"</span>
+          <span class="facts">Zero2GameDev &middot; <span class="ver">UE 5.8</span> &middot; Jul 2026 &middot; starts at 2:50:00</span>
+          <p class="why">Quest 03 inside a real weapon system. Use the notes page to jump straight there.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s07">
+    <div class="section-head"><span class="tag">07</span><h2>Check yourself</h2></div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check</p>
+      <p class="q">With IK, what do you set by hand?</p>
+      <div class="opts"><button type="button">Every joint's angle</button><button type="button" data-ok>Where the end (hand or foot) should be</button><button type="button">The animation's speed</button></div>
+      <p class="why" hidden>That is the "inverse": you set the end point, the solver works out the joints in between.</p>
+    </div>
+  </section>
+
+  <section id="s08">
+    <div class="section-head"><span class="tag">08</span><h2>Official sources</h2></div>
+    <ul class="links">
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/ik-rig-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">IK Rig</a><span class="src">epic</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/control-rig-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Control Rig</a><span class="src">epic</span></li>
+    </ul>
+  </section>
+
+  <section id="s09">
+    <div class="section-head"><span class="tag">09</span><h2>On a team</h2></div>
+    <div class="topic" id="anim-team">
+      <p class="grade">TOPIC</p>
+      <h3>Animation on a team</h3>
+      <p class="rule">One shared skeleton, shared IK Rig and Retargeter assets, and one named owner for the rigs.</p>
+      <div class="qpanel" id="anim-team-what" data-tab="What?">
+        <p>On a team, every character that should share animations uses the <strong>same Skeleton asset</strong>. The IK Rig and IK Retargeter assets sit in one shared folder that everybody uses and one person looks after. Studios often give that job to a <strong>technical animator</strong>, someone who sets up skeletons, rigs and animation tools for the artists.</p>
+      </div>
+      <div class="qpanel" id="anim-team-why" data-tab="Why?">
+        <p>Epic: "a single Skeleton Asset can be used by multiple Skeletal Meshes", and a mesh re-linked to a new Skeleton drags its animations along. Animations are tied to the Skeleton they were built for. If every artist imports their character with a fresh Skeleton, nothing is shared. Every animation is then retargeted, redone, or lost.</p>
+        <p>Skeleton and rig assets are binary files. Two people editing the same IK Rig on the same day cannot be merged (<a href="../team/source-control.html#lock-why">why locking exists</a>).</p>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/skeletons-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Skeletons</a> ("a single Skeleton Asset can be used by multiple Skeletal Meshes"; "any animations will then link to the new Skeleton"). The page also says a skinned import with no existing Skeleton chosen makes a new one.</span>
+      </div>
+      <div class="qpanel" id="anim-team-how" data-tab="How?">
+        <ol>
+          <li><strong>Choose the skeleton.</strong> One for all humanoids, say.</li>
+          <li><strong>Import new characters onto it.</strong> Epic's page says a skinned import with no existing Skeleton chosen creates a new one, so pick yours in the import options every time. The new mesh must keep the same bone names and order.</li>
+          <li><strong>Put rigs in one folder</strong>, for example <code>Content/MyGame/Characters/Shared/Rigs/</code> (naming rules on <a href="04-unity-to-unreal.html#folders-how">page 04</a>).</li>
+          <li><strong>Lock before you edit</strong> the Skeleton, an IK Rig or a Retargeter (<a href="../team/source-control.html#lock-how">how</a>).</li>
+          <li><strong>A character with a different skeleton</strong> (a bought asset, a creature)? Retarget onto the shared one with the steps in <a href="#retargeting-how">section 05</a>. Never edit the shared skeleton to fit it.</li>
+        </ol>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/skeletons-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Skeletons</a> &middot; <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/ik-rig-animation-retargeting-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, IK Rig Animation Retargeting</a></span>
+      </div>
+      <div class="qpanel" id="anim-team-who" data-tab="Alone / joining / starting">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Same rule, no meetings. Pick one skeleton for your humanoids and import everything onto it. You are the technical animator.</td></tr>
+          <tr><th>JOINING</th><td>Find out who owns the rigs before you touch one. Ask which Skeleton your character must use and where the shared IK Rig and Retargeter live. Do not add a new Skeleton or edit the shared one "just for this character": ask the owner.</td></tr>
+          <tr><th>STARTING</th><td>
+            <p>Pick the skeleton on day one, before the first animation is made. Then write it down in <code>STANDARDS.md</code> (the team-rules file, see <a href="01-version.html#upgrade-who">page 01</a>):</p>
+<pre><code>## Animation
+- One skeleton for humanoids: SK_Mannequin (or your own).
+- New characters import onto it. Never create a second one.
+- IK Rigs and Retargeters: Content/MyGame/Characters/Shared/Rigs/
+- Owner of rigs: (name). Lock before editing.
+- Other skeletons: retarget, never edit the shared one.</code></pre>
+            <p>Replace the first line with the skeleton you actually chose.</p>
+          </td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <div class="remember"><ol>
+    <li>IK = place the end, the middle bends itself.</li>
+    <li>Shooters: left hand on gun (Two Bone IK), feet on ground (Foot Placement), look at (Look At).</li>
+    <li>IK goes after locomotion in the Anim Graph, as a correction.</li>
+  </ol></div>
+
+  <nav class="pager" aria-label="Previous and next page">
+    <a class="prev" href="06-character.html"><span>&larr; previous</span>06 Walk around</a>
+    <a class="next" href="07-knobs.html"><span>next &rarr;</span>07 The knobs</a>
+  </nav>
+  </main>
+  <footer><span>Unreal caveman guide &middot; UE 5.8.4 &middot; checked 2026-11-28</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>

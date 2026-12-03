@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAN and Direct IP — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="online-lan">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / online / <span class="crumb-current">lan</span></div>
+    <div class="topbar-right"><span class="page-prog"></span><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Online &middot; free &middot; difficulty 1 of 5 &middot; about 30 min</p>
+    <h1>LAN and direct IP</h1>
+    <p class="lede">LAN means local area network: the computers on the same router as you. No accounts, no plugins, no fees. Everything you learn here (sessions, travel, host and join) carries straight over to Steam and EOS.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li>Unreal's built-in <strong>"Null" Online Subsystem</strong> handles LAN sessions out of the box.</li>
+    <li><strong>Host:</strong> Create Session, then Open Level with the option <code>listen</code>. <strong>Join:</strong> Find Sessions, then Join Session.</li>
+    <li>Or skip sessions entirely: console <code>open &lt;IP address&gt;</code>.</li>
+  </ul></div>
+
+  <main id="main">
+  <div class="sw"><div class="plus"><h4>STRONG</h4><ul><li>Zero setup, zero cost</li><li>Same nodes later work with Steam and EOS</li><li>Great for LAN parties and office tests</li></ul></div>
+    <div class="minus"><h4>WEAK</h4><ul><li>Session search only finds games on the same local network</li><li>Internet play needs IP addresses and open ports</li><li>No friends, invites or accounts</li></ul></div></div>
+
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>Quest: host and join menu (Blueprint)</h2></div>
+    <ol class="quest" id="menu">
+      <li><strong>Make a main menu level</strong> with a widget: buttons Host and Join.</li>
+      <li><strong>Host button:</strong> <code>Create Session</code> (Public Connections 4, <strong>Use LAN ticked</strong>). On Success: <code>Open Level</code> by name with Options = <code>listen</code>.</li>
+      <li><strong>Join button:</strong> <code>Find Sessions</code> (Use LAN ticked, Max Results 10). For each result, show a button. On click: <code>Join Session</code> with that result.</li>
+      <li><strong>Package Development</strong>, run on two PCs on the same network. One hosts, one joins.</li>
+      <li><strong>When Windows Firewall asks, allow it</strong> on private networks.</li>
+    </ol>
+    <div class="topic" id="session-game-instance">
+      <p class="grade">HABIT</p>
+      <h3>Session code in the Game Instance</h3>
+      <p class="rule">Keep Create, Find and Join Session, and the handling of errors, in a Game Instance subclass. Not in the menu widget.</p>
+      <div class="qpanel" id="session-game-instance-what" data-tab="What?">
+        <p>The <strong>Game Instance</strong> is the Gameplay Framework object that lives for the whole run of the game (see <a href="../learn/04-unity-to-unreal.html#where-code">the where-code card on page 04</a>). You make a Blueprint subclass of it, say <code>BP_GameInstance</code>, and tell the project to use it.</p>
+      </div>
+      <div class="qpanel" id="session-game-instance-why" data-tab="Why?">
+        <p>Epic: "Traveling between maps and menus maintain the same instance of this class." A menu widget is destroyed when the level changes. Join Session loads the host's level, so a widget that started the join is gone before it can react. The Game Instance is still there, so it can still react when a join fails or the host leaves mid-match.</p>
+        <p>It also has events made for this: <strong>NetworkError</strong> ("Opportunity for blueprints to handle network errors") and <strong>TravelError</strong>, in the engine source.</p>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/gameplay-framework-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic, Gameplay Framework</a> (the quote above) &middot; <code>GameInstance.h</code> in the 5.8.4 install (<code>HandleNetworkError</code>, <code>HandleTravelError</code>) &middot; the Steam setup videos on the Steam page use the same pattern</span>
+      </div>
+      <div class="qpanel" id="session-game-instance-how" data-tab="How?">
+        <ol>
+          <li><strong>Make it:</strong> create a Blueprint whose parent class is <strong>Game Instance</strong> and name it <code>BP_GameInstance</code>.</li>
+          <li><strong>Use it:</strong> Project Settings &gt; Maps &amp; Modes, set <strong>Game Instance Class</strong> (the engine's setting is <code>GameInstanceClass</code>, "the class to use when instantiating the transient GameInstance class").</li>
+          <li><strong>Move the session nodes in:</strong> make functions <code>HostGame</code> and <code>FindGames</code> in the Game Instance. The menu widget calls them (Get Game Instance, cast to <code>BP_GameInstance</code>) and only shows buttons and results.</li>
+          <li><strong>Handle the failures there:</strong> open the Game Instance's event list and use <strong>NetworkError</strong> and <strong>TravelError</strong> to return to the menu with a message.</li>
+          <li><strong>Always Destroy Session</strong> when leaving a match (the habit on the <a href="../learn/habits.html">habits page</a>).</li>
+        </ol>
+        <span class="src">Source: <code>GameMapsSettings.h</code> and <code>GameInstance.h</code> in the 5.8.4 install</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>Quest: direct IP (no sessions)</h2></div>
+    <ol class="quest" id="ip">
+      <li><strong>Host:</strong> run the game, open the console (`), type <code>open YourMap?listen</code>.</li>
+      <li><strong>Find the host's IP:</strong> in Windows Terminal type <code>ipconfig</code>, read IPv4 Address (like <code>192.168.1.23</code>).</li>
+      <li><strong>Joiner:</strong> console <code>open 192.168.1.23</code>. Unreal uses UDP port 7777 by default.</li>
+    </ol>
+    <div class="avoid"><p><strong>Internet play by forwarding port 7777 on your router.</strong> It works, and it is how many people tested years ago. For anything beyond yourself, use Tailscale (see <a href="testing.html">testing</a>), Steam or EOS.</p></div>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>Leaving and travelling</h2></div>
+    <ul class="hud-list">
+      <li><strong>Server changes map for everyone:</strong> <code>ServerTravel MapName</code> (console or the Execute Console Command node on the server). Turn on <strong>Seamless Travel</strong> in the GameMode so players stay connected during the switch.</li>
+      <li><strong>Leaving:</strong> call <code>Destroy Session</code>, then open the menu level. Skipping Destroy Session is the classic "can't host a second time" bug.</li>
+    </ul>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>Watch</h2></div>
+    <div class="vids">
+      <div class="vid" data-yt="Aw8AeheHx4o">
+        <a class="thumb"><img alt="Video thumbnail: host and join sessions" loading="lazy"></a>
+        <div class="meta"><span class="title">How to Host and Join Multiplayer Sessions</span>
+          <span class="facts">Matt Aspland &middot; <span class="ver">UE5</span> &middot; Jun 2026 &middot; 22 min</span>
+          <p class="why">Quest 01 with a full server-browser menu.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s05">
+    <div class="section-head"><span class="tag">05</span><h2>Check yourself</h2></div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check</p>
+      <p class="q">Your friend in another city clicks Find Sessions and sees nothing. Why?</p>
+      <div class="opts"><button type="button">The host forgot ?listen</button><button type="button" data-ok>LAN search only sees the same local network</button><button type="button">Unreal blocks other cities</button></div>
+      <p class="why" hidden>Use direct IP over Tailscale, or move to Steam / EOS for internet sessions.</p>
+    </div>
+  </section>
+
+  <section id="s06">
+    <div class="section-head"><span class="tag">06</span><h2>Official sources</h2></div>
+    <ul class="links">
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/online-subsystems-and-services-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Online Subsystems and Services</a><span class="src">epic</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/testing-multiplayer-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Testing multiplayer</a><span class="src">epic</span></li>
+    </ul>
+  </section>
+
+  <div class="remember"><ol>
+    <li>Host = Create Session + Open Level "listen". Join = Find + Join Session.</li>
+    <li>Session code lives in the Game Instance.</li>
+    <li>Always Destroy Session when leaving.</li>
+  </ol></div>
+
+  <nav class="pager" aria-label="Previous and next page">
+    <a class="prev" href="testing.html"><span>&larr; previous</span>Testing online</a>
+    <a class="next" href="steam.html"><span>next &rarr;</span>Steam</a>
+  </nav>
+  </main>
+  <footer><span>Unreal caveman guide &middot; UE 5.8.4 &middot; checked 2026-11-28</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>

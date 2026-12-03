@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Testing Online — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="online-testing">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / online / <span class="crumb-current">testing</span></div>
+    <div class="topbar-right"><span class="page-prog"></span><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Online &middot; start here &middot; about 25 min</p>
+    <h1>Testing online</h1>
+    <p class="lede">Two questions: how do I test on one PC, and how do I test with teammates somewhere else? Easiest answers first, each one a ladder step closer to the real thing.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li><strong>One PC:</strong> the editor's Play button with 2 players. Then untick "Run Under One Process". Then add fake lag.</li>
+    <li><strong>Teammates on the same network:</strong> LAN sessions or <code>open &lt;their IP&gt;</code>.</li>
+    <li><strong>Teammates elsewhere:</strong> easiest is Steam with test App ID 480 (everyone needs a Steam account), or a free virtual network like Tailscale plus <code>open &lt;IP&gt;</code>.</li>
+  </ul></div>
+
+  <main id="main">
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>One PC: the ladder</h2></div>
+    <ol class="quest" id="one">
+      <li><strong>Editor, 2 players, Listen Server.</strong> Play options (three dots by Play) &gt; Number of Players 2 &gt; Net Mode "Play As Listen Server". Fastest loop, use it all day.</li>
+      <li><strong>Untick "Run Under One Process".</strong> Each window becomes a separate game, so values you forgot to replicate stop magically appearing on the client.</li>
+      <li><strong>Net Mode "Play As Client".</strong> Unreal starts a hidden dedicated server; both windows are clients. Catches "works only for the host" bugs.</li>
+      <li><strong>Turn on Network Emulation</strong>: Editor Preferences &gt; Level Editor &gt; Play &gt; Multiplayer Options &gt; Enable Network Emulation, profile "Bad". Now lag and packet loss are real.</li>
+      <li><strong>Packaged build, two copies.</strong> Package Development, run <code>MyGame.exe</code> twice. In copy one open the console and type <code>open MapName?listen</code>; in copy two type <code>open 127.0.0.1</code> (your own PC).</li>
+    </ol>
+    <div class="warn"><strong>Steam on one PC:</strong> Steam allows one logged-in account per PC, so two copies on one machine cannot both be Steam players. Test Steam-specific features on two PCs (or a PC plus a virtual machine). Test gameplay with LAN/IP on one PC.</div>
+    <div class="note"><strong>EOS on one PC:</strong> Epic's <strong>Developer Authentication Tool</strong> (in the EOS SDK) logs in several test accounts on one machine, one per game window. Each window needs a different Epic account added to your organisation in the Developer Portal.</div>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>With teammates: pick by situation</h2></div>
+    <div class="table-wrap"><table class="hud">
+      <thead><tr><th>Situation</th><th>Easiest way</th><th>Needs</th></tr></thead>
+      <tbody>
+        <tr><td>Same office / same Wi-Fi</td><td>LAN session (Create Session with "Use LAN" ticked), or <code>open 192.168.x.x</code></td><td>Nothing. Allow the game through Windows Firewall when asked.</td></tr>
+        <tr><td>Different homes, quick and private</td><td><strong>Tailscale</strong> (a free virtual LAN, up to 6 users on the Personal plan), then <code>open 100.x.x.x</code></td><td>Everyone installs Tailscale and joins your network</td></tr>
+        <tr><td>Different homes, real matchmaking</td><td><strong>Steam with App ID 480</strong>: host, friends join through the Steam overlay or server list</td><td>Steam accounts; Visual Studio for the plugins; see <a href="steam.html">Steam</a></td></tr>
+        <tr><td>Different homes, no Steam</td><td><strong>EOS</strong> with test accounts</td><td>Developer Portal product; see <a href="eos.html">EOS</a></td></tr>
+        <tr><td>Testing a dedicated server</td><td>Run <code>MyGameServer.exe -log</code> on one PC (or in the cloud), everyone types <code>open &lt;server IP&gt;</code></td><td>A server build; see <a href="dedicated-server.html">dedicated server</a></td></tr>
+        <tr><td>Outside playtesters</td><td><strong>Steam Playtest</strong> (free; testers request access) or a password-protected Steam beta branch</td><td>Your own Steam App ID</td></tr>
+      </tbody>
+    </table></div>
+    <div class="topic" id="outside-testers">
+      <p class="grade">HABIT</p>
+      <h3>Outside playtesters: Steam Playtest</h3>
+      <p class="rule">To test with strangers, use a Steam Playtest instead of sending them zips.</p>
+      <div class="qpanel" id="outside-testers-what" data-tab="What?">
+        <p><strong>Steam Playtest</strong> is Valve's way to let outside players test your game before release. Valve calls it "a free, low-risk way to get playtesting data". It uses "a separate 'child' appID that is associated with, but separate from your main game". You need a Steam app first (the $100 fee is on <a href="../learn/10-online-options.html#s05">the price snapshot</a>).</p>
+      </div>
+      <div class="qpanel" id="outside-testers-why" data-tab="Why?">
+        <p>Strangers will not install Tailscale or unzip files. Steam handles the download and the update, so everyone gets the same build (<a href="#same-build">card above</a>). Valve says it is "a completely free feature for both customers and Steam developers", and you choose who gets in: "you grant access in batches as you have capacity to accept them".</p>
+        <span class="src">Source: <a href="https://partner.steamgames.com/doc/features/playtest" target="_blank" rel="noopener">Valve, Steam Playtest</a> (all quotes above)</span>
+      </div>
+      <div class="qpanel" id="outside-testers-how" data-tab="How?">
+        <ol>
+          <li><strong>Create the Playtest app</strong> from the Associated Packages &amp; DLC page in Steamworks, and configure it. That is Valve's first step.</li>
+          <li><strong>Release it and enable signups</strong> on the main game's store page (Special Settings tab). Valve's page then lists setting it to playable.</li>
+          <li><strong>Players ask to join.</strong> "Potential testers will be able to request access to your Steam Playtest." By default "Players are selected randomly from the pool of signups". You can also limit by country to manage server latency.</li>
+          <li><strong>Let people in in batches</strong>, as many as you can support, and watch the first batch before the next.</li>
+          <li><strong>The alternative:</strong> a Steam beta branch with a password: players "will be required to put in the password" (<a href="https://partner.steamgames.com/doc/store/application/branches" target="_blank" rel="noopener">Valve, Branches</a>). Good for a small known group.</li>
+        </ol>
+        <span class="src">Source: <a href="https://partner.steamgames.com/doc/features/playtest" target="_blank" rel="noopener">Valve, Steam Playtest</a> &middot; <a href="https://partner.steamgames.com/doc/store/application/branches" target="_blank" rel="noopener">Valve, Branches (Betas)</a></span>
+      </div>
+    </div>
+    <div class="warn">Over Tailscale, use direct <code>open IP</code>. LAN session search works by broadcasting on the local network, which virtual networks like Tailscale generally do not pass, so the server list stays empty.</div>
+    <div class="avoid"><p><strong>Port forwarding on your home router</strong> so teammates can join by your public IP. It works, but it exposes your PC, breaks when your IP changes, and fails behind many ISPs. Use Tailscale, Steam or EOS instead.</p></div>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>Quest: your first real two-PC test</h2></div>
+    <ol class="quest" id="two">
+      <li><strong>Package a Development build</strong> and zip the whole <code>Windows</code> folder.</li>
+      <li><strong>Send it to a teammate</strong> (any file share). Both install <a href="https://tailscale.com/download" target="_blank" rel="noopener">Tailscale</a> and join the same network.</li>
+      <li><strong>Host:</strong> run the game, console <code>open YourMap?listen</code>. Read your Tailscale IP from the Tailscale app.</li>
+      <li><strong>Teammate:</strong> console <code>open &lt;host Tailscale IP&gt;</code>.</li>
+      <li><strong>Both:</strong> console <code>stat net</code> to see ping and packet loss. Play ten minutes. Write down every "only I saw that" moment: those are replication bugs.</li>
+    </ol>
+    <div class="topic" id="same-build">
+      <p class="grade">HABIT</p>
+      <h3>Same build, every tester</h3>
+      <p class="rule">Everyone in a test runs the identical build, and every build has a number you can read.</p>
+      <div class="qpanel" id="same-build-what" data-tab="What?">
+        <p>A <strong>build</strong> is one packaged copy of the game. "Same build" means the host and every client unzipped the very same package, not "close enough" or "the one from Tuesday". The <strong>build number</strong> is the name that tells builds apart (<a href="../learn/08-build-exe.html#build-numbers">how to set it</a>).</p>
+      </div>
+      <div class="qpanel" id="same-build-why" data-tab="Why?">
+        <p>The engine gives every build a network version checksum, worked out from the project name, the Project Version and the engine changelist. Builds whose numbers differ get different checksums, so they may refuse to connect. Builds that connect anyway can have different code, and the bugs that follow look random: "it works for me". A number you can read on screen turns that into a ten-second check.</p>
+        <span class="src">Source: <code>NetworkVersion.cpp</code> (<code>GetLocalNetworkVersion</code>) in the 5.8.4 install; the guide's own build-number card on <a href="../learn/08-build-exe.html#build-numbers-why">page 08</a></span>
+      </div>
+      <div class="qpanel" id="same-build-how" data-tab="How?">
+        <ol>
+          <li><strong>Set the number</strong> in Project Settings &gt; Project &gt; Description &gt; About &gt; Project Version before each build you hand out (<a href="../learn/08-build-exe.html#build-numbers-how">steps and a way to show it in the game</a>).</li>
+          <li><strong>Put it in the zip's name:</strong> <code>MyGame-0.3.147-Development.zip</code>.</li>
+          <li><strong>Send one link to everyone</strong>, from one place (a shared drive or the CI artifact), not several copies by chat.</li>
+          <li><strong>Before the test, everyone says their number aloud.</strong> If one differs, they re-download. Do not start until all match.</li>
+          <li><strong>Write the number in every <a href="../team/bug-reports.html#report-build-number">bug report</a></strong>, so you can find the code that made it.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="shortcut"><p>Zipping builds by hand is fine for two people. Teams push builds automatically to a Steam beta branch or a shared drive from the build server (<a href="../learn/11-ci-cd.html">page 11</a>).</p></div>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>Watch</h2></div>
+    <div class="vids">
+      <div class="vid" data-yt="vbh6LhUXsQM">
+        <a class="thumb"><img alt="Video thumbnail: play as listen server" loading="lazy"></a>
+        <div class="meta"><span class="title">UE5 Multiplayer Testing Made Easy: Play as Listen Server</span>
+          <span class="facts">Dev-initely Mario &middot; <span class="ver">UE5</span> &middot; Aug 2026 &middot; 5 min</span>
+          <p class="why">Ladder step 1.</p></div>
+      </div>
+      <div class="vid" data-yt="nO71Dgako4o">
+        <a class="thumb"><img alt="Video thumbnail: works in PIE but breaks on dedicated" loading="lazy"></a>
+        <div class="meta"><span class="title">Works in PIE but Breaks on a Dedicated Server</span>
+          <span class="facts">Netcade &middot; <span class="ver">UE5</span> &middot; Jul 2026 &middot; 8 min</span>
+          <p class="why">Ladder steps 2 to 4, including a .bat dedicated server and Epic's harsh lag settings.</p></div>
+      </div>
+      <div class="vid" data-yt="Aw8AeheHx4o">
+        <a class="thumb"><img alt="Video thumbnail: host and join sessions" loading="lazy"></a>
+        <div class="meta"><span class="title">How to Host and Join Multiplayer Sessions</span>
+          <span class="facts">Matt Aspland &middot; <span class="ver">UE5</span> &middot; Jun 2026 &middot; 22 min</span>
+          <p class="why">A LAN host/join menu with a server list.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s05">
+    <div class="section-head"><span class="tag">05</span><h2>Official sources</h2></div>
+    <ul class="links">
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/testing-multiplayer-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Testing multiplayer</a><span class="src">epic</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/using-network-emulation-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Network emulation</a><span class="src">epic</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/console-commands-for-network-debugging-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Console commands for network debugging</a><span class="src">epic</span></li>
+      <li><a href="https://dev.epicgames.com/docs/epic-account-services/developer-authentication-tool" target="_blank" rel="noopener">EOS Developer Authentication Tool</a><span class="src">epic</span></li>
+      <li><a href="https://partner.steamgames.com/doc/features/playtest" target="_blank" rel="noopener">Steam Playtest</a><span class="src">valve</span></li>
+      <li><a href="https://tailscale.com/pricing" target="_blank" rel="noopener">Tailscale plans (Personal is free)</a><span class="src">tailscale</span></li>
+    </ul>
+  </section>
+
+  <div class="remember"><ol>
+    <li>One PC: Play with 2 players, then Run Under One Process off, then Network Emulation "Bad".</li>
+    <li>Teammates: same Wi-Fi = LAN; far away = Tailscale + open IP, or Steam 480.</li>
+    <li>Everyone on the exact same build.</li>
+  </ol></div>
+
+  <nav class="pager" aria-label="Previous and next page">
+    <a class="prev" href="../learn/10-online-options.html"><span>&larr; previous</span>10 Pick an online service</a>
+    <a class="next" href="lan.html"><span>next &rarr;</span>LAN / direct IP</a>
+  </nav>
+  </main>
+  <footer><span>Unreal caveman guide &middot; UE 5.8.4 &middot; checked 2026-11-28</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>

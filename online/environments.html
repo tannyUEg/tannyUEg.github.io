@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dev, Staging, Production — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="online-environments">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / online / <span class="crumb-current">environments</span></div>
+    <div class="topbar-right"><span class="page-prog"></span><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Online &middot; every service &middot; about 20 min</p>
+    <h1>Dev, staging, production</h1>
+    <p class="lede">Once real players exist, you need a place to break things that is not where they play. That is what "environments" means.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li><strong>Development</strong> = your playground, broken often. <strong>Staging</strong> (or test) = a copy of live for final checks. <strong>Production</strong> (live) = real players. Never test on production.</li>
+    <li>Each service has its own way to keep them apart: Steam <strong>branches</strong>, EOS <strong>sandboxes and deployments</strong>, GameLift <strong>aliases</strong>, Edgegap <strong>app versions</strong>, PlayFab <strong>separate titles</strong>.</li>
+    <li>In Unreal: <strong>Development builds for dev and staging, Shipping for production</strong>, and pick the environment by config or command line, not by editing code.</li>
+  </ul></div>
+
+  <main id="main">
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>The three rooms</h2></div>
+    <figure class="diagram">
+      <svg viewBox="0 0 760 150" role="img" aria-labelledby="env-t">
+        <title id="env-t">Builds move from development to staging to production</title>
+        <defs><marker id="ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-arrow-hot"/></marker></defs>
+        <rect x="20" y="30" width="200" height="80" class="d-box"/><text x="120" y="58" text-anchor="middle" class="d-t">DEVELOPMENT</text><text x="120" y="78" text-anchor="middle" class="d-s">your team, daily builds</text><text x="120" y="96" text-anchor="middle" class="d-s">breaks are fine</text>
+        <rect x="280" y="30" width="200" height="80" class="d-box-cool"/><text x="380" y="58" text-anchor="middle" class="d-c">STAGING / TEST</text><text x="380" y="78" text-anchor="middle" class="d-s">same setup as live</text><text x="380" y="96" text-anchor="middle" class="d-s">release candidate</text>
+        <rect x="540" y="30" width="200" height="80" class="d-box-hot"/><text x="640" y="58" text-anchor="middle" class="d-t">PRODUCTION / LIVE</text><text x="640" y="78" text-anchor="middle" class="d-s">real players</text><text x="640" y="96" text-anchor="middle" class="d-s">only tested builds</text>
+        <path d="M222 70 L276 70" class="d-line-hot" marker-end="url(#ea)"/><path d="M482 70 L536 70" class="d-line-hot" marker-end="url(#ea)"/>
+        <text x="380" y="140" text-anchor="middle" class="d-s">A build is promoted one room at a time. The same build file moves; it is not rebuilt.</text>
+      </svg>
+      <figcaption>Small teams often merge dev and staging. Never merge staging and production.</figcaption>
+    </figure>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>How each service separates them</h2></div>
+    <div class="table-wrap"><table class="hud">
+      <thead><tr><th>Service</th><th>Tool</th><th>How you use it</th></tr></thead>
+      <tbody>
+        <tr><td>Steam</td><td>Branches</td><td>Upload every build to a private, password-protected branch (like <code>dev</code> or <code>staging</code>). When it passes, set the same build live on the <code>default</code> branch. Players only ever see <code>default</code>.</td></tr>
+        <tr><td>EOS</td><td>Sandboxes + Deployments + Artifacts</td><td>Make artifacts such as <code>MyGameStaging</code> and <code>MyGameRelease</code>, each with its own Deployment ID. Pick one at launch with <code>-EpicApp=</code>, <code>-EpicSandboxId=</code>, <code>-epicdeploymentid=</code>. Without the Epic Games Store you have one sandbox; separate with deployments.</td></tr>
+        <tr><td>GameLift</td><td>Fleets + Aliases</td><td>Run a staging fleet and a live fleet. Clients connect through an <strong>alias</strong>; switching the live alias to a new fleet is your release button, and switching back is your undo.</td></tr>
+        <tr><td>Edgegap</td><td>Applications + Versions</td><td>Each server build is a version. Deploy the new version for testing while players still use the old one.</td></tr>
+        <tr><td>PlayFab</td><td>Separate Titles</td><td>Common practice: one PlayFab Title for development, one for production, each with its own Title ID and server builds.</td></tr>
+        <tr><td>Your own Unreal build</td><td>Build config + ini + command line</td><td>Development builds (console, logs) for dev and staging; Shipping for production. Pass the environment on the command line or a per-environment config file.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>Quest: a release, done properly</h2></div>
+    <ol class="quest" id="rel">
+      <li><strong>Build once</strong> (ideally on the build server, <a href="../learn/11-ci-cd.html">page 11</a>) and give it a number.</li>
+      <li><strong>Upload to Steam branch <code>staging</code></strong> (password-protected) and point the staging servers or EOS deployment at it.</li>
+      <li><strong>Team plays it for a set time</strong>, with the <a href="testing.html">testing ladder</a> and a checklist: join, play, leave, rejoin, host quits, bad network.</li>
+      <li><strong>Promote the same build:</strong> set it live on the <code>default</code> branch, move the live alias or deployment. Do not rebuild for production.</li>
+      <li><strong>Keep the previous build ready</strong> so you can roll back in minutes if something goes wrong.</li>
+    </ol>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>Secrets and keys</h2></div>
+    <div class="topic" id="secrets">
+      <p class="grade">TOPIC</p>
+      <h3>Secrets and keys</h3>
+      <p class="rule">Anything inside the game client is public. Passwords and keys live in one secret store and on the servers only.</p>
+      <div class="qpanel" id="secrets-what" data-tab="What?">
+        <p>A <strong>secret</strong> is anything that lets someone act as you or as your servers: server passwords, admin keys, cloud credentials (AWS keys, PlayFab secret keys, a dedicated server's EOS credentials). <strong>Not</strong> secret: client IDs meant for game clients. Those are made to ship inside the game.</p>
+      </div>
+      <div class="qpanel" id="secrets-why" data-tab="Why?">
+        <p>Players can read every file you ship, so a secret in the client is a secret you gave to everyone. That includes settings files: Unreal's packaging settings even have a list called "ini file keys to strip when packaging", which shows that ini values go into the build. A leaked cloud key lets a stranger run servers on your bill (<a href="after-launch.html#cost">cloud cost control</a>). A leaked server password lets them run your game for you.</p>
+        <p>Git is the second leak. Every clone gets every old version of every file, so a key committed once is out for good, even after you delete the line.</p>
+        <span class="src">Source: <code>IniKeyDenylist</code> ("List of ini file keys to strip when packaging") in <code>ProjectPackagingSettings.h</code>, 5.8.4 install &middot; See also: <a href="../learn/11-ci-cd.html#ci-secrets">Secrets in CI</a></span>
+      </div>
+      <div class="qpanel" id="secrets-how" data-tab="How?">
+        <ol>
+          <li><strong>Sort every key:</strong> "ships in the client" (client IDs) or "server and build machine only" (everything else).</li>
+          <li><strong>Build machine:</strong> keep them in the CI tool's secret store, never in the workflow file or the repository. Steps and GitHub's rules are on <a href="../learn/11-ci-cd.html#ci-secrets">the Secrets in CI card</a>.</li>
+          <li><strong>Game servers:</strong> pass them in when the server starts, as environment variables set on the server machine, and read them in the server code (<code>FPlatformMisc::GetEnvironmentVariable</code> "Retrieve a environment variable from the system"). Do not put them in <code>Config/Default*.ini</code>, a Blueprint or a level: those ship with the game.</li>
+          <li><strong>Check your Git history</strong> before you make a repository public or share a build: search for the key names you use.</li>
+        </ol>
+        <span class="src">Source: <code>GenericPlatformMisc.h</code> (<code>GetEnvironmentVariable</code>) and <code>ProjectPackagingSettings.h</code> in the 5.8.4 install</span>
+      </div>
+      <div class="qpanel" id="secrets-who" data-tab="Alone / joining / starting">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Same rules. A private repository still gets cloned, copied and shared by mistake. Keep a text file outside the project listing which key lives where.</td></tr>
+          <tr><th>JOINING</th><td>Never paste a key in chat, a ticket or Git, and never ask for one to be sent to you. Ask whoever owns the secret store to add what you need, or to give your server access.</td></tr>
+          <tr><th>STARTING</th><td>
+            <p>1. Pick <strong>one</strong> secret store for the build machine (the CI tool's, <a href="../learn/11-ci-cd.html#ci-secrets-who">see the card</a>) and one place on the servers (environment variables set by whoever deploys).</p>
+            <p>2. Write a list of key <em>names</em> (never values), what each is for, and who can replace it. Keep it in <code>STANDARDS.md</code> (<a href="../learn/01-version.html#upgrade-who">page 01</a>).</p>
+            <p>3. <strong>If a key leaks, rotate it</strong> the same day: make a new key at the provider, update the secret store and the servers, then revoke the old key. Deleting the commit is not enough. Check the provider's usage and bill for the time it was exposed.</p>
+          </td></tr>
+        </tbody></table>
+      </div>
+    </div>
+    <div class="avoid"><p><strong>Testing new server code on the live servers "just for a minute".</strong> Works until the minute it does not, with every player watching.</p></div>
+  </section>
+
+  <section id="s05">
+    <div class="section-head"><span class="tag">05</span><h2>Official sources</h2></div>
+    <ul class="links">
+      <li><a href="https://partner.steamgames.com/doc/store/application/branches" target="_blank" rel="noopener">Steam: branches</a><span class="src">valve</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/online-subsystem-eos-plugin-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">EOS artifacts, sandboxes, deployments (5.8)</a> &middot; <a href="https://dev.epicgames.com/docs/dev-portal/product-management" target="_blank" rel="noopener">portal product management</a><span class="src">epic</span></li>
+      <li><a href="https://docs.aws.amazon.com/gameliftservers/latest/developerguide/aliases-intro.html" target="_blank" rel="noopener">GameLift aliases</a><span class="src">aws</span></li>
+      <li><a href="https://docs.edgegap.com/learn/orchestration/application-and-versions" target="_blank" rel="noopener">Edgegap applications and versions</a><span class="src">edgegap</span></li>
+    </ul>
+  </section>
+
+  <div class="remember"><ol>
+    <li>Dev breaks, staging proves, production plays. Never test on production.</li>
+    <li>Promote the same build; keep the last one for rollback.</li>
+    <li>Secrets never ship in the client or live in Git.</li>
+  </ol></div>
+
+  <nav class="pager" aria-label="Previous and next page">
+    <a class="prev" href="playfab.html"><span>&larr; previous</span>PlayFab</a>
+    <a class="next" href="after-launch.html"><span>next &rarr;</span>After launch: real problems</a>
+  </nav>
+  </main>
+  <footer><span>Unreal caveman guide &middot; UE 5.8.4 &middot; checked 2026-11-28</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>

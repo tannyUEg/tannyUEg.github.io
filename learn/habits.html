@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Good Habits — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="habits">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / learn / <span class="crumb-current">good habits</span></div>
+    <div class="topbar-right"><span class="page-prog"></span><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Learn &middot; summary &middot; reread once a month</p>
+    <h1>Good habits</h1>
+    <p class="lede">Every habit here is taught where you first need it, on its own page. This is the one-screen list. Tick the ones you already do without thinking.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li><strong>Protect the project:</strong> source control, short paths, copies before upgrades.</li>
+    <li><strong>Keep code changeable:</strong> right class for the job, interfaces, components, data in Data Assets.</li>
+    <li><strong>Trust nothing untested:</strong> package weekly, test online for real, measure performance.</li>
+  </ul></div>
+
+  <main id="main">
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>Project</h2></div>
+    <ol class="quest" id="h-proj">
+      <li><strong>Git + LFS from day one</strong>; never commit Binaries, Intermediate, Saved, DerivedDataCache; lock Blueprints and levels on a team. <a href="02-install.html">02</a> &middot; <a href="../team/source-control.html">source control</a> &middot; <a href="../team/source-control.html#lock">lock card</a></li>
+      <li><strong>Short project path</strong> near the drive root. <a href="02-install.html">02</a></li>
+      <li><strong>Upgrade a copy, after a commit</strong>, never the original. <a href="01-version.html">01</a> &middot; <a href="01-version.html#upgrade">card</a></li>
+      <li><strong>Commit before letting an AI tool change the project.</strong> <a href="03b-claude.html">03b</a> &middot; <a href="03b-claude.html#ai-changes">card</a></li>
+      <li><strong>Prefix asset names</strong> (BP_, M_, MI_, SM_, T_, WBP_). <a href="05-blueprint-cpp.html#naming">05</a> &middot; <a href="04-unity-to-unreal.html#folders">folders and names card</a></li>
+    </ol>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>Code and Blueprints</h2></div>
+    <ol class="quest" id="h-code">
+      <li><strong>Right class for the job:</strong> rules in GameMode, shared match info in GameState, player info in PlayerState. No logic in the Level Blueprint. <a href="04-unity-to-unreal.html">04</a> &middot; <a href="04-unity-to-unreal.html#where-code">card</a></li>
+      <li><strong>C++ parent for logic, Blueprint child for values.</strong> <a href="05-blueprint-cpp.html">05</a></li>
+      <li><strong>Interfaces over cast chains.</strong> <a href="05-blueprint-cpp.html#interfaces">05</a></li>
+      <li><strong>Unreal object pointers in C++ get UPROPERTY().</strong> <a href="05-blueprint-cpp.html">05</a></li>
+      <li><strong>Heavy work off Tick</strong>; events and timers instead. <a href="05-blueprint-cpp.html#tick">05</a></li>
+      <li><strong>Numbers in Data Assets</strong>, not hard-coded. <a href="05-blueprint-cpp.html#data">05</a></li>
+      <li><strong>Split big Characters into components</strong> (interaction, abilities). <a href="06-character.html">06</a> &middot; <a href="06-character.html#components">card</a></li>
+      <li><strong>Move with the Character Movement Component</strong>, never Set Actor Location on Tick. <a href="06-character.html">06</a> &middot; <a href="06-character.html#cmc-speed">card</a></li>
+      <li><strong>IK targets from sockets</strong>, not typed-in offsets. <a href="06b-ik.html">06b</a> &middot; <a href="06b-ik.html#ik-sockets">card</a></li>
+    </ol>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>Multiplayer</h2></div>
+    <ol class="quest" id="h-net">
+      <li><strong>Server decides; clients ask.</strong> Check every request on the server (distance, cooldown, ownership). <a href="09-multiplayer.html">09</a> &middot; <a href="09-multiplayer.html#server-checks">card</a></li>
+      <li><strong>State in replicated variables / RepNotify; one-off effects in Multicast.</strong> <a href="09-multiplayer.html">09</a> &middot; <a href="09-multiplayer.html#state-vs-multicast">card</a></li>
+      <li><strong>Reliable RPCs only for must-arrive events</strong>, never every frame. <a href="09-multiplayer.html">09</a> &middot; <a href="09-multiplayer.html#reliable-rpc">card</a></li>
+      <li><strong>Test with Run Under One Process off and Network Emulation on.</strong> <a href="../online/testing.html">testing</a> &middot; <a href="09-multiplayer.html#team-test-pass">test pass card</a></li>
+      <li><strong>Session code in the Game Instance</strong>; always Destroy Session when leaving. <a href="../online/lan.html">LAN</a></li>
+      <li><strong>Filter sessions by build number.</strong> <a href="../online/steam.html">Steam</a></li>
+      <li><strong>Relay, never port forwarding</strong>, for public games. <a href="10-online-options.html">10</a> &middot; <a href="10-online-options.html#relay">card</a></li>
+    </ol>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>Shipping</h2></div>
+    <ol class="quest" id="h-ship">
+      <li><strong>Package every week</strong>; test Shipping on a PC without Unreal. <a href="08-build-exe.html">08</a> &middot; <a href="08-build-exe.html#clean-pc">card</a></li>
+      <li><strong>Measure performance in packaged builds</strong>, against a target set on day one. <a href="07-knobs.html">07</a></li>
+      <li><strong>Dev, staging, production</strong>; promote the same build, keep the last one for rollback. <a href="../online/environments.html">environments</a></li>
+      <li><strong>Secrets never in the client or in Git.</strong> <a href="../online/environments.html">environments</a> &middot; <a href="11-ci-cd.html#ci-secrets">CI secrets card</a></li>
+      <li><strong>Budget alerts and stopped test servers</strong> on every paid host. <a href="../online/after-launch.html">after launch</a></li>
+      <li><strong>CI with a smoke test</strong>, and nobody ignores a red build. <a href="11-ci-cd.html">11</a> &middot; <a href="11-ci-cd.html#smoke-validation">card</a></li>
+    </ol>
+  </section>
+
+  <section id="team">
+    <div class="section-head"><span class="tag">05</span><h2>On a team</h2></div>
+    <p>One line per team card. Each link opens the card's <strong>Alone / joining / starting</strong> tab: what to do alone, what to do when you join a team, and what to set up when the project is yours.</p>
+    <ol class="quest" id="h-team">
+      <li><strong>Commit small, push daily; write the message style down.</strong> <a href="../team/source-control.html#commit-who">commit</a></li>
+      <li><strong>Ignore what Unreal rebuilds, from the first commit.</strong> <a href="../team/source-control.html#ignore-who">ignore</a></li>
+      <li><strong>Lock a Blueprint or level before you edit it.</strong> <a href="../team/source-control.html#lock-who">lock</a></li>
+      <li><strong>One branch per task; main always plays.</strong> <a href="../team/source-control.html#branches-who">branches</a></li>
+      <li><strong>Someone reads your change before it joins main.</strong> <a href="../team/source-control.html#review-who">review</a></li>
+      <li><strong>Follow the written coding standard.</strong> <a href="../team/05-blueprint-cpp.html#standard-who">standard</a></li>
+      <li><strong>Expose only what designers need to Blueprint.</strong> <a href="../team/05-blueprint-cpp.html#expose-who">expose</a></li>
+      <li><strong>Update redirector references after moving assets.</strong> <a href="../team/05-blueprint-cpp.html#redirectors-who">redirectors</a></li>
+      <li><strong>Upgrade the engine on a branch, as a planned task; pin the version.</strong> <a href="01-version.html#upgrade-who">01</a></li>
+      <li><strong>Same Visual Studio parts on every PC; versions written down.</strong> <a href="02-install.html#same-tools-who">02</a></li>
+      <li><strong>Commit first, read the diff, keep .mcp.json local.</strong> <a href="03b-claude.html#ai-changes-who">03b</a></li>
+      <li><strong>One project folder, asset prefixes, written down.</strong> <a href="04-unity-to-unreal.html#folders-who">04</a></li>
+      <li><strong>One shared skeleton and shared rig assets, with a named owner.</strong> <a href="06b-ik.html#anim-team-who">06b</a></li>
+      <li><strong>Commit Config/Default*.ini; never commit Saved/.</strong> <a href="07-knobs.html#config-files-who">07</a></li>
+      <li><strong>Pick a build number scheme; only the build machine makes official builds.</strong> <a href="08-build-exe.html#build-numbers-who">08</a></li>
+      <li><strong>Write the frame budget and the reference PC; measure in a packaged build.</strong> <a href="../team/profiling.html#frame-budget-who">budget</a> &middot; <a href="../team/profiling.html#packaged-builds-who">packaged</a></li>
+      <li><strong>Archive the debug symbols of every build; decide where crash reports go.</strong> <a href="../team/crashes.html#symbols-who">symbols</a> &middot; <a href="../team/crashes.html#crash-reporting-who">reports</a></li>
+      <li><strong>One board for tasks and bugs; a report template; the build number first.</strong> <a href="../team/bug-reports.html#task-board-who">board</a> &middot; <a href="../team/bug-reports.html#good-report-who">template</a> &middot; <a href="../team/bug-reports.html#report-build-number-who">build number</a></li>
+      <li><strong>The server checks every client request; put it in the review list.</strong> <a href="09-multiplayer.html#server-checks-who">09</a></li>
+      <li><strong>A written test pass before every playtest.</strong> <a href="09-multiplayer.html#team-test-pass-who">09</a></li>
+      <li><strong>Write a one-page decision note for the online backend, with an exit plan.</strong> <a href="10-online-options.html#backend-choice-who">10</a></li>
+      <li><strong>A build on every push; never ignore a red build.</strong> <a href="11-ci-cd.html#ci-every-push-who">11</a></li>
+      <li><strong>Secrets in the CI secret store; a list of who holds which key.</strong> <a href="11-ci-cd.html#ci-secrets-who">11</a></li>
+    </ol>
+  </section>
+
+  <section id="s05">
+    <div class="section-head"><span class="tag">06</span><h2>Where these come from</h2></div>
+    <ul class="links">
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/blueprint-best-practices-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic: Blueprint best practices</a><span class="src">epic</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/epic-cplusplus-coding-standard-for-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Epic C++ coding standard</a><span class="src">epic</span></li>
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/recommended-asset-naming-conventions-in-unreal-engine-projects?application_version=5.8" target="_blank" rel="noopener">Epic asset naming</a> &middot; <a href="https://github.com/Allar/ue5-style-guide" target="_blank" rel="noopener">Allar's UE5 style guide</a> &middot; <a href="https://tomlooman.com/unreal-engine-naming-convention-guide/" target="_blank" rel="noopener">Tom Looman's naming guide</a><span class="src">epic / community</span></li>
+      <li><a href="https://cedric-neukirchen.net/docs/category/multiplayer-network-compendium" target="_blank" rel="noopener">Multiplayer Network Compendium</a><span class="src">community reference</span></li>
+      <li><a href="https://80.lv/articles/epic-games-developer-exposes-unreal-engine-5-s-best-practices-myths" target="_blank" rel="noopener">Epic's myth-busting talk (summary)</a> and the talk itself on the <a href="05-blueprint-cpp.html">page 05</a> video list<span class="src">80.lv</span></li>
+    </ul>
+  </section>
+
+  <nav class="pager" aria-label="Previous and next page">
+    <a class="prev" href="12-ship-and-career.html"><span>&larr; previous</span>12 Ship it and get hired</a>
+    <a class="next" href="../index.html"><span>back &rarr;</span>Map</a>
+  </nav>
+  </main>
+  <footer><span>Unreal caveman guide &middot; UE 5.8.4 &middot; checked 2026-11-28</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>

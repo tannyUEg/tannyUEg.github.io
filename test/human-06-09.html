@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Human Test 06 + 09 — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="test-human-06-09" data-side="1">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / test / <span class="crumb-current">human test 06 + 09</span></div>
+    <div class="topbar-right"><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">For testers &middot; chapters <a href="../learn/06-character.html">06</a> and <a href="../learn/09-multiplayer.html">09</a> &middot; about 60 min</p>
+    <h1>Human test: 06 + 09</h1>
+    <p class="lede">You follow <a href="../learn/06-character.html">chapter 06</a> and <a href="../learn/09-multiplayer.html">chapter 09</a> with nothing but the guide, and tick off what worked. The goal is not to pass. The goal is to find the steps where the guide was not enough, so we can fix them.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li><strong>Use only the guide page</strong> for each step. Open help only when you are stuck for more than about 2 minutes.</li>
+    <li><strong>Opening help is not failing.</strong> It tells us that step needs better words. Tick "I had to guess" whenever you guessed.</li>
+    <li><strong>Nothing is sent anywhere.</strong> Your answers stay in this browser. At the end, download them as a text file and send it however you like.</li>
+  </ul></div>
+
+  <main id="main">
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>Before you start</h2></div>
+    <ul class="hud-list">
+      <li><strong>You need:</strong> Unreal Engine 5.8 installed (<a href="../learn/01-version.html">chapter 01</a>, <a href="../learn/02-install.html">chapter 02</a>) and about an hour.</li>
+      <li><strong>Start fresh:</strong> a new project, not one you already changed.</li>
+      <li><strong>Each step</strong> links to the guide step to follow (new tab), says what you should see, and has a help link for when you are stuck.</li>
+      <li><strong>Your answers save as you go.</strong> You can close this page and come back in the same browser.</li>
+    </ul>
+    <p class="tsum" id="tb-summary" aria-live="polite"></p>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>Chapter 06: a character that walks</h2></div>
+    <ol class="tboard">
+      <li class="tstep" data-id="S1">
+        <h3><span class="tn">S1</span>Make a new project</h3>
+        <p>Follow the <a href="../learn/06-character.html#tpl" target="_blank" rel="noopener">template quest in chapter 06</a>: <strong>First Person</strong>, <strong>Blueprint</strong>, no variant, a short path.</p>
+        <p class="tpass"><strong>You should see:</strong> the editor opens on a grey and orange level.</p>
+        <p class="thelp"><a href="../learn/06-character.html#s01" target="_blank" rel="noopener" data-help>Stuck? Open help: chapter 06, "Pick a template"</a></p>
+      </li>
+      <li class="tstep" data-id="S2">
+        <h3><span class="tn">S2</span>Walk around and look down</h3>
+        <p>Press <kbd>Alt</kbd>+<kbd>P</kbd> (the last step of the <a href="../learn/06-character.html#tpl" target="_blank" rel="noopener">template quest</a>). Walk, jump, then look straight down.</p>
+        <p class="tpass"><strong>You should see:</strong> you move and jump; looking down you see arms, a torso and legs, but no head.</p>
+        <p class="thelp"><a href="../learn/06-character.html#s03" target="_blank" rel="noopener" data-help>Stuck? Open help: chapter 06, "First person vs third person camera"</a></p>
+      </li>
+    </ol>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>Chapter 09: two players on one PC</h2></div>
+    <ol class="tboard">
+      <li class="tstep" data-id="P1">
+        <h3><span class="tn">P1</span>Two players, one hosting</h3>
+        <p>Follow <a href="../learn/09-multiplayer.html#pie" target="_blank" rel="noopener">"Test with one PC" in chapter 09</a>: 2 players, Net Mode "Play As Listen Server".</p>
+        <p class="tpass"><strong>You should see:</strong> two game windows; walking in one, you see that player move in the other.</p>
+        <p class="thelp"><a href="../learn/09-multiplayer.html#s04" target="_blank" rel="noopener" data-help>Stuck? Open help: chapter 09, section 04</a> &middot; <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/testing-multiplayer-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener" data-help>Epic: Testing multiplayer</a></p>
+      </li>
+      <li class="tstep" data-id="P2">
+        <h3><span class="tn">P2</span>Look at the other player</h3>
+        <p>In one window, turn until you can see the other player.</p>
+        <p class="tpass"><strong>You should see:</strong> a full body, head included (<a href="../learn/06-character.html#s03" target="_blank" rel="noopener">chapter 06's two-mesh setup</a>).</p>
+        <p class="thelp"><a href="../learn/06-character.html#s03" target="_blank" rel="noopener" data-help>Stuck? Open help: chapter 06, the "Meshes" row</a></p>
+      </li>
+      <li class="tstep" data-id="P3">
+        <h3><span class="tn">P3</span>Both windows as clients</h3>
+        <p>Last step of the <a href="../learn/09-multiplayer.html#pie" target="_blank" rel="noopener">same quest</a>: Net Mode "Play As Client".</p>
+        <p class="tpass"><strong>You should see:</strong> two windows again, and you still see each other move.</p>
+        <p class="thelp"><a href="../learn/09-multiplayer.html#s04" target="_blank" rel="noopener" data-help>Stuck? Open help: chapter 09, section 04</a></p>
+      </li>
+    </ol>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>Chapter 09: the co-op door</h2></div>
+    <p>All of these are steps of the <a href="../learn/09-multiplayer.html#coop" target="_blank" rel="noopener">co-op door quest</a>. The step number in brackets is the quest's own number.</p>
+    <ol class="tboard">
+      <li class="tstep" data-id="D1">
+        <h3><span class="tn">D1</span>A door that replicates (quest step 2)</h3>
+        <p>Make a door Blueprint (Actor) and tick <code>Replicates</code> in its Class Defaults. Give it a visible mesh.</p>
+        <p class="tpass"><strong>You should see:</strong> <code>Replicates</code> ticked; the door compiles.</p>
+        <p class="thelp"><a href="../learn/09-multiplayer.html#s03" target="_blank" rel="noopener" data-help>Stuck? Open help: chapter 09, "Your three tools"</a> &middot; <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/replicate-actor-properties-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener" data-help>Epic: Replicate Actor properties</a></p>
+      </li>
+      <li class="tstep" data-id="D2">
+        <h3><span class="tn">D2</span>IsOpen with RepNotify (quest step 3)</h3>
+        <p>Add a boolean <code>IsOpen</code>, set Replication to <code>RepNotify</code>, and rotate the door in <code>OnRep_IsOpen</code>.</p>
+        <p class="tpass"><strong>You should see:</strong> an <code>OnRep_IsOpen</code> function appears by itself when you pick RepNotify.</p>
+        <p class="thelp"><a href="../learn/09-multiplayer.html#state-vs-multicast" target="_blank" rel="noopener" data-help>Stuck? Open help: chapter 09, "State vs Multicast" card</a></p>
+      </li>
+      <li class="tstep" data-id="D3">
+        <h3><span class="tn">D3</span>The interface and the toggle (quest step 4)</h3>
+        <p>Make <code>BPI_Interactable</code> with <code>Interact</code>, add it to the door, and in the door's <code>Interact</code> set <code>IsOpen = NOT IsOpen</code>.</p>
+        <p class="tpass"><strong>You should see:</strong> the door lists <code>Interact</code> under its interface events.</p>
+        <p class="thelp"><a href="../learn/05-blueprint-cpp.html#interfaces" target="_blank" rel="noopener" data-help>Stuck? Open help: chapter 05, "Interfaces" card</a> &middot; <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/blueprint-interface-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener" data-help>Epic: Blueprint Interface</a></p>
+      </li>
+      <li class="tstep" data-id="D4">
+        <h3><span class="tn">D4</span>The Use key and the server event (quest step 5)</h3>
+        <p><code>IA_Use</code> on <kbd>E</kbd>, wired from <strong>Started</strong>; a 300 cm line trace from the camera; a custom event <code>Server_Use</code> set to <strong>Run on Server</strong>, with the hit Actor as an input.</p>
+        <p class="tpass"><strong>You should see:</strong> with <code>Server_Use</code> selected, its Details panel shows Replicates: Run on Server, and the Character compiles.</p>
+        <p class="thelp"><a href="../learn/06-character.html#enhanced-input" target="_blank" rel="noopener" data-help>Stuck on the key? Chapter 06, "Enhanced Input"</a> &middot; <a href="../learn/09-multiplayer.html#ownership" target="_blank" rel="noopener" data-help>Stuck on the server event? Chapter 09, "Ownership"</a> &middot; <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/remote-procedure-calls-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener" data-help>Epic: RPCs</a></p>
+      </li>
+      <li class="tstep" data-id="D5">
+        <h3><span class="tn">D5</span>Check on the server, then use it (quest steps 6 and 7)</h3>
+        <p>In <code>Server_Use</code>, check the hit Actor is within reach, then call <code>Interact</code> through the interface. Print "Nothing to use" / "Too far" when it fails.</p>
+        <p class="tpass"><strong>You should see:</strong> the Character compiles with no errors.</p>
+        <p class="thelp"><a href="../learn/09-multiplayer.html#server-checks" target="_blank" rel="noopener" data-help>Stuck? Open help: chapter 09, "Server checks" card</a></p>
+      </li>
+      <li class="tstep" data-id="D6">
+        <h3><span class="tn">D6</span>Place the door</h3>
+        <p>Drag the door into the level, close to where you start. Save all (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>).</p>
+        <p class="tpass"><strong>You should see:</strong> the door standing on the floor near the player start.</p>
+        <p class="thelp"><a href="../learn/09-multiplayer.html#coop" target="_blank" rel="noopener" data-help>Stuck? Open help: the co-op door quest</a></p>
+      </li>
+      <li class="tstep" data-id="D7">
+        <h3><span class="tn">D7</span>Open it from the client (quest step 8)</h3>
+        <p>2 players, Listen Server. In the <strong>client</strong> window, look at the door from close and press <kbd>E</kbd>, then press again.</p>
+        <p class="tpass"><strong>You should see:</strong> the door opens, then closes, in <strong>both</strong> windows.</p>
+        <p class="thelp"><a href="../learn/09-multiplayer.html#coop" target="_blank" rel="noopener" data-help>Stuck? Open help: quest steps 5 to 8</a> &middot; <a href="../learn/09-multiplayer.html#ownership" target="_blank" rel="noopener" data-help>Nothing happens from the client? Chapter 09, "Ownership"</a></p>
+      </li>
+      <li class="tstep" data-id="D8">
+        <h3><span class="tn">D8</span>Break it on purpose (quest step 9)</h3>
+        <p>Untick <code>Replicates</code> on the door and test again from the client.</p>
+        <p class="tpass"><strong>You should see:</strong> the client's door no longer moves. Tick it back on when done.</p>
+        <p class="thelp"><a href="../learn/09-multiplayer.html#state-vs-multicast" target="_blank" rel="noopener" data-help>Stuck? Open help: chapter 09, "State vs Multicast" card</a></p>
+      </li>
+    </ol>
+  </section>
+
+  <section id="s05">
+    <div class="section-head"><span class="tag">05</span><h2>Send your results</h2></div>
+    <div class="tfinal">
+      <label class="tfield">How long did it take, in minutes? (optional)<input type="text" inputmode="numeric" maxlength="4" id="tb-minutes"></label>
+      <label class="tfield">Anything else we should know? (optional)<textarea id="tb-overall" rows="3"></textarea></label>
+      <div class="opts">
+        <button type="button" id="tb-download">Download results (.txt)</button>
+        <button type="button" id="tb-copy">Copy results</button>
+      </div>
+      <p class="tb-msg" id="tb-msg" role="status" aria-live="polite"></p>
+      <p>Send the file (or the copied text) to whoever asked you to test: chat, email, anything. It holds only your ticks and notes: no name, no computer details.</p>
+      <div class="reset"><div class="opts" id="tb-clear-row"><button type="button" id="tb-clear">Clear my answers</button></div></div>
+    </div>
+  </section>
+  </main>
+
+  <footer><span>Unreal caveman guide &middot; human test board &middot; made 2026-12-03</span><a href="../index.html">back to map</a></footer>
+</div>
+<script>
+/* Human test board (2026-12-03). Answers live only in this browser (localStorage); no server, nothing sent.
+   Each step gets: Done / I had to guess / I used help (auto-ticked when a help link is opened) / a note. */
+(function(){
+  var KEY = 'ueguide:test:human-06-09';
+  var VERSION = 'board 2026-12-03, guide checked against UE 5.8.4';
+  function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+  var state = load(); state.steps = state.steps || {};
+  var steps = Array.prototype.slice.call(document.querySelectorAll('.tstep'));
+  function st(id){ return state.steps[id] || (state.steps[id] = {done:false, guess:false, help:false, note:''}); }
+  function verdict(s){ return !s.done ? 'not done' : (s.help ? 'passed with help' : 'passed alone'); }
+  function label(text, cls){ var e = document.createElement('label'); e.className = cls; return e; }
+
+  steps.forEach(function(li){
+    var id = li.getAttribute('data-id'), s = st(id);
+    var bar = document.createElement('div'); bar.className = 'tctl';
+    [['done', 'Done, it worked'], ['guess', 'I had to guess'], ['help', 'I used help']].forEach(function(k){
+      var lb = label('', 'tck'); var cb = document.createElement('input'); cb.type = 'checkbox';
+      cb.setAttribute('data-k', k[0]); cb.checked = !!s[k[0]];
+      lb.appendChild(cb); lb.appendChild(document.createTextNode(' ' + k[1])); bar.appendChild(lb);
+      cb.addEventListener('change', function(){ s[k[0]] = cb.checked; save(); paint(li); });
+    });
+    var v = document.createElement('span'); v.className = 'tverdict'; bar.appendChild(v);
+    li.appendChild(bar);
+    var nl = label('', 'tnote'); nl.appendChild(document.createTextNode('Note (optional): what was unclear, what you guessed'));
+    var ta = document.createElement('textarea'); ta.rows = 2; ta.value = s.note || '';
+    ta.addEventListener('input', function(){ s.note = ta.value; save(); });
+    nl.appendChild(ta); li.appendChild(nl);
+    li.querySelectorAll('a[data-help]').forEach(function(a){
+      a.addEventListener('click', function(){ s.help = true; save(); paint(li); });
+    });
+    paint(li);
+  });
+
+  function paint(li){
+    var s = st(li.getAttribute('data-id'));
+    li.querySelectorAll('input[data-k]').forEach(function(cb){ cb.checked = !!s[cb.getAttribute('data-k')]; });
+    var v = verdict(s), el = li.querySelector('.tverdict');
+    el.textContent = v; el.className = 'tverdict ' + (v === 'passed alone' ? 'ok' : v === 'passed with help' ? 'mid' : 'no');
+    li.classList.toggle('done', s.done);
+    summary();
+  }
+  function counts(){
+    var c = {alone:0, help:0, todo:0, guess:0};
+    steps.forEach(function(li){ var s = st(li.getAttribute('data-id')), v = verdict(s);
+      if(v === 'passed alone') c.alone++; else if(v === 'passed with help') c.help++; else c.todo++;
+      if(s.guess) c.guess++; });
+    return c;
+  }
+  function summary(){
+    var c = counts();
+    document.getElementById('tb-summary').textContent = 'So far: ' + c.alone + ' passed alone, ' + c.help + ' passed with help, ' +
+      c.todo + ' not done, ' + c.guess + ' with a guess (' + steps.length + ' steps).';
+  }
+
+  var mins = document.getElementById('tb-minutes'), overall = document.getElementById('tb-overall');
+  mins.value = state.minutes || ''; overall.value = state.overall || '';
+  mins.addEventListener('input', function(){ state.minutes = mins.value; save(); });
+  overall.addEventListener('input', function(){ state.overall = overall.value; save(); });
+
+  function report(){
+    var c = counts(), lines = [];
+    lines.push('Unreal Caveman Guide: human test, chapters 06 + 09');
+    lines.push(VERSION);
+    lines.push('Made: ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' (UTC)');
+    lines.push('Summary: ' + c.alone + ' passed alone, ' + c.help + ' passed with help, ' + c.todo + ' not done, ' + c.guess + ' with a guess.');
+    lines.push('');
+    steps.forEach(function(li){
+      var id = li.getAttribute('data-id'), s = st(id);
+      var title = li.querySelector('h3').textContent.replace(id, '').trim();
+      lines.push(id + '  ' + title + ': ' + verdict(s) + (s.guess ? ', guessed' : ''));
+      if(s.note && s.note.trim()) lines.push('    Note: ' + s.note.trim().replace(/\s*\n\s*/g, ' / '));
+    });
+    lines.push('');
+    lines.push('Minutes: ' + (state.minutes || '(not given)'));
+    lines.push('Anything else: ' + ((state.overall || '').trim().replace(/\s*\n\s*/g, ' / ') || '(nothing)'));
+    return lines.join('\r\n') + '\r\n';
+  }
+  var msg = document.getElementById('tb-msg');
+  document.getElementById('tb-download').addEventListener('click', function(){
+    var d = new Date(), pad = function(n){ return (n < 10 ? '0' : '') + n; };
+    var name = 'unreal-guide-test-06-09-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.txt';
+    var url = URL.createObjectURL(new Blob([report()], {type: 'text/plain'}));
+    var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    msg.textContent = 'Downloaded ' + name + '. Check your Downloads folder.';
+  });
+  document.getElementById('tb-copy').addEventListener('click', function(){
+    var text = report();
+    function done(){ msg.textContent = 'Copied. Paste it into a message.'; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ msg.textContent = 'Copy was blocked by the browser. Use Download instead.'; });
+    } else { msg.textContent = 'Copy is not available here. Use Download instead.'; }
+  });
+
+  // clear: two steps; "Keep" takes the first button's place so a double-click is safe (same as the map's reset)
+  var row = document.getElementById('tb-clear-row'), timer = null;
+  function idle(){ clearTimeout(timer); row.innerHTML = '<button type="button" id="tb-clear">Clear my answers</button>';
+    document.getElementById('tb-clear').addEventListener('click', ask); }
+  function ask(){
+    row.innerHTML = '<button type="button" id="tb-keep">Keep my answers</button><button type="button" class="wipe" id="tb-wipe">Yes, clear all ' + steps.length + ' steps</button>';
+    document.getElementById('tb-keep').addEventListener('click', function(){ idle(); msg.textContent = 'Kept.'; document.getElementById('tb-clear').focus(); });
+    document.getElementById('tb-wipe').addEventListener('click', function(){
+      state = {steps:{}}; save(); mins.value = ''; overall.value = '';
+      steps.forEach(function(li){ li.querySelector('.tnote textarea').value = ''; paint(li); });
+      idle(); msg.textContent = 'Cleared.'; document.getElementById('tb-clear').focus(); });
+    document.getElementById('tb-keep').focus();
+    timer = setTimeout(idle, 8000);
+  }
+  document.getElementById('tb-clear').addEventListener('click', ask);
+})();
+</script>
+</body>
+</html>

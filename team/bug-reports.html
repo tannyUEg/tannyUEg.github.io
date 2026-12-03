@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tasks and bug reports — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="team-bug-reports" data-side="1">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / team / <span class="crumb-current">bug reports</span></div>
+    <div class="topbar-right"><span class="page-prog"></span><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Topic page &middot; used by pages <a href="../learn/09-multiplayer.html">09</a> and <a href="../learn/12-ship-and-career.html">12</a>, <a href="../online/testing.html">testing online</a> and <a href="../online/after-launch.html">after launch</a> &middot; about 15 min</p>
+    <h1>Tasks and bug reports</h1>
+    <p class="lede">Somebody will say "it's broken" and walk away. This page is how to turn that into something a person can fix: what a good report holds, where bugs and tasks live so none are forgotten, and why every report needs a build number.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li><strong>A good report lets a stranger make the bug happen:</strong> steps, what you expected, what happened, which build.</li>
+    <li><strong>One list for everything to do.</strong> Bugs and tasks live on a board, not in chat messages that scroll away.</li>
+    <li><strong>No build number, no way to find the code.</strong> Put it in every report.</li>
+  </ul></div>
+
+  <main id="main">
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>Write a report someone can use</h2></div>
+
+    <div class="topic" id="good-report">
+      <p class="grade">TOPIC</p>
+      <h3>A good bug report</h3>
+      <p class="rule">Say how to make the bug happen, what you expected, and what you got.</p>
+      <div class="qpanel" id="good-report-what" data-tab="What?">
+        <p>A <strong>bug report</strong> is a short message that describes one problem so someone else can see it for themselves. It has six parts:</p>
+        <ul class="hud-list">
+          <li><strong>Title:</strong> one line that names the problem.</li>
+          <li><strong>Steps:</strong> what to do, in order, to make it happen. Your bug is <strong>reproducible</strong> when anyone following the steps sees it.</li>
+          <li><strong>Expected:</strong> what should have happened.</li>
+          <li><strong>Actual:</strong> what really happened.</li>
+          <li><strong>Build number:</strong> which version of the game (see the <a href="#report-build-number">build number card</a>).</li>
+          <li><strong>Evidence:</strong> a screenshot or short video, and the log if it crashed.</li>
+        </ul>
+        <span class="src">Source: Mozilla, <a href="https://bugzilla.mozilla.org/page.cgi?id=bug-writing.html" target="_blank" rel="noopener">Bug Writing Guidelines</a> ("Steps to reproduce are the most important part of any bug report"; actual and expected results; the build ID). The six-part list is this guide's summary.</span>
+      </div>
+      <div class="qpanel" id="good-report-why" data-tab="Why?">
+        <p>The person fixing it was not there. "Door broken" costs them an hour of asking questions, and the tester has forgotten by then. A report with steps can be fixed in minutes, and can be tested again after the fix by following the same steps.</p>
+        <p>Mozilla's guide also says to keep one problem per report: "Open a new bug report for each issue!" Two bugs in one ticket cannot be closed one at a time.</p>
+        <span class="src">Source: Mozilla, <a href="https://bugzilla.mozilla.org/page.cgi?id=bug-writing.html" target="_blank" rel="noopener">Bug Writing Guidelines</a> ("Open a new bug report for each issue!")</span>
+      </div>
+      <div class="qpanel" id="good-report-how" data-tab="How?">
+        <p>Copy this into a note, or into the ticket:</p>
+<pre><code>Title:    Door stays shut for the client after the host opens it
+Build:    0.3.147 Development
+Steps:    1. Host and one client join the same game.
+          2. Host opens the red door in the lobby.
+          3. Look at the door on the client's screen.
+Expected: The door opens on both screens.
+Actual:   It opens on the host only.
+Evidence: door.mp4, Saved/Logs/MyGame.log</code></pre>
+        <p><strong>Screenshot and position, one command:</strong> Unreal has a console command <code>BugIt</code>. Its source comment says it prints your location and "will take a screen shot so reporting bugs is a one command action". The screenshot lands in your project's <code>Saved/BugIt</code> folder. If the console says the command is unknown in your project, take the screenshot by hand.</p>
+        <p><strong>For a crash:</strong> attach the log and the newest <code>Saved/Crashes</code> folder, as on the <a href="crashes.html#read-crash-how">crashes page</a>.</p>
+        <span class="src">Source: <code>CheatManager.h</code> (<code>BugIt</code>, <code>UFUNCTION(exec)</code>) and <code>Paths.cpp</code> (<code>Saved/BugIt/&lt;platform&gt;/</code>), UE 5.8.4 install &middot; the example report is made up for this guide</span>
+      </div>
+      <div class="qpanel" id="good-report-who" data-tab="Alone / joining / starting">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Write bugs down in the same shape even when you are the only reader. In two weeks you will not remember the steps.</td></tr>
+          <tr><th>JOINING</th><td>Use the team's template and tracker. Search it before you report: someone may have filed it. One bug per ticket.</td></tr>
+          <tr><th>STARTING</th><td>
+            <p>Put the template above where people find it. On GitHub, files in the <code>.github/ISSUE_TEMPLATE</code> folder become starting points for new issues once they are merged into the default branch. See <a href="https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/configuring-issue-templates-for-your-repository" target="_blank" rel="noopener">GitHub's page on issue templates</a> for the file format (forms are <code>.yml</code>, plain templates are Markdown).</p>
+            <p>Then write the rule in <code>STANDARDS.md</code>: "One bug per ticket. Steps, expected, actual, build number. No steps, no triage."</p>
+          </td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <div class="topic" id="report-build-number">
+      <p class="grade">TOPIC</p>
+      <h3>The build number goes in every report</h3>
+      <p class="rule">Every report names the exact build it came from.</p>
+      <div class="qpanel" id="report-build-number-what" data-tab="What?">
+        <p>A <strong>build number</strong> is the label of one particular copy of the game, such as <code>0.3.147</code>. The <a href="../learn/08-build-exe.html#build-numbers">build numbers card on page 08</a> shows how to make one and show it in the game.</p>
+      </div>
+      <div class="qpanel" id="report-build-number-why" data-tab="Why?">
+        <p>The game changes every day. "It crashes when I open the door" may be fixed already, or only exist in last Tuesday's build. With the number, a developer opens that exact code and sees the same thing (<a href="../learn/08-build-exe.html#build-numbers-why">page 08 explains why</a>). Online it matters twice: players on different builds can fail to connect, so a report from a mixed session is confusing without it (<a href="../online/testing.html#same-build-why">same build for every tester</a>).</p>
+      </div>
+      <div class="qpanel" id="report-build-number-how" data-tab="How?">
+        <ol>
+          <li><strong>Make the number visible</strong> in the game, in a corner of the main menu (<a href="../learn/08-build-exe.html#build-numbers-how">how, on page 08</a>), so a tester can read it off the screen.</li>
+          <li><strong>Also put it in the zip's file name</strong>, for example <code>MyGame-0.3.147-Shipping.zip</code>, so it can be found without starting the game.</li>
+          <li><strong>Make it the first line of the report</strong> (the template above). Add the configuration too (Development or Shipping).</li>
+        </ol>
+        <p>Epic's own crash reports carry "system and build details" for the same reason.</p>
+        <span class="src">Source: Epic, <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/crash-reporting-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener">Crash Reporting</a> (the page lists system and build details among what a report includes) &middot; the rest links to <a href="../learn/08-build-exe.html#build-numbers">page 08</a> and <a href="../online/testing.html#same-build">testing online</a></span>
+      </div>
+      <div class="qpanel" id="report-build-number-who" data-tab="Alone / joining / starting">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Ask friends for the number they ran when they report a bug (<a href="../learn/09-multiplayer.html#team-test-pass-who">page 09</a> says the same). If they cannot find it, the number is not visible enough.</td></tr>
+          <tr><th>JOINING</th><td>Always fill it in. If the number is not shown anywhere, ask the person who made the build, and raise it as a problem.</td></tr>
+          <tr><th>STARTING</th><td>Do <a href="../learn/08-build-exe.html#build-numbers-who">the build number setup</a> before the first playtest: pick the scheme, show it in the menu, name the zip. Then add "Build number is the first line of every report" to <code>STANDARDS.md</code> and to the template.</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>Where tasks and bugs live</h2></div>
+
+    <div class="topic" id="task-board">
+      <p class="grade">TOPIC</p>
+      <h3>A task board</h3>
+      <p class="rule">Keep every bug and every job in one list with a state, not in chat.</p>
+      <div class="qpanel" id="task-board-what" data-tab="What?">
+        <p>A <strong>task board</strong> (also called a <strong>tracker</strong>) is one place that lists every bug and every job to do, usually in columns by state: To do, Doing, Done. Each bug or job is one card or one <strong>ticket</strong> (an entry in the tracker).</p>
+      </div>
+      <div class="qpanel" id="task-board-why" data-tab="Why?">
+        <p>Chat messages scroll away. A bug mentioned once in a call is a bug nobody fixes. On a board, nothing is forgotten, two people do not fix the same thing, and anyone can see what is next. It is also your proof of work later: a finished board is a record of a project.</p>
+      </div>
+      <div class="qpanel" id="task-board-how" data-tab="How?">
+        <p>Three common tools. Only features that each tool's own pages describe:</p>
+        <div class="table-wrap"><table class="hud">
+          <thead><tr><th>Tool</th><th>How it holds work</th><th>Know this</th></tr></thead>
+          <tbody>
+            <tr><td><a href="https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects" target="_blank" rel="noopener">GitHub Issues and Projects</a></td><td>Each bug is an issue in your repository. A GitHub project is "an adaptable table, board, and roadmap" that "integrates with your issues and pull requests".</td><td>Next to your code, so it fits the <a href="source-control.html">source control page</a>. <a href="https://docs.github.com/en/issues/using-labels-and-milestones-to-track-work/managing-labels" target="_blank" rel="noopener">Labels</a> classify issues; the <code>bug</code> label "indicates an unexpected problem or unintended behavior".</td></tr>
+            <tr><td><a href="https://trello.com/guide/trello-101" target="_blank" rel="noopener">Trello</a></td><td>A board "represents a place to keep track of information"; lists hold cards "in their various stages of progress"; a card is the smallest unit.</td><td>Boards, lists and cards: the same shape as the three columns below.</td></tr>
+            <tr><td><a href="https://support.atlassian.com/jira-software-cloud/docs/what-is-an-issue/" target="_blank" rel="noopener">Jira</a></td><td>Tracks "work items", which "can represent anything from a software bug, to a project task". Types include story, bug and task.</td><td>Atlassian's page says "work item" where older guides say "issue".</td></tr>
+          </tbody>
+        </table></div>
+        <ol>
+          <li><strong>Pick one tool and one place.</strong> Everyone uses it.</li>
+          <li><strong>Make three columns:</strong> To do, Doing, Done.</li>
+          <li><strong>Make a "bug" tag</strong> (on GitHub, the <code>bug</code> label) so bugs and tasks can be told apart.</li>
+        </ol>
+        <span class="src">Source: the quotes in the table are from the linked pages: GitHub, <a href="https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects" target="_blank" rel="noopener">About Projects</a> and <a href="https://docs.github.com/en/issues/using-labels-and-milestones-to-track-work/managing-labels" target="_blank" rel="noopener">Managing labels</a>; Trello, <a href="https://trello.com/guide/trello-101" target="_blank" rel="noopener">Trello 101</a>; Atlassian, <a href="https://support.atlassian.com/jira-software-cloud/docs/what-is-an-issue/" target="_blank" rel="noopener">What is a work item?</a></span>
+      </div>
+      <div class="qpanel" id="task-board-who" data-tab="Alone / joining / starting">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>One list is enough: a Trello board or GitHub issues. It stops "what was I doing?" after a week away, and it gives you a record to show.</td></tr>
+          <tr><th>JOINING</th><td>Use the team's board the way they do. Take a ticket before you start work, move it as you go, and write what you did on it.</td></tr>
+          <tr><th>STARTING</th><td>
+            <p>Choose the tool before the second person arrives, and write the rules down in <code>STANDARDS.md</code>:</p>
+<pre><code>## Tasks and bugs
+- Tool: [GitHub Issues + Project / Trello / Jira]. Link: [address].
+- Columns: To do, Doing, Done.
+- Every bug uses the report template and has a build number.
+- No work without a ticket.</code></pre>
+          </td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>Starting the project yourself: day one</h2></div>
+    <p>If the project is yours, the rules are yours to set. Each line opens the card's "starting" tab.</p>
+    <ul class="hud-list">
+      <li><a href="#task-board-who">Pick the board</a> and write its three columns into <code>STANDARDS.md</code>.</li>
+      <li><a href="#good-report-who">Add the report template</a> where people open new tickets.</li>
+      <li><a href="#report-build-number-who">Set up the build number</a> and make it the first line of every report.</li>
+    </ul>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>Check yourself</h2></div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check 1 of 2</p>
+      <p class="q">Which part of a bug report does Mozilla's guide call the most important?</p>
+      <div class="opts"><button type="button">The title</button><button type="button" data-ok>The steps to reproduce</button><button type="button">The tester's name</button></div>
+      <p class="why" hidden>Without steps, nobody can make the bug happen, so nobody can fix it or check the fix.</p>
+    </div>
+    <div class="lab quiz">
+      <p class="lab-label">quick check 2 of 2</p>
+      <p class="q">A tester writes "the door does not open, sometimes". What do you ask for first?</p>
+      <div class="opts"><button type="button" data-ok>The build number, then the steps that make it happen</button><button type="button">A new report for every door in the game</button><button type="button">Nothing, "sometimes" is enough to start</button></div>
+      <p class="why" hidden>The build number says which code to look at, and the steps let you see it yourself. "Sometimes" is not enough to start.</p>
+    </div>
+  </section>
+
+  <section id="s05">
+    <div class="section-head"><span class="tag">05</span><h2>Finish line</h2></div>
+    <ol class="quest" id="finish">
+      <li><strong>Write one bug report for a real bug in your own project</strong>, using the template in the <a href="#good-report-how">good report card</a>, with the build number as the first line. Ask a friend to follow your steps. Tick when they see the same bug.</li>
+    </ol>
+  </section>
+
+  <div class="career"><p>A board with real tickets, bug reports written to a template and a build number on every one is a good thing to show in an interview. It proves you have worked the way a studio works, not only made a game (<a href="../learn/12-ship-and-career.html">page 12</a>).</p></div>
+
+  <div class="remember"><ol>
+    <li>A report has steps, expected, actual, build number and evidence; one bug per ticket.</li>
+    <li>Keep every bug and task on one board with three columns.</li>
+    <li>Show the build number in the game, and ask for it in every report.</li>
+  </ol></div>
+
+  <nav class="pager" aria-label="Previous and next page">
+    <a class="prev" href="../learn/12-ship-and-career.html"><span>&larr; back to</span>12 Ship it and get hired</a>
+    <a class="next" href="../learn/habits.html"><span>next &rarr;</span>Good habits</a>
+  </nav>
+  </main>
+  <footer><span>Unreal caveman guide &middot; UE 5.8.4 &middot; checked 2026-12-01</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>

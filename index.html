@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261129b">
+<link rel="stylesheet" href="guide.css?v=20261203f">
+<script src="theme.js"></script>
+<script src="guide.js?v=20261203b"></script>
+</head>
+<body data-page="index" data-root="">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+
+  <div class="card-no"><span>UNREAL // CAVEMAN EDITION</span><span>UE 5.8.4 &middot; checked 2026-11-28</span></div>
+  <nav class="topbar" aria-label="Site">
+    <div><span class="crumb-current">map</span> / <a href="videos/index.html">videos</a></div>
+    <div class="topbar-right"><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+
+  <header>
+    <p class="eyebrow">From Unity to Unreal &middot; walking to online co-op</p>
+    <h1>Unreal, for a Unity caveman</h1>
+    <p class="lede">You know Unity. This walks you from an empty Unreal install to a walking character, a real <code>.exe</code>, online co-op, and automatic builds. One small page at a time.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li><strong>One page per sitting.</strong> Each takes 10 to 30 minutes. Stop at the end of a page.</li>
+    <li>Every page starts with a <strong>30-second version</strong> and ends with <strong>Remember this</strong>. Lost? Read those two boxes only.</li>
+    <li>Tick the boxes as you go. Your progress is saved in this browser and shows on the cards below. <a href="#progress">Where it is saved, and how to reset it</a>.</li>
+  </ul></div>
+
+  <main id="main">
+
+  <section>
+    <div class="section-head"><span class="tag">A</span><h2>Learn the engine (in order)</h2></div>
+    <div class="map">
+      <a class="card" href="learn/01-version.html" data-page="01-version"><span class="no">01</span><span class="time">10 min</span><span class="nm">Which Unreal version?</span><span class="ds">5.8.4 vs 5.9 preview vs UE6. Opening older projects.</span></a>
+      <a class="card" href="learn/02-install.html" data-page="02-install" data-team="team-source-control"><span class="no">02</span><span class="time">40 min</span><span class="nm">Set up a fresh PC</span><span class="ds">Visual Studio parts, Git + LFS, and the plugin trap.</span></a>
+      <a class="card" href="learn/03-ide.html" data-page="03-ide"><span class="no">03</span><span class="time">20 min</span><span class="nm">Visual Studio or Rider</span><span class="ds">Both set up properly. Live Coding.</span></a>
+      <a class="card" href="learn/03b-claude.html" data-page="03b-claude"><span class="no">03b</span><span class="time">25 min</span><span class="nm">Set up Claude with Unreal</span><span class="ds">Unreal MCP, so Claude can help inside the editor.</span></a>
+      <a class="card" href="learn/04-unity-to-unreal.html" data-page="04-unity-to-unreal"><span class="no">04</span><span class="time">25 min</span><span class="nm">Unity brain to Unreal brain</span><span class="ds">Word map flip cards. The Gameplay Framework.</span></a>
+      <a class="card" href="learn/05-blueprint-cpp.html" data-page="05-blueprint-cpp" data-team="team-05-blueprint-cpp"><span class="no">05</span><span class="time">25 min</span><span class="nm">Blueprint and C++</span><span class="ds">Which for what. C# to C++ survival kit.</span></a>
+      <a class="card" href="learn/06-character.html" data-page="06-character"><span class="no">06</span><span class="time">35 min</span><span class="nm">Walk around: FPS + TPS</span><span class="ds">Templates, input, cameras, the jump lab, animation.</span></a>
+      <a class="card" href="learn/06b-ik.html" data-page="06b-ik"><span class="no">06b</span><span class="time">20 min</span><span class="nm">IK, caveman version</span><span class="ds">Feet on stairs, hand on the gun, borrowing animations.</span></a>
+      <a class="card" href="learn/07-knobs.html" data-page="07-knobs"><span class="no">07</span><span class="time">20 min</span><span class="nm">The knobs</span><span class="ds">Where settings live. Console commands. The big systems.</span></a>
+      <a class="card" href="learn/08-build-exe.html" data-page="08-build-exe"><span class="no">08</span><span class="time">25 min</span><span class="nm">Build the .exe</span><span class="ds">Shipping vs Development. What to send people.</span></a>
+      <a class="card" href="learn/09-multiplayer.html" data-page="09-multiplayer"><span class="no">09</span><span class="time">25 min</span><span class="nm">Multiplayer basics</span><span class="ds">Server is boss. Replication, RPCs, the co-op door.</span></a>
+      <a class="card" href="learn/10-online-options.html" data-page="10-online-options"><span class="no">10</span><span class="time">20 min</span><span class="nm">Pick an online service</span><span class="ds">Strong and weak points, gameplay fit, the picker.</span></a>
+      <a class="card" href="learn/11-ci-cd.html" data-page="11-ci-cd"><span class="no">11</span><span class="time">30 min</span><span class="nm">CI/CD: builds that make themselves</span><span class="ds">The last step, once everything above works.</span></a>
+      <a class="card" href="learn/12-ship-and-career.html" data-page="12-ship-and-career"><span class="no">12</span><span class="time">20 min</span><span class="nm">Ship it and get hired</span><span class="ds">Project ladder, store rules, what jobs check.</span></a>
+      <a class="card" href="learn/habits.html" data-page="habits"><span class="no">+</span><span class="time">10 min</span><span class="nm">Good habits</span><span class="ds">The firm fundamentals, on one page. Reread monthly.</span></a>
+    </div>
+  </section>
+
+  <section id="team">
+    <div class="section-head"><span class="tag">A+</span><h2>On a team: the side of each chapter</h2></div>
+    <p>Each chapter has a short team page: the tools, rules and words studios use for that topic. It opens straight after its chapter, and the chapter's card above shows whether you have done it.</p>
+    <div class="map">
+      <a class="card" href="team/source-control.html" data-page="team-source-control"><span class="no">TOPIC &middot; FROM 02</span><span class="time">20 min</span><span class="nm">Source control for Unreal</span><span class="ds">Commit, ignore, LFS, locking, branches, review, undo. GitHub Desktop, Fork, Perforce.</span></a>
+      <a class="card" href="team/profiling.html" data-page="team-profiling"><span class="no">TOPIC &middot; FROM 07</span><span class="time">20 min</span><span class="nm">Finding why it's slow</span><span class="ds">Frame budget, stat unit, Unreal Insights, packaged builds.</span></a>
+      <a class="card" href="team/crashes.html" data-page="team-crashes"><span class="no">TOPIC &middot; FROM 03</span><span class="time">20 min</span><span class="nm">When it crashes</span><span class="ds">Logs, call stack, debug symbols, crash reports from players.</span></a>
+      <a class="card" href="team/bug-reports.html" data-page="team-bug-reports"><span class="no">TOPIC &middot; FROM 12</span><span class="time">15 min</span><span class="nm">Tasks and bug reports</span><span class="ds">A good bug report, a task board, build numbers. GitHub Issues, Trello, Jira.</span></a>
+      <a class="card" href="team/05-blueprint-cpp.html" data-page="team-05-blueprint-cpp"><span class="no">TEAM SIDE OF 05</span><span class="time">15 min</span><span class="nm">Blueprint and C++ on a team</span><span class="ds">Coding standard, what to expose to Blueprint, redirectors.</span></a>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="tag">B</span><h2>Online: one page per service</h2></div>
+    <div class="map">
+      <a class="card" href="online/testing.html" data-page="online-testing"><span class="no">START HERE</span><span class="nm">Testing online</span><span class="ds">One PC, then with teammates. Easiest ways first.</span></a>
+      <a class="card" href="online/lan.html" data-page="online-lan"><span class="no">FREE</span><span class="nm">LAN / direct IP</span><span class="ds">No accounts. Learn here first.</span></a>
+      <a class="card" href="online/steam.html" data-page="online-steam"><span class="no">$100 PER GAME</span><span class="nm">Steam</span><span class="ds">Listen server through Steam's relay.</span></a>
+      <a class="card" href="online/eos.html" data-page="online-eos"><span class="no">FREE</span><span class="nm">Epic Online Services</span><span class="ds">Any store, any platform, P2P relay.</span></a>
+      <a class="card" href="online/photon.html" data-page="online-photon"><span class="no">PREVIEW</span><span class="nm">Photon (Fusion, Quantum)</span><span class="ds">Not ready for a shipped Unreal game yet.</span></a>
+      <a class="card" href="online/dedicated-server.html" data-page="online-dedicated-server"><span class="no">PREREQUISITE</span><span class="nm">Build a dedicated server</span><span class="ds">Needed by the three cloud hosts below.</span></a>
+      <a class="card" href="online/edgegap.html" data-page="online-edgegap"><span class="no">PAY PER MINUTE</span><span class="nm">Edgegap</span><span class="ds">Simplest cloud host. Docker route.</span></a>
+      <a class="card" href="online/gamelift.html" data-page="online-gamelift"><span class="no">AWS</span><span class="nm">Amazon GameLift Servers</span><span class="ds">Most knobs, most to learn.</span></a>
+      <a class="card" href="online/playfab.html" data-page="online-playfab"><span class="no">AZURE</span><span class="nm">PlayFab Multiplayer Servers</span><span class="ds">Servers plus login and matchmaking.</span></a>
+      <a class="card" href="online/environments.html" data-page="online-environments"><span class="no">EVERY SERVICE</span><span class="nm">Dev, staging, production</span><span class="ds">Never test on live players. How each service separates them.</span></a>
+      <a class="card" href="online/after-launch.html" data-page="online-after-launch"><span class="no">BEFORE YOU SHIP</span><span class="nm">After launch: real problems</span><span class="ds">Full servers, outages, cheaters, bills, and who fixes what.</span></a>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="tag">C</span><h2>Also here</h2></div>
+    <div class="map">
+      <a class="card" href="test/human-06-09.html" data-page="test-human-06-09" data-prog="off"><span class="no">FOR TESTERS</span><span class="time">60 min</span><span class="nm">Human test: 06 + 09</span><span class="ds">Follow two chapters with only the guide; tick what worked and download your results.</span></a>
+      <a class="card" href="videos/index.html" data-page="videos" data-prog="off"><span class="no">LIBRARY</span><span class="nm">Every video, with notes</span><span class="ds">Summary and skip-to chapter times for each video.</span></a>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="tag">D</span><h2>Warm-up video</h2></div>
+    <div class="vids">
+      <div class="vid hero" data-yt="ExFF5gXVhDU">
+        <a class="thumb"><img alt="Video thumbnail: Unreal Engine 5.8 feature highlights" loading="lazy"></a>
+        <div class="meta"><span class="title">Unreal Engine 5.8 Feature Highlights</span>
+          <span class="facts"><span class="tag-official">Epic</span> &middot; <span class="ver">UE 5.8</span> &middot; Jun 2026 &middot; 3 min</span>
+          <p class="why">Three minutes of what the engine can look like. Pure motivation; nothing to follow along with.</p></div>
+      </div>
+    </div>
+    <div class="pics">
+      <figure class="pic"><img src="assets/img/template-first-person.png" alt="First Person template preview from the UE 5.8 install"><figcaption>First Person template (from the UE 5.8.4 install)</figcaption></figure>
+      <figure class="pic"><img src="assets/img/template-third-person.png" alt="Third Person template preview from the UE 5.8 install"><figcaption>Third Person template (from the UE 5.8.4 install)</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="progress">
+    <div class="section-head"><span class="tag">E</span><h2>Your progress</h2></div>
+    <p>Every tick box you tick is saved in <strong>this browser only, at this exact address</strong>. The cards above count them. Opening the guide at a different address (for example a copy on your own PC), switching browser, using a private window or clearing browsing data each starts from zero.</p>
+    <div class="reset" data-reset></div>
+  </section>
+
+  <div class="remember"><ol>
+    <li>Learn pages in order. Then every online page in order: LAN, Steam, EOS, then dedicated servers.</li>
+    <li>Do the quests, not just the reading. Clicking teaches faster than reading.</li>
+    <li>Everything here is checked against UE 5.8.4 and live sources on 2026-11-28.</li>
+  </ol></div>
+  </main>
+
+  <footer><span>Unreal caveman guide</span><span>for Unreal Engine 5.8.4</span></footer>
+</div>
+</body>
+</html>

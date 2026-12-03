@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>03b Set Up Claude with Unreal — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="03b-claude">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / learn / <span class="crumb-current">03b claude + unreal</span></div>
+    <div class="topbar-right"><span class="page-prog"></span><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Learn &middot; 03b (bonus to 03) &middot; about 25 min</p>
+    <h1>Set up Claude with Unreal</h1>
+    <p class="lede">Connect Claude Code to the editor so you can ask "why is my door not replicating?" and Claude can look inside the project, read the logs and explain, while this site teaches the ideas.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li><strong>Unreal MCP</strong> is Epic's own plugin (in UE 5.8, Experimental). It runs a small server inside the editor that AI tools talk to. <strong>MCP</strong> = Model Context Protocol, a standard way for AI tools to use other programs.</li>
+    <li>Enable <strong>Unreal MCP</strong> + <strong>All Toolsets</strong>, start the server, click <strong>Generate Client Config</strong> for Claude Code, open Claude Code in the project folder.</li>
+    <li>Claude can then read and change your project. <strong>Commit first, and approve changes one at a time.</strong></li>
+  </ul></div>
+
+  <main id="main">
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>How the pieces connect</h2></div>
+    <figure class="diagram">
+      <svg viewBox="0 0 760 140" role="img" aria-labelledby="mcp-t">
+        <title id="mcp-t">Claude Code talks to the Unreal editor through Unreal MCP</title>
+        <defs><marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-arrow-cool"/></marker></defs>
+        <rect x="20" y="30" width="200" height="74" class="d-box-hot"/><text x="120" y="60" text-anchor="middle" class="d-t">Claude Code</text><text x="120" y="80" text-anchor="middle" class="d-s">reads .mcp.json</text>
+        <rect x="290" y="30" width="200" height="74" class="d-box-cool"/><text x="390" y="60" text-anchor="middle" class="d-c">Unreal MCP server</text><text x="390" y="80" text-anchor="middle" class="d-s">127.0.0.1:8000/mcp</text>
+        <rect x="560" y="30" width="180" height="74" class="d-box"/><text x="650" y="60" text-anchor="middle" class="d-t">Toolsets</text><text x="650" y="80" text-anchor="middle" class="d-s">actors, assets, logs...</text>
+        <path d="M222 67 L286 67" class="d-line-cool" marker-start="url(#ma)" marker-end="url(#ma)"/>
+        <path d="M492 67 L556 67" class="d-line-cool" marker-start="url(#ma)" marker-end="url(#ma)"/>
+        <text x="390" y="130" text-anchor="middle" class="d-s">Everything stays on your PC. The server lives inside the running editor.</text>
+      </svg>
+      <figcaption>No editor open = no server = Claude can still read your files, but not the live editor.</figcaption>
+    </figure>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>Quest: connect Claude Code</h2></div>
+    <ol class="quest" id="mcp">
+      <li><strong>Install Claude Code</strong> (<a href="https://code.claude.com/docs/en/overview" target="_blank" rel="noopener">Anthropic's install guide</a>) and sign in.</li>
+      <li><strong>Unreal: Edit &gt; Plugins</strong>, enable <strong>Unreal MCP</strong> and <strong>All Toolsets</strong> (both Experimental). Restart. Unreal MCP is only the server; the toolsets are what let it actually do things. If the editor then says the Asset Manager has no entry for <code>GameFeatureData</code> and offers to add one, click <strong>Yes</strong>: All Toolsets includes a Game Features toolset that needs it, and it adds one line to <code>Config/DefaultGame.ini</code> (on a team, that line reaches everyone).</li>
+      <li><strong>Start the server:</strong> console command <code>ModelContextProtocol.StartServer</code>, or turn on auto-start in Edit &gt; Editor Preferences &gt; Model Context Protocol.</li>
+      <li><strong>Generate the config:</strong> in the same preferences page pick Claude Code and click <strong>Generate Client Config</strong> (or console <code>ModelContextProtocol.GenerateClientConfig ClaudeCode</code>). It writes <code>.mcp.json</code> into the project folder.</li>
+      <li><strong>Open Claude Code in the folder with the <code>.uproject</code></strong> (the project folder, not a parent folder) and approve the Unreal server when asked.</li>
+      <li><strong>Test it:</strong> ask "list the actors in the current level". Then try "read the latest editor log and explain the first error". If Claude says it has no Unreal tools, check Edit &gt; Plugins: with only Unreal MCP on and All Toolsets off, the server starts but offers nothing.</li>
+    </ol>
+    <div class="note"><strong>Optional:</strong> Epic's <strong>Terminal</strong> plugin (also Experimental in 5.8) puts a terminal inside the editor, so Claude Code can run there without switching windows. Epic's short video below shows it.</div>
+    <div class="note"><strong>Optional:</strong> Epic also publishes <strong>Unreal Engine Skills for Claude Code</strong>, a Claude Code plugin with Unreal-specific workflows for driving the editor through MCP.</div>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>Good ways to use it while learning</h2></div>
+    <ul class="hud-list">
+      <li><strong>Explain, do not just do.</strong> "Explain what this Blueprint does, then suggest one change" teaches more than "fix it".</li>
+      <li><strong>Read logs together.</strong> "Read the build log, find the first real error, tell me which page of my guide covers it."</li>
+      <li><strong>Check your replication.</strong> "Look at BP_Door. Is IsOpen replicated? Who calls Interact, and does it run on the server?"</li>
+      <li><strong>Ask for the best practice.</strong> "Is this how a shipping project would do it, or a tutorial shortcut?"</li>
+    </ul>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>Safety rules</h2></div>
+    <div class="good"><p><strong>Commit before you let any AI change the project.</strong> Blueprints and levels are binary files; there is no easy "undo" without source control. Approve tool actions one at a time while learning. If it went wrong: <a href="../team/source-control.html#undo">undo a mistake</a>. How to read what it changed, and the team rules: <a href="#ai-changes-how">the "Letting an AI change your project" card</a>.</p></div>
+    <div class="warn">The MCP server listens on your own PC (127.0.0.1). Some toolsets can run arbitrary Python inside the editor. Do not expose that port to a network, and only enable the plugins on projects you are working on.</div>
+    <div class="avoid"><p><strong>Committing <code>.mcp.json</code> and the enabled MCP plugins into a shared team project</strong> without asking the team. Teammates get prompted to approve a server that may not be running, and the plugin's runtime parts can end up in packaged builds unless restricted to the Editor target.</p></div>
+  </section>
+
+  <section id="s05">
+    <div class="section-head"><span class="tag">05</span><h2>Watch</h2></div>
+    <div class="vids">
+      <div class="vid" data-yt="FON_noub0C0">
+        <a class="thumb"><img alt="Video thumbnail: first look at Unreal MCP" loading="lazy"></a>
+        <div class="meta"><span class="title">A First Look at Unreal MCP in Unreal Engine 5.8</span>
+          <span class="facts"><span class="tag-official">Epic</span> &middot; <span class="ver">UE 5.8</span> &middot; Oct 2026 &middot; 4 min</span>
+          <p class="why">What it is, from Epic.</p></div>
+      </div>
+      <div class="vid" data-yt="QxXNoHfTLcY">
+        <a class="thumb"><img alt="Video thumbnail: Unreal MCP terminal plugin" loading="lazy"></a>
+        <div class="meta"><span class="title">Unreal MCP Terminal Plugin</span>
+          <span class="facts"><span class="tag-official">Epic</span> &middot; <span class="ver">UE 5.8</span> &middot; Nov 2026 &middot; 3 min</span>
+          <p class="why">Run the agent inside the editor.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s06">
+    <div class="section-head"><span class="tag">06</span><h2>Official sources</h2></div>
+    <ul class="links">
+      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-mcp-in-unreal-editor?application_version=5.8" target="_blank" rel="noopener">Unreal MCP in Unreal Editor</a><span class="src">epic</span></li>
+      <li><a href="https://code.claude.com/docs/en/overview" target="_blank" rel="noopener">Claude Code overview (install)</a> &middot; <a href="https://code.claude.com/docs/en/mcp" target="_blank" rel="noopener">Claude Code and MCP</a><span class="src">anthropic</span></li>
+      <li><a href="https://claude.com/plugins/unreal-engine-skills-for-claude-code" target="_blank" rel="noopener">Unreal Engine Skills plugin for Claude Code</a><span class="src">anthropic</span></li>
+    </ul>
+  </section>
+
+  <section id="s07">
+    <div class="section-head"><span class="tag">07</span><h2>On a team</h2></div>
+    <div class="topic" id="ai-changes">
+      <p class="grade">TOPIC</p>
+      <h3>Letting an AI change your project</h3>
+      <p class="rule">Commit first. Read what changed. Keep the connection file on your own PC.</p>
+      <div class="qpanel" id="ai-changes-what" data-tab="What?">
+        <p>An AI tool connected to the editor can create and edit actors, assets and files for you. Every change is real, the same as if you had made it by hand. A <strong>diff</strong> is the list of what changed in each file since your last commit.</p>
+      </div>
+      <div class="qpanel" id="ai-changes-why" data-tab="Why?">
+        <p>An AI can change many files in one go, and you will not remember them all. A commit before it starts gives you one point to return to. Reading the diff after is how you catch the change you did not ask for.</p>
+        <p>Blueprints and levels are binary files. In a diff they show as "changed" but you cannot read inside them like text. For those, the only check is opening them in the editor, or going back to your commit.</p>
+        <span class="src">See also: <a href="https://git-scm.com/docs/git-diff" target="_blank" rel="noopener">Git, git-diff</a> (<code>--stat</code>, <code>--name-only</code>) &middot; <a href="https://docs.github.com/en/desktop/making-changes-in-a-branch/committing-and-reviewing-changes-to-your-project-in-github-desktop" target="_blank" rel="noopener">GitHub Desktop, reviewing changes</a></span>
+      </div>
+      <div class="qpanel" id="ai-changes-how" data-tab="How?">
+        <ol>
+          <li><strong>Before:</strong> commit everything you care about (<a href="../team/source-control.html#commit-how">how</a>). Start the AI on a clean state.</li>
+          <li><strong>After, in GitHub Desktop:</strong> open the <strong>Changes</strong> tab. The list shows every changed file with an icon for removed, modified or added. Click a text file (<code>.cpp</code>, <code>.h</code>, <code>.ini</code>) to read its diff. The <strong>Unified</strong> view shows changes in one column, <strong>Split</strong> side by side.</li>
+          <li><strong>After, in a terminal:</strong> <code>git status</code> lists the files. <code>git diff --stat</code> shows how much of each changed. <code>git diff --name-only</code> lists just the names.</li>
+          <li><strong>Do not like it?</strong> In GitHub Desktop, <strong>Discard All Changes</strong> goes back to your commit. See <a href="../team/source-control.html#undo-how">undo a mistake</a>.</li>
+          <li><strong>Keep it:</strong> commit the AI's work as its own commit, with a message that says so, so a teammate can find it.</li>
+        </ol>
+        <span class="src">Source: GitHub Docs, <a href="https://docs.github.com/en/desktop/making-changes-in-a-branch/committing-and-reviewing-changes-to-your-project-in-github-desktop" target="_blank" rel="noopener">reviewing changes</a> ("The Unified view shows changes linearly", "Discard All Changes") &middot; <a href="https://git-scm.com/docs/git-diff" target="_blank" rel="noopener">git-diff</a> ("Generate a diffstat.", "Show only the name of each changed file") &middot; <a href="https://git-scm.com/docs/git-status" target="_blank" rel="noopener">git-status</a> ("Displays paths that have differences")</span>
+      </div>
+      <div class="qpanel" id="ai-changes-who" data-tab="Alone / joining / starting">
+        <table class="who"><tbody>
+          <tr><th>ALONE</th><td>Commit, let it work, read the diff, commit again. Your own rules, your own code.</td></tr>
+          <tr><th>JOINING</th><td>Ask for the studio's AI policy before you connect any AI tool. Their code and assets are theirs: do not paste them into an outside tool or chat unless the policy says you may. Never commit your <code>.mcp.json</code> to their repository without asking.</td></tr>
+          <tr><th>STARTING</th><td>
+            <p>1. Unreal writes <code>.mcp.json</code> into the project root when you press Generate Client Config. Decide on purpose whether it is shared. To keep it on your own PC, add one line to <code>.gitignore</code>:</p>
+<pre><code>.mcp.json</code></pre>
+            <p>2. Or register the server privately instead: Claude Code's default "local" scope stores it in <code>~/.claude.json</code> on your PC, not in the project. The "project" scope is the one that writes <code>.mcp.json</code> for sharing through version control.</p>
+            <p>3. Write the AI rule in <code>STANDARDS.md</code> (a plain text file of team rules in the repository's top folder):</p>
+<pre><code>## AI tools
+- Commit before an AI changes the project.
+- Read the diff before you commit its work.
+- Approve tool actions one at a time.
+- .mcp.json stays local (it is in .gitignore).
+- Never paste another studio's code into an outside tool.</code></pre>
+          </td></tr>
+        </tbody></table>
+        <span class="src">Source: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-mcp-in-unreal-editor?application_version=5.8" target="_blank" rel="noopener">Epic, Unreal MCP</a> (<code>GenerateClientConfig</code> "writes <code>.mcp.json</code> to the project root") &middot; <a href="https://code.claude.com/docs/en/mcp" target="_blank" rel="noopener">Claude Code, MCP</a> (project scope: "Yes, via version control"; local scope "stays private to you")</span>
+      </div>
+    </div>
+  </section>
+
+
+  <div class="remember"><ol>
+    <li>Unreal MCP + All Toolsets, start the server, Generate Client Config, open Claude Code in the project folder.</li>
+    <li>Commit first. Approve changes one by one.</li>
+    <li>Ask Claude to explain, not just fix.</li>
+  </ol></div>
+
+  <nav class="pager" aria-label="Previous and next page">
+    <a class="prev" href="03-ide.html"><span>&larr; previous</span>03 Visual Studio or Rider</a>
+    <a class="next" href="04-unity-to-unreal.html"><span>next &rarr;</span>04 Unity brain to Unreal brain</a>
+  </nav>
+  </main>
+  <footer><span>Unreal caveman guide &middot; UE 5.8.4 &middot; checked 2026-11-28</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Photon — Unreal Caveman Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261129b">
+<link rel="stylesheet" href="../guide.css?v=20261203f">
+<script src="../theme.js"></script>
+<script src="../guide.js?v=20261203b"></script>
+</head>
+<body data-page="online-photon">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <nav class="topbar" aria-label="Breadcrumb">
+    <div><a href="../index.html">&larr; map</a> / online / <span class="crumb-current">photon</span></div>
+    <div class="topbar-right"><span class="page-prog"></span><button class="theme-toggle" type="button" aria-label="Toggle light or dark theme"></button></div>
+  </nav>
+  <header>
+    <p class="eyebrow">Online &middot; free to 100 concurrent users &middot; preview for Unreal &middot; about 30 min</p>
+    <h1>Photon (Fusion and Quantum)</h1>
+    <p class="lede">You may know Photon from Unity. Here is exactly where each Photon product stands for Unreal today, and how to try the one that exists.</p>
+  </header>
+
+  <div class="tldr"><ul>
+    <li><strong>Fusion 3 for Unreal</strong> exists, but Photon marks it <strong>preview: "not intended for live or released games"</strong>.</li>
+    <li><strong>Quantum</strong> (deterministic rollback netcode, great for fighting and competitive action games) is a <strong>Unity</strong> product today. Its old Unreal pages are offline.</li>
+    <li>Learn it to stay informed. Ship with Unreal's own replication plus Steam, EOS or dedicated servers.</li>
+  </ul></div>
+
+  <main id="main">
+  <div class="sw"><div class="plus"><h4>STRONG</h4><ul><li>Photon hosts the cloud; free 100 concurrent users, one app</li><li>Familiar if you used Fusion or PUN in Unity</li><li>Fusion SDK pages list UE 5.6 to 5.8 and console extensions</li></ul></div>
+    <div class="minus"><h4>WEAK</h4><ul><li>Preview: Photon itself says not for released games</li><li>Replaces Unreal replication, so <a href="../learn/09-multiplayer.html">pages 09</a> to 10 mostly do not apply</li><li>No Unreal video tutorials found</li><li>Paid tiers billed by concurrent users (CCU)</li></ul></div></div>
+
+  <section id="s01">
+    <div class="section-head"><span class="tag">01</span><h2>Which Photon product is what</h2></div>
+    <div class="table-wrap"><table class="hud">
+      <thead><tr><th>Product</th><th>What it is</th><th>Unreal status (2026-11-28)</th></tr></thead>
+      <tbody>
+        <tr><td>Fusion 3 for Unreal</td><td>State-sync netcode (like Unreal replication, Photon-hosted)</td><td>⚠️ Preview</td></tr>
+        <tr><td>Quantum 3</td><td>Deterministic simulation with predict/rollback (everyone runs the same simulation from inputs)</td><td>❌ Unity only; Unreal docs offline</td></tr>
+        <tr><td>Realtime Core</td><td>Low-level rooms and messages in C++</td><td>⚠️ Preview</td></tr>
+        <tr><td>Fusion 2</td><td>The Unity version</td><td>Unity only</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><strong>Rollback, caveman version:</strong> every player's game guesses what others pressed, and if the guess was wrong it rewinds a few frames and replays them with the real input. Fighting games use this so hits feel instant. Unreal's own networking does prediction for movement, but not full-game rollback.</div>
+  </section>
+
+  <section id="s02">
+    <div class="section-head"><span class="tag">02</span><h2>Quest: try Fusion 3 for Unreal</h2></div>
+    <ol class="quest" id="fusion">
+      <li><strong>Make a Photon account</strong> and open <a href="https://dashboard.photonengine.com/" target="_blank" rel="noopener">the dashboard</a>.</li>
+      <li><strong>Create an application:</strong> SDK Version "Fusion 3 Unreal", give it a name. Copy its <strong>App ID</strong>.</li>
+      <li><strong>Download the SDK</strong> for your engine version from <a href="https://doc.photonengine.com/fusion-unreal/current/getting-started/sdk-download" target="_blank" rel="noopener">Photon's SDK page</a>.</li>
+      <li><strong>Copy the <code>PhotonFusion</code> folder</strong> into your project's <code>Plugins</code> folder, enable it in Edit &gt; Plugins, restart.</li>
+      <li><strong>Project Settings &gt; Fusion Settings:</strong> paste the App ID. Follow Photon's Quick Start sample.</li>
+    </ol>
+    <div class="avoid"><p><strong>Building a game you plan to sell on Fusion for Unreal today.</strong> Doable; Photon itself warns against it while it is a preview (breaking changes, possible serious bugs). Revisit when Photon marks it stable.</p></div>
+  </section>
+
+  <section id="s03">
+    <div class="section-head"><span class="tag">03</span><h2>Price</h2></div>
+    <p>Free 100 CCU (concurrent users) for one app, development and commercial. Paid plans for 500, 1,000 and 2,000 CCU exist; sources disagree on the exact Fusion vs Realtime monthly prices, so read Photon's own page.</p>
+  </section>
+
+  <section id="s04">
+    <div class="section-head"><span class="tag">04</span><h2>Official sources</h2></div>
+    <ul class="links">
+      <li><a href="https://doc.photonengine.com/fusion-unreal/" target="_blank" rel="noopener">Fusion for Unreal intro</a> &middot; <a href="https://doc.photonengine.com/fusion-unreal/v3/getting-started/quick-start-guide" target="_blank" rel="noopener">Quick Start (includes App ID)</a> &middot; <a href="https://doc.photonengine.com/fusion-unreal/current/getting-started/sdk-download" target="_blank" rel="noopener">SDK download</a><span class="src">photon</span></li>
+      <li><a href="https://doc.photonengine.com/quantum/current/quantum-intro" target="_blank" rel="noopener">Quantum intro (Unity)</a><span class="src">photon</span></li>
+      <li><a href="https://doc.photonengine.com/photon/current/pricing" target="_blank" rel="noopener">Pricing docs</a> &middot; <a href="https://www.photonengine.com/pricing" target="_blank" rel="noopener">pricing page</a><span class="src">photon</span></li>
+    </ul>
+  </section>
+
+  <div class="remember"><ol>
+    <li>Fusion for Unreal = preview. Quantum = Unity.</li>
+    <li>Fine to try; not what to ship on yet.</li>
+    <li>Rollback = guess, rewind, replay.</li>
+  </ol></div>
+
+  <nav class="pager" aria-label="Previous and next page">
+    <a class="prev" href="eos.html"><span>&larr; previous</span>EOS</a>
+    <a class="next" href="dedicated-server.html"><span>next &rarr;</span>Build a dedicated server</a>
+  </nav>
+  </main>
+  <footer><span>Unreal caveman guide &middot; UE 5.8.4 &middot; checked 2026-11-28</span><a href="../index.html">back to map</a></footer>
+</div>
+</body>
+</html>
