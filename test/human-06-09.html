@@ -110,7 +110,7 @@
       </li>
       <li class="tstep" data-id="D4">
         <h3><span class="tn">D4</span>The Use key and the server event (quest step 5)</h3>
-        <p><code>IA_Use</code> on <kbd>E</kbd>, wired from <strong>Started</strong>; a 300 cm line trace from the camera; a custom event <code>Server_Use</code> set to <strong>Run on Server</strong>, with the hit Actor as an input.</p>
+        <p><code>IA_Use</code> on <kbd>E</kbd>, wired from <strong>Started</strong>; a 300 cm line trace from the camera; a custom event <code>Server_Use</code> set to <strong>Run on Server</strong>, with an input <code>HitActor</code> (Actor, Object Reference) for the hit Actor, both set in its Details panel.</p>
         <p class="tpass"><strong>You should see:</strong> with <code>Server_Use</code> selected, its Details panel shows Replicates: Run on Server, and the Character compiles.</p>
         <p class="thelp"><a href="../learn/06-character.html#enhanced-input" target="_blank" rel="noopener" data-help>Stuck on the key? Chapter 06, "Enhanced Input"</a> &middot; <a href="../learn/09-multiplayer.html#ownership" target="_blank" rel="noopener" data-help>Stuck on the server event? Chapter 09, "Ownership"</a> &middot; <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/remote-procedure-calls-in-unreal-engine?application_version=5.8" target="_blank" rel="noopener" data-help>Epic: RPCs</a></p>
       </li>

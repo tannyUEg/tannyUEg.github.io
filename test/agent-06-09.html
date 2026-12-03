@@ -79,7 +79,7 @@ The test project is the one open in Unreal right now. Work only in it.
 <pre><code>Invoke-WebRequest https://tannyueg.github.io/test/agent-board.html -OutFile agent-board.html
 Invoke-WebRequest https://tannyueg.github.io/test/status-06-09.json -OutFile status.json
 Invoke-WebRequest https://tannyueg.github.io/test/two-players.ps1 -OutFile two-players.ps1</code></pre>
-        The board is <a href="agent-board.html">agent-board.html</a>, the empty template is <a href="status-06-09.json">status-06-09.json</a>, and <a href="two-players.ps1">two-players.ps1</a> starts and closes the two game copies (step A1 shows all of it).</li>
+        The board is <a href="agent-board.html">agent-board.html</a>, the empty template is <a href="status-06-09.json">status-06-09.json</a>, and <a href="two-players.ps1">two-players.ps1</a> starts and closes the two game copies (step A1 shows all of it). <strong>The board is required, not optional:</strong> without it the person cannot follow the test. If they don't answer the download question, ask again in every reply, and start no step until the board is served.</li>
       <li><strong>Serve the folder on this PC only, in the background</strong> (it has to keep running for the whole test). First check Python: <code>python --version</code> must finish with exit code 0 and print <code>Python 3</code>. On many PCs <code>python</code> is only a Microsoft Store shortcut that prints a "not found" message (exit code 9009); then use Unreal's own Python instead, <code>&lt;engine folder&gt;\Engine\Binaries\ThirdParty\Python3\Win64\python.exe</code>, in place of <code>python</code> below. The server:
 <pre><code>python -m http.server 5800 --bind 127.0.0.1 --directory "&lt;test folder&gt;\TestBoard"</code></pre>
         One way to start it in the background from PowerShell, writing its process number to <code>pids.txt</code> so you can stop it at the end (a new PowerShell window will not remember <code>$board</code>):
@@ -129,7 +129,7 @@ Add-Content "&lt;test folder&gt;\TestBoard\pids.txt" "board $($board.Id)"</code>
       </li>
       <li class="tstep" data-id="A1">
         <h3><span class="tn">A1</span>Two players join from the command line <span class="tn">agent</span></h3>
-        <p><strong>Save first, before every game start (A1, D7 and D8):</strong> every changed asset must be on disk, because the game copies load from disk. Use a save tool if <code>describe_toolset</code> lists one and it reports success; otherwise ask the person to press Save All (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>). The editor can stay open.</p>
+        <p><strong>Save first, before every game start (A1, D7 and D8):</strong> every changed asset must be on disk, because the game copies load from disk. Use a save tool if <code>describe_toolset</code> lists one and it reports success; otherwise ask the person to press Save All (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>). The editor can stay open. <strong>Never save while game copies are open:</strong> they hold the asset files, so the save fails (the first agent run got <code>Error Code 32</code> and an editor dialog). Close them first with <code>Stop-GameCopies</code>, as after P2.</p>
         <p><strong>Start the two game copies with <code>two-players.ps1</code></strong>, downloaded into <code>TestBoard</code> in <a href="#board">section 03</a>. Load it fresh in the same call every time, because an agent's shell may not keep functions from one call to the next:</p>
 <pre><code>powershell -NoProfile -ExecutionPolicy Bypass -Command &quot;. '&lt;test folder&gt;\TestBoard\two-players.ps1'; Start-TwoPlayers -Project '&lt;project folder&gt;\&lt;project&gt;.uproject' -LogDir '&lt;test folder&gt;\TestBoard\logs' -PidFile '&lt;test folder&gt;\TestBoard\pids.txt' -Keep&quot;</code></pre>
         <p><code>-ExecutionPolicy Bypass</code> here applies to that one PowerShell process only. Never change the PC's execution policy. If PowerShell still refuses the script, an organization policy may block it: tell the person. What the script does, in order:</p>
@@ -265,19 +265,19 @@ function Start-TwoPlayers {
       </li>
       <li class="tstep" data-id="D4">
         <h3><span class="tn">D4</span>The Use key and the server event (quest step 5) <span class="tn">person + agent</span></h3>
-        <p><strong>Agent:</strong> in <code>BP_FirstPersonCharacter</code>: a new Input Action <code>IA_Use</code>, mapped to <kbd>E</kbd> in the template's <code>IMC_Default</code> (in <code>/Game/Input</code>), wired from <strong>Started</strong>; if the graph language has no node for an Enhanced Input event, place it with <code>create_node</code> and wire it with <code>connect_pins</code>; a 300 cm line trace from the camera; a custom event <code>Server_Use</code> with the hit Actor as input. For the test, print <code>SERVER_USE</code>, the Character's name and <code>IsLocallyControlled</code> inside it, so the log shows which window pressed. <strong>Person:</strong> set <code>Server_Use</code> to <strong>Run on Server</strong>.</p>
-        <p class="tpass"><strong>Proof:</strong> the Character compiles, and <code>Server_Use</code> shows Run on Server.</p>
+        <p><strong>Agent:</strong> in <code>BP_FirstPersonCharacter</code>: a new Input Action <code>IA_Use</code>, mapped to <kbd>E</kbd> in the template's <code>IMC_Default</code> (in <code>/Game/Input</code>), wired from <strong>Started</strong>; if the graph language has no node for an Enhanced Input event, place it with <code>create_node</code> and wire it with <code>connect_pins</code>; a 300 cm line trace from the camera; a custom event <code>Server_Use</code>. For the test, print <code>SERVER_USE</code>, the Character's name and <code>IsLocallyControlled</code> inside it, so the log shows which window pressed. <strong>Person</strong> (no tool can do either), both in <code>Server_Use</code>'s Details: set Replicates to <strong>Run on Server</strong>, and add an input <code>HitActor</code> (Actor, Object Reference). <strong>Agent, after that:</strong> wire the trace's hit Actor into <code>HitActor</code>.</p>
+        <p class="tpass"><strong>Proof:</strong> the Character compiles, and <code>Server_Use</code> has the <code>HitActor</code> input. No tool reads Run on Server back: D7 proves it, when <code>SERVER_USE</code> shows up only in the host log.</p>
         <p class="thelp"><a href="../learn/06-character.html#enhanced-input">Help: chapter 06, "Enhanced Input"</a> &middot; <a href="../learn/09-multiplayer.html#ownership">chapter 09, "Ownership"</a></p>
       </li>
       <li class="tstep" data-id="D5">
         <h3><span class="tn">D5</span>Check on the server, then use it (quest steps 6 and 7) <span class="tn">agent</span></h3>
-        <p>In <code>Server_Use</code>: check the hit Actor is within reach with <strong>Get Distance To</strong>. It measures to the Actor's centre, not the spot you looked at, so the limit is the trace length (300 cm) or a little more, never less (350 cm, for example), as <a href="../learn/09-multiplayer.html#coop">chapter 09</a> says. Then call <code>Interact</code> through the interface. Print "Nothing to use" or "Too far" when it fails.</p>
+        <p>In <code>Server_Use</code>: check the hit Actor is within reach with <strong>Get Distance To</strong>. It measures to the Actor's centre, not the spot you looked at, so the limit is the trace length (300 cm) or a little more, never less (350 cm, for example), as <a href="../learn/09-multiplayer.html#coop">chapter 09</a> says. Then call <code>Interact</code> through the interface. Print "Nothing to use" when the hit Actor is not valid or has no <code>BPI_Interactable</code> (<strong>Does Object Implement Interface</strong>), and "Too far" when the reach check fails. <a href="../learn/09-multiplayer.html#coop">Chapter 09</a> also prints "Nothing to use" on the pressing side when its own trace hits nothing.</p>
         <p class="tpass"><strong>Proof:</strong> the Character compiles with no errors.</p>
         <p class="thelp"><a href="../learn/09-multiplayer.html#server-checks">Help: chapter 09, "Server checks"</a></p>
       </li>
       <li class="tstep" data-id="D6">
         <h3><span class="tn">D6</span>Place the door (quest step 8) <span class="tn">person + agent</span></h3>
-        <p><strong>Agent:</strong> place the door near the Player Start, standing on the floor. Read its position back and check its bottom is at the floor's height: a "snap to ground" can leave it floating. <strong>Person:</strong> press <strong>Save All</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>).</p>
+        <p><strong>Agent:</strong> place the door near the Player Start, standing on the floor. Read its position back and check its bottom is at the floor's height: a "snap to ground" can leave it floating. Check with traces (<code>SceneTools.trace_world</code>, down onto the door and beside it onto the floor), not <code>get_actor_bounds</code>: in the first run that returned a 256 cm box for a 20 &times; 100 &times; 200 cm door. <strong>Person:</strong> press <strong>Save All</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>).</p>
         <p class="tpass"><strong>Proof:</strong> a new file for the door under <code>Content/__ExternalActors__/</code> (the level saves one file per placed Actor).</p>
       </li>
       <li class="tstep" data-id="D7">
@@ -287,7 +287,7 @@ function Start-TwoPlayers {
       </li>
       <li class="tstep" data-id="D8">
         <h3><span class="tn">D8</span>Break it on purpose (quest step 10) <span class="tn">person + agent</span></h3>
-        <p><strong>Agent:</strong> set the door's <code>Replicates</code> to false, save (the rule in A1), and run <code>Start-TwoPlayers</code> with <code>-Keep</code> again (it closes the D7 copies first). <strong>Person:</strong> press <kbd>E</kbd> at the door in the client window, looking at it from close.</p>
+        <p><strong>Agent, in this order:</strong> close the D7 copies (<code>Stop-GameCopies</code>, as after P2; open copies would make the save fail), set the door's <code>Replicates</code> to false, save (the rule in A1), then run <code>Start-TwoPlayers</code> with <code>-Keep</code>. The door already placed in the level may still read <code>Replicates</code> true in the editor while the game copies use the new default: judge by the client log, not by reading the placed door. <strong>Person:</strong> press <kbd>E</kbd> at the door in the client window, looking at it from close.</p>
         <p class="tpass"><strong>Proof, both halves:</strong> the host log shows the press arrived (a <code>SERVER_USE</code> line from the client's Character, <code>IsLocallyControlled</code> false) and <code>DOOR_ONREP</code> on the host, while the client log has no <code>DOOR_ONREP</code>. Without the <code>SERVER_USE</code> line, an empty client log could just mean the press missed: ask the person to try again. Then close the copies (<code>Stop-GameCopies</code>, as after P2), turn <code>Replicates</code> back on and save, so the project ends working.</p>
       </li>
       <li class="tstep" data-id="R1">
@@ -300,12 +300,14 @@ function Start-TwoPlayers {
 
   <section id="s05">
     <div class="section-head"><span class="tag">05</span><h2>What the agent can't do (Unreal MCP in 5.8.4)</h2></div>
-    <p>Found in the first agent run. These are why some steps are marked for the person.</p>
+    <p>Found in the first two agent runs. These are why some steps are marked for the person.</p>
     <ul class="hud-list">
       <li><strong>Make or add a Blueprint Interface:</strong> no tool for either. The person does it (D3).</li>
-      <li><strong>Set Run on Server on a custom event:</strong> no tool. The person does it (D4).</li>
-      <li><strong>Save a newly placed Actor:</strong> its file only exists after the editor's Save All. The person presses it (D6).</li>
-      <li><strong>An Enhanced Input event node is missing from the graph language:</strong> place it with <code>create_node</code> and wire it with <code>connect_pins</code> instead.</li>
+      <li><strong>Set Run on Server on a custom event, or give it an input:</strong> no tool for either, and no tool reads Run on Server back. The person does both (D4); D7's logs prove Run on Server.</li>
+      <li><strong>Save a newly placed Actor:</strong> its file only exists after the editor's Save All. The person presses it (D6). <code>SceneTools.save_actor</code> is listed but has not been tested for this yet.</li>
+      <li><strong>An Enhanced Input event node or an interface event is missing from the graph language:</strong> place it with <code>create_node</code> or <code>BlueprintTools.add_event</code>, and wire it with <code>connect_pins</code> instead.</li>
+      <li><strong>Graph language names:</strong> a member variable needs its getter node (<code>Variables|Default|Get...</code>), not its bare name, and an existing custom event is found as <code>Custom|&lt;name&gt;</code>.</li>
+      <li><strong>Actor bounds can be wrong:</strong> <code>get_actor_bounds</code> returned a 256 cm box for a 20 &times; 100 &times; 200 cm door. Check positions with traces (D6).</li>
       <li><strong>Name the pins you connect.</strong> A value passed by position can land on the wrong pin; read the compiled graph back.</li>
       <li><strong>Play In Editor through MCP</strong> starts one session with no player count, and its result can report errors that are not real. The command line (A1) is the reliable way to get two players.</li>
     </ul>

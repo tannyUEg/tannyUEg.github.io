@@ -33,7 +33,7 @@
     {"when": "A1 (maybe)", "what": "Answer the Windows Firewall prompt when the host copy starts.", "status": "pending"},
     {"when": "P2", "what": "In one game window, look at the other player and say what you see.", "status": "pending"},
     {"when": "D3", "what": "Make the Blueprint Interface `BPI_Interactable` with `Interact`, and add it to the door (Class Settings > Interfaces > Add).", "status": "pending"},
-    {"when": "D4", "what": "Select the custom event `Server_Use` and set Replicates to **Run on Server**.", "status": "pending"},
+    {"when": "D4", "what": "Select the custom event `Server_Use`; in Details set Replicates to **Run on Server** and add an input `HitActor` (Actor, Object Reference).", "status": "pending"},
     {"when": "D6", "what": "Press **Save All** (Ctrl+Shift+S) after the agent places the door.", "status": "pending"},
     {"when": "D7", "what": "Click the **client** window, walk to the door, look at it from close and press E. Then press E again.", "status": "pending"},
     {"when": "D8", "what": "Break-it run: press E at the door in the client window.", "status": "pending"},
